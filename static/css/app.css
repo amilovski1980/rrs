@@ -5458,13 +5458,14 @@ html[data-theme='dark'] .socie-urgent {
   left: 0 !important; right: 0 !important; top: 0 !important; bottom: 0 !important;
   display: flex; align-items: center; justify-content: center;
   padding: 24px !important;
-  background: rgba(0, 122, 255, .18) !important;
+  background: rgba(8, 15, 30, .45) !important;
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
   pointer-events: auto;
   z-index: var(--z-agent-panel);
 }
 .agent-panel[hidden] { display: none !important; }
+html[data-theme="dark"] .agent-panel { background: rgba(0, 0, 0, .62) !important; }
 .agent-panel .agent-dialog,
 .agent-panel.is-expanded .agent-dialog {
   position: relative !important;
