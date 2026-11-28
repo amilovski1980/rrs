@@ -1214,19 +1214,20 @@
   }
 
   function initAgentBubble() {
-    /* La bulle Aminia : un appui sur la bulle replie l'agrandit en carte.
-       Les actions internes (micro, terminer, brouillon) restent celles
-       du flux vocal et ne declenchent pas l'agrandissement. */
+    /* La bulle Aminia : un appui sur la bulle la replie/l'agrandit en carte.
+       Les éléments interactifs (boutons, liens, champs) ne doivent jamais
+       être interceptés : sinon Terminer, Envoyer et la saisie devenaient
+       morts sur mobile. */
     var panel = document.querySelector("[data-agent-panel]");
     if (!panel || panel.dataset.bubbleBound) return;
     panel.dataset.bubbleBound = "1";
     panel.addEventListener(
       "click",
       function (event) {
-        var actions = event.target.closest(
-          ".agent-mic, .agent-close, [data-agent-draft], [data-agent-reconnect]"
+        var interactive = event.target.closest(
+          "button, a, input, textarea, select, label, .agent-mic, .agent-close, .agent-close-top, [data-agent-draft], [data-agent-reconnect]"
         );
-        if (actions || event.target.closest("a")) return;
+        if (interactive) return;
         if (!panel.classList.contains("is-expanded")) {
           event.preventDefault();
           event.stopPropagation();

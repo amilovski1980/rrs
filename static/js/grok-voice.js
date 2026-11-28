@@ -217,6 +217,9 @@
        une petite carte pour laisser voir l'application derrière. */
     function setMinimized(on) {
       if (panel) panel.classList.toggle("is-minimized", !!on);
+      /* Réduit = on rend la main à l'application derrière pour voir le
+         brouillon et le cockpit pendant que l'agent travaille. */
+      if (on) lockCall(false);
     }
 
     /* Les URLs des outils sont sans préfixe : dans la coque dark, on les
@@ -391,6 +394,8 @@
     }
 
     function hangup() {
+      lockCall(false);
+      setMinimized(false);
       muted = false;
       starting = false;
       setListening(false);
@@ -982,6 +987,8 @@
             setReconnect(true);
             stopWakeGuard();
             releaseWakeLock();
+            lockCall(false);
+            if (!panel.hidden) setMinimized(true);
             setStatus("Connexion vocale interrompue.");
           };
           socket.onclose = function () {
@@ -993,6 +1000,8 @@
             setReconnect(true);
             stopWakeGuard();
             releaseWakeLock();
+            lockCall(false);
+            if (!panel.hidden) setMinimized(true);
             ws = null;
           };
         });
@@ -1071,6 +1080,8 @@
           setReconnect(true);
           stopWakeGuard();
           releaseWakeLock();
+          lockCall(false);
+          if (!panel.hidden) setMinimized(true);
           setStatus("Connexion ElevenLabs interrompue.");
         };
         socket.onclose = function () {
@@ -1082,6 +1093,8 @@
           setReconnect(true);
           stopWakeGuard();
           releaseWakeLock();
+          lockCall(false);
+          if (!panel.hidden) setMinimized(true);
           ws = null;
         };
       });
@@ -1133,6 +1146,7 @@
         }
         if (name) {
           if (name === "draft_invoice") {
+            setMinimized(true);
             showLiveInvoice(typeof args === "string" ? args : JSON.stringify(args));
             whenTyped(function () {
               runTool(name, args, function (output) {

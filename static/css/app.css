@@ -5630,6 +5630,9 @@ html[data-theme='dark'] .socie-urgent {
 .agent-panel.is-minimized .voice-controls,
 .agent-panel.is-minimized .voice-chat-box { display: none; }
 .agent-panel.is-minimized .agent-log { display: flex; max-height: 34dvh; }
+/* Bouton Terminer toujours facile à toucher sur iPhone. */
+.agent-panel.is-minimized .agent-close-top { width: 44px; height: 44px; }
+.agent-panel.is-minimized .agent-close-top .agent-close-x { font-size: 24px; }
 
 @media (max-width: 768px) {
   .agent-panel { padding: 12px !important; }
