@@ -1,7 +1,7 @@
-"""Monte toute l'application sous /dark sans dupliquer les vues.
+"""Le thème sombre est le thème principal (servi à la racine).
 
-Le préfixe est retiré avant le routeur. Les liens générés pendant la requête
-repartent sous /dark grâce au préfixe de script de Django.
+/dark/* reste un alias compatible : le chemin est retiré avant le routeur,
+et les liens générés restent sous /dark dans cet alias.
 """
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ PREFIX = "/dark"
 
 
 def app_path(request) -> str:
-    """Chemin vu par les règles métier, sans le préfixe visuel."""
+    """Chemin vu par les règles métier, sans préfixe visuel."""
     return request.path_info or "/"
 
 
@@ -33,12 +33,14 @@ def _keep_in_dark(location: str) -> str:
 
 
 class DarkMountMiddleware:
+    """Toutes les pages sont sombres, à la racine comme sous /dark (alias)."""
+
     def __init__(self, get_response):
         self.get_response = get_response
 
     def __call__(self, request):
         rest = _strip(request.path_info or "/")
-        request.dark_ui = rest is not None
+        request.dark_ui = True
         if rest is None:
             return self.get_response(request)
         request.path_info = rest
@@ -54,16 +56,11 @@ class DarkMountMiddleware:
 
 
 class AuthenticatedDarkMiddleware:
-    """Une fois connecté, l'application garde l'habillage sombre officiel,
-    sauf si l'utilisateur a choisi le mode clair dans le tiroir."""
+    """Compatibilité : le mode sombre est toujours actif (plus de mode clair)."""
 
     def __init__(self, get_response):
         self.get_response = get_response
 
     def __call__(self, request):
-        user = getattr(request, "user", None)
-        if user is not None and user.is_authenticated:
-            prefixed = bool(getattr(request, "dark_ui", False))
-            choice = request.COOKIES.get("rrs_app_theme", "dark")
-            request.dark_ui = prefixed or choice != "light"
+        request.dark_ui = True
         return self.get_response(request)

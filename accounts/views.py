@@ -140,7 +140,7 @@ def magic_link_verify(request, token):
 @require_http_methods(["GET", "POST"])
 def logout_view(request):
     logout(request)
-    return redirect("/dark/compte/")
+    return redirect("/compte/")
 
 
 @require_POST

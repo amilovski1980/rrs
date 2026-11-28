@@ -34,12 +34,8 @@ def themed_template(request, template_name: str) -> str:
 
 
 def themed_reverse(request, viewname: str, *args, **kwargs) -> str:
-    # Le préfixe /dark est ajouté par le script prefix pendant la requête.
-    # Filet de sécurité si un appel arrive sans ce préfixe.
-    url = reverse(viewname, args=args, kwargs=kwargs)
-    if is_dark(request) and url.startswith("/") and not url.startswith("/dark/") and not url.startswith("//"):
-        return "/dark" + url
-    return url
+    """Le thème sombre étant la racine, les URLs restent sans préfixe."""
+    return reverse(viewname, args=args, kwargs=kwargs)
 
 
 def themed_redirect(request, viewname: str, *args, **kwargs):
