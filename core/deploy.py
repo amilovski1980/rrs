@@ -62,6 +62,10 @@ REQUIRED_SCHEMA = (
     ("admin_backoffice_systemlog", "source"),
     ("admin_backoffice_bannedip", None),
     ("admin_backoffice_visitorhit", None),
+    ("devspace_devmember", None),
+    ("devspace_devtask", None),
+    ("devspace_devmessage", None),
+    ("devspace_devcanvas", None),
 )
 
 # Ordre : les clés étrangères de SmsMessage exigent le modèle SMS et User.
@@ -80,6 +84,10 @@ HEAL_LABELS = (
     "admin_backoffice.SystemLog",
     "admin_backoffice.BannedIP",
     "admin_backoffice.VisitorHit",
+    "devspace.DevMember",
+    "devspace.DevTask",
+    "devspace.DevMessage",
+    "devspace.DevCanvas",
 )
 
 _state = {"ok": False}

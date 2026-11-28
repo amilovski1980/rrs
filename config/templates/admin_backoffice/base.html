@@ -117,6 +117,9 @@
       <a class="side-link {% if admin_section == 'analytics' %}active{% endif %}" href="{% url 'admin_backoffice:analytics' %}">
         <span class="side-ico">{% include "partials/icon.html" with name="chart" %}</span> Analytique
       </a>
+      <a class="side-link" href="/dev/" target="_blank" rel="noopener">
+        <span class="side-ico">{% include "partials/icon.html" with name="bot" %}</span> Aminia Dev
+      </a>
       <a class="side-link {% if admin_section == 'settings' %}active{% endif %}" href="{% url 'admin_backoffice:settings' %}">
         <span class="side-ico">{% include "partials/icon.html" with name="lock" %}</span> Paramètres
       </a>

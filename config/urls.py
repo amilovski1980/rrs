@@ -35,4 +35,5 @@ urlpatterns = [
     path("agent/", include("ai.urls")),
     path("", include("billing.urls")),
     path("agent-config", demo.agent_config, name="agent_config"),
+    path("dev/", include("devspace.urls")),
 ]

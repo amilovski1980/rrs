@@ -60,6 +60,7 @@ INSTALLED_APPS = [
     "history_import",
     "billing",
     "admin_backoffice",
+    "devspace",
 ]
 
 MIDDLEWARE = [

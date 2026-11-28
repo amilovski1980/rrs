@@ -1,0 +1,67 @@
+{% extends "dev/base_dev.html" %}
+{% block title %}{{ task.title }} — Aminia Dev{% endblock %}
+{% block nav_home %}on{% endblock %}
+{% block sub %}Tâche #{{ task.pk }} · créée par {{ task.created_by.email|default:"—" }} le {{ task.created_at|date:"d/m/Y H:i" }}{% endblock %}
+{% block content %}
+<p><a class="dev-note" href="{% url 'devspace:home' %}">← Retour au tableau</a></p>
+
+<div class="dev-card dev-pad">
+  <div style="display:flex;gap:12px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap">
+    <div>
+      <h2 style="margin:0 0 6px;font-size:22px">{{ task.title }}</h2>
+      <div class="dev-meta">
+        <span class="dev-pill {{ task.priority }}">{{ task.get_priority_display }}</span>
+        <span class="dev-pill">{{ task.get_status_display }}</span>
+        <span class="dev-pill">{{ task.assignee.email|default:"non assignée" }}</span>
+      </div>
+    </div>
+  </div>
+
+  {% if task.description %}
+  <p style="white-space:pre-wrap;line-height:1.6;color:#dcdce2;font-size:14px;margin:16px 0 0">{{ task.description }}</p>
+  {% endif %}
+
+  <div class="dev-statusbar">
+    {% for code, label in task.STATUS %}
+    <form method="post" style="margin:0">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="status">
+      <input type="hidden" name="status" value="{{ code }}">
+      <button class="dev-btn dev-statusbtn {% if task.status == code %}on{% endif %}" type="submit">{{ label }}</button>
+    </form>
+    {% endfor %}
+  </div>
+
+  {% if request.user.is_staff %}
+  <form method="post" class="dev-inline" style="margin:0 0 18px">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="assign">
+    <select name="assignee">
+      <option value="">Non assignée</option>
+      {% for member in members %}
+      <option value="{{ member.pk }}" {% if task.assignee_id == member.user_id %}selected{% endif %}>{{ member.user.email }}</option>
+      {% endfor %}
+    </select>
+    <button class="dev-btn" type="submit">Assigner</button>
+  </form>
+  {% endif %}
+
+  <div class="dev-thread">
+    {% for msg in thread %}
+    <div class="dev-msg">
+      <small>{{ msg.author.email|default:"Système" }} · {{ msg.created_at|date:"d/m H:i" }}</small>
+      <p>{{ msg.body }}</p>
+    </div>
+    {% empty %}
+    <p class="dev-note" id="dev-thread-empty">Aucun message sur cette tâche.</p>
+    {% endfor %}
+  </div>
+
+  <form method="post" class="dev-inline">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="message">
+    <input name="body" maxlength="4000" placeholder="Écrire au sujet de cette tâche…" required>
+    <button class="dev-btn primary" type="submit">Envoyer</button>
+  </form>
+</div>
+{% endblock %}

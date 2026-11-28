@@ -1,0 +1,163 @@
+{% extends "dev/base_dev.html" %}
+{% block title %}Aminia Dev{% endblock %}
+{% block nav_home %}on{% endblock %}
+{% block content %}
+<div class="dev-grid2">
+  <div>
+    {% if is_lead %}
+    <section class="dev-card dev-pad" style="margin-bottom:16px">
+      <h2 style="margin:0 0 10px;font-size:16px">Nouvelle tâche</h2>
+      <form method="post" class="dev-form">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="new_task">
+        <input name="title" maxlength="200" placeholder="Titre de la tâche (ex. Mettre à jour les clés Stripe)" required>
+        <textarea name="description" placeholder="Détail, étapes, liens…"></textarea>
+        <div class="dev-inline">
+          <select name="assignee">
+            <option value="">Non assignée</option>
+            {% for member in members %}
+            <option value="{{ member.pk }}">{{ member.user.email }} — {{ member.get_role_display }}</option>
+            {% endfor %}
+          </select>
+          <select name="priority">
+            <option value="normal">Priorité normale</option>
+            <option value="high">Haute</option>
+            <option value="urgent">Urgente</option>
+            <option value="low">Basse</option>
+          </select>
+          <button class="dev-btn primary" type="submit">Créer</button>
+        </div>
+      </form>
+    </section>
+    {% endif %}
+
+    <section class="dev-board">
+      {% for col in columns %}
+      <div class="dev-col">
+        <div class="dev-col-head"><b>{{ col.label }}</b><span>{{ col.tasks|length }}</span></div>
+        {% for task in col.tasks %}
+        <a class="dev-task" href="{% url 'devspace:task' task.pk %}">
+          <b>{{ task.title }}</b>
+          <div class="dev-meta">
+            <span class="dev-pill {{ task.priority }}">{{ task.get_priority_display }}</span>
+            <span class="dev-pill">{{ task.assignee.email|default:"non assignée" }}</span>
+          </div>
+        </a>
+        {% empty %}
+        <p class="dev-note" style="margin:2px 4px">Aucune tâche.</p>
+        {% endfor %}
+      </div>
+      {% endfor %}
+    </section>
+  </div>
+
+  <aside style="display:grid;gap:16px">
+    <section class="dev-card dev-pad">
+      <div class="dev-col-head" style="padding:0 0 8px"><b>Messagerie interne</b></div>
+      <div class="dev-msg-list" id="dev-msg-list">
+        {% for msg in general_messages %}
+        <div class="dev-msg"><small>{{ msg.author.email|default:"Système" }} · {{ msg.created_at|date:"d/m H:i" }}</small><p>{{ msg.body }}</p></div>
+        {% empty %}
+        <p class="dev-note" id="dev-msg-empty">Aucun message. Écrivez au développeur ci-dessous.</p>
+        {% endfor %}
+      </div>
+      <form class="dev-inline" id="dev-msg-form" style="margin-top:10px">
+        {% csrf_token %}
+        <input id="dev-msg-input" maxlength="4000" placeholder="Message au développeur…" autocomplete="off" required>
+        <button class="dev-btn primary" type="submit">Envoyer</button>
+      </form>
+      <p class="dev-note" id="dev-msg-status" style="margin:6px 0 0"></p>
+    </section>
+
+    <section class="dev-card dev-pad">
+      <div class="dev-col-head" style="padding:0 0 8px"><b>Développeurs</b></div>
+      <ul style="list-style:none;margin:0;padding:0;display:grid;gap:6px">
+        {% for member in members %}
+        <li class="dev-inline" style="justify-content:space-between">
+          <span style="font-size:13px">{{ member.user.email }}</span>
+          <span class="dev-pill">{{ member.get_role_display }}</span>
+        </li>
+        {% empty %}
+        <li class="dev-note">Aucun développeur ajouté.</li>
+        {% endfor %}
+      </ul>
+      {% if request.user.is_staff %}
+      <form method="post" class="dev-form" style="margin-top:12px">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="add_dev">
+        <div class="dev-inline">
+          <input type="email" name="email" placeholder="email du développeur (compte Road Runner)" required>
+          <button class="dev-btn" type="submit">Ajouter</button>
+        </div>
+      </form>
+      {% endif %}
+    </section>
+  </aside>
+</div>
+
+<script>
+  (function () {
+    "use strict";
+    var list = document.getElementById("dev-msg-list");
+    var form = document.getElementById("dev-msg-form");
+    var input = document.getElementById("dev-msg-input");
+    var status = document.getElementById("dev-msg-status");
+    var url = "{% url 'devspace:api_messages' %}";
+    var sendUrl = "{% url 'devspace:api_message_create' %}";
+    var csrf = form ? form.querySelector("[name=csrfmiddlewaretoken]") : null;
+
+    function render(rows) {
+      if (!list) return;
+      list.innerHTML = "";
+      rows.forEach(function (row) {
+        var box = document.createElement("div");
+        box.className = "dev-msg";
+        var meta = document.createElement("small");
+        meta.textContent = row.author + " · " + row.at;
+        var p = document.createElement("p");
+        p.textContent = row.body;
+        box.appendChild(meta);
+        box.appendChild(p);
+        list.appendChild(box);
+      });
+      list.scrollTop = list.scrollHeight;
+    }
+
+    function refresh() {
+      fetch(url, { credentials: "same-origin" })
+        .then(function (r) { return r.json(); })
+        .then(function (data) { render(data.messages || []); })
+        .catch(function () {});
+    }
+
+    if (form && input) {
+      form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        var body = (input.value || "").trim();
+        if (!body) return;
+        if (status) status.textContent = "Envoi…";
+        fetch(sendUrl, {
+          method: "POST",
+          credentials: "same-origin",
+          headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": csrf ? csrf.value : ""
+          },
+          body: JSON.stringify({ body: body })
+        })
+          .then(function (r) { return r.json(); })
+          .then(function (data) {
+            if (!data.ok) { if (status) status.textContent = data.error || "Échec."; return; }
+            input.value = "";
+            if (status) status.textContent = "";
+            refresh();
+          })
+          .catch(function () { if (status) status.textContent = "Envoi impossible."; });
+      });
+    }
+
+    refresh();
+    window.setInterval(refresh, 5000);
+  })();
+</script>
+{% endblock %}

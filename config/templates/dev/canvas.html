@@ -1,0 +1,157 @@
+{% extends "dev/base_dev.html" %}
+{% block title %}Canvas — Aminia Dev{% endblock %}
+{% block nav_canvas %}on{% endblock %}
+{% block sub %}Tableau blanc partagé — dessinez, entourez, gommez. Sauvegarde automatique.{% endblock %}
+{% block content %}
+<div class="dev-card dev-pad">
+  {% csrf_token %}
+  <div class="dev-inline" style="flex-wrap:wrap;margin-bottom:10px">
+    <button class="dev-btn" type="button" data-tool="pen">✏️ Crayon</button>
+    <button class="dev-btn" type="button" data-tool="eraser">🧽 Gomme</button>
+    <button class="dev-btn" type="button" data-tool="text">🔤 Texte</button>
+    <label class="dev-inline" style="gap:6px">Taille
+      <input id="dev-size" type="range" min="1" max="24" value="3">
+    </label>
+    <label class="dev-inline" style="gap:6px">Couleur
+      <input id="dev-color" type="color" value="#ff4d6a">
+    </label>
+    <button class="dev-btn" type="button" id="dev-clear">Tout effacer</button>
+    <span class="dev-note" id="dev-canvas-status">Prêt</span>
+  </div>
+  <div style="position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#0a0b0d">
+    <canvas id="dev-canvas" style="display:block;width:100%;height:62vh;touch-action:none;cursor:crosshair"></canvas>
+  </div>
+</div>
+
+<script>
+  (function () {
+    "use strict";
+    var canvas = document.getElementById("dev-canvas");
+    if (!canvas) return;
+    var ctx = canvas.getContext("2d");
+    var status = document.getElementById("dev-canvas-status");
+    var colorInput = document.getElementById("dev-color");
+    var sizeInput = document.getElementById("dev-size");
+    var tool = "pen";
+    var drawing = false;
+    var last = null;
+    var textMode = false;
+
+    function fit() {
+      var rect = canvas.getBoundingClientRect();
+      var ratio = window.devicePixelRatio || 1;
+      var image = null;
+      if (canvas.width) {
+        try { image = ctx.getImageData(0, 0, canvas.width, canvas.height); } catch (e) { image = null; }
+      }
+      canvas.width = Math.max(320, Math.round(rect.width * ratio));
+      canvas.height = Math.max(240, Math.round(rect.height * ratio));
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      ctx.fillStyle = "#0a0b0d";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      if (image) {
+        try { ctx.putImageData(image, 0, 0); } catch (e) { /* ignore */ }
+      }
+    }
+
+    function point(event) {
+      var rect = canvas.getBoundingClientRect();
+      return { x: event.clientX - rect.left, y: event.clientY - rect.top };
+    }
+
+    function stroke(from, to) {
+      ctx.strokeStyle = tool === "eraser" ? "#0a0b0d" : colorInput.value;
+      ctx.lineWidth = tool === "eraser" ? Number(sizeInput.value) * 4 : Number(sizeInput.value);
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      ctx.moveTo(from.x, from.y);
+      ctx.lineTo(to.x, to.y);
+      ctx.stroke();
+    }
+
+    document.querySelectorAll("[data-tool]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        tool = btn.getAttribute("data-tool");
+        textMode = tool === "text";
+        document.querySelectorAll("[data-tool]").forEach(function (other) {
+          other.style.borderColor = other === btn ? "var(--accent)" : "var(--line-2)";
+        });
+        canvas.style.cursor = textMode ? "text" : "crosshair";
+      });
+    });
+
+    canvas.addEventListener("pointerdown", function (event) {
+      if (textMode) {
+        var p = point(event);
+        var text = window.prompt("Texte à placer :");
+        if (text) {
+          ctx.fillStyle = colorInput.value;
+          ctx.font = Math.max(14, Number(sizeInput.value) * 6) + "px Inter, sans-serif";
+          ctx.fillText(text, p.x, p.y);
+          save();
+        }
+        return;
+      }
+      drawing = true;
+      last = point(event);
+      canvas.setPointerCapture(event.pointerId);
+    });
+    canvas.addEventListener("pointermove", function (event) {
+      if (!drawing) return;
+      var p = point(event);
+      stroke(last, p);
+      last = p;
+    });
+    canvas.addEventListener("pointerup", function () {
+      if (!drawing) return;
+      drawing = false;
+      save();
+    });
+
+    document.getElementById("dev-clear").addEventListener("click", function () {
+      if (!window.confirm("Effacer tout le canvas ?")) return;
+      ctx.fillStyle = "#0a0b0d";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      save();
+    });
+
+    function save() {
+      if (status) status.textContent = "Sauvegarde…";
+      var token = document.querySelector('[name="csrfmiddlewaretoken"]');
+      fetch("{% url 'devspace:api_canvas' %}", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRFToken": token ? token.value : ""
+        },
+        body: JSON.stringify({ image: canvas.toDataURL("image/png") })
+      })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          if (status) status.textContent = data.ok ? "Sauvegardé" : (data.error || "Échec");
+        })
+        .catch(function () { if (status) status.textContent = "Sauvegarde impossible"; });
+    }
+
+    fetch("{% url 'devspace:api_canvas' %}", { credentials: "same-origin" })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (!data.image) return;
+        var img = new Image();
+        img.onload = function () {
+          var rect = canvas.getBoundingClientRect();
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, rect.width, rect.height);
+          if (status) status.textContent = "Chargé";
+        };
+        img.src = data.image;
+      })
+      .catch(function () {});
+
+    fit();
+    window.addEventListener("resize", fit);
+  })();
+</script>
+{% endblock %}
