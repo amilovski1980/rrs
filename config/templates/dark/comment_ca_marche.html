@@ -1,0 +1,81 @@
+{% extends "dark/base_public.html" %}
+{% load static %}
+{% block title %}Comment ça marche{% endblock %}
+{% block content %}
+<section class="section" id="comment-ca-marche">
+  <div class="container">
+    <div class="sec-head" style="max-width:760px">
+      <p class="eyebrow"><span class="dot" aria-hidden="true"></span> Guide</p>
+      <h1 class="h2" style="font-size:clamp(32px,5vw,46px);margin:8px 0 12px">Comment ça marche&nbsp;?</h1>
+      <p class="lead">
+        Road Runner Solutions ouvre votre cockpit à partir de votre société, puis
+        <strong>Aminia vous guide à la voix</strong> pour manipuler votre comptabilité.
+        Vous parlez, elle prépare&nbsp;: vous validez.
+      </p>
+    </div>
+
+    <div style="max-width:1000px;margin:0 auto 26px">
+      {% if video_ready %}
+      <video controls preload="metadata" playsinline poster="{% static 'img/dark/mark.png' %}"
+             style="width:100%;border-radius:22px;border:1px solid rgba(255,255,255,.14);box-shadow:0 40px 100px -50px rgba(0,0,0,.9);background:#000">
+        <source src="{% static 'video/comment-ca-marche.mp4' %}" type="video/mp4">
+        Votre navigateur ne peut pas lire cette vidéo.
+      </video>
+      {% else %}
+      <div style="position:relative;display:grid;place-items:center;aspect-ratio:16/9;border-radius:22px;border:1px solid rgba(255,255,255,.14);overflow:hidden;background:
+          radial-gradient(600px 300px at 80% 0%, rgba(122,60,255,.25), transparent 60%),
+          radial-gradient(600px 320px at 10% 100%, rgba(255,61,120,.20), transparent 60%),
+          #0b0b0f">
+        <div style="text-align:center;padding:24px">
+          <span style="display:inline-grid;place-items:center;width:74px;height:74px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);font-size:26px">▶</span>
+          <p class="kicker" style="margin:18px 0 6px">Vidéo 3D · 30 secondes</p>
+          <h2 class="h3" style="margin:0 0 8px">Votre cockpit, guidé par Aminia</h2>
+          <p class="micro" style="max-width:460px;margin:0 auto">
+            La vidéo explicative sera ajoutée ici. Le player est déjà prêt&nbsp;:
+            il suffit de déposer le fichier dans <code>static/video/comment-ca-marche.mp4</code>.
+          </p>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;max-width:1100px;margin:0 auto">
+      <article class="feature" style="padding:20px">
+        <span class="badge" style="margin-bottom:10px">1</span>
+        <h3>Cherchez votre société</h3>
+        <p>Un nom, un SIREN ou un SIRET. La fiche officielle est récupérée automatiquement&nbsp;: dénomination, forme, adresse, régime.</p>
+      </article>
+      <article class="feature" style="padding:20px">
+        <span class="badge" style="margin-bottom:10px">2</span>
+        <h3>Votre cockpit se prépare</h3>
+        <p>Plan comptable, journaux, exercice et échéances&nbsp;: tout est prêt pour votre activité, sans écriture fictive.</p>
+      </article>
+      <article class="feature" style="padding:20px">
+        <span class="badge" style="margin-bottom:10px">3</span>
+        <h3>Aminia vous guide</h3>
+        <p>Ouvrez l’agent et parlez naturellement&nbsp;: <strong>Aminia écoute, transcrit et vous montre où cliquer</strong>. Elle prépare les brouillons (factures, clients, écritures) et explique chaque étape.</p>
+      </article>
+      <article class="feature" style="padding:20px">
+        <span class="badge" style="margin-bottom:10px">4</span>
+        <h3>Vous validez</h3>
+        <p>Rien n’est enregistré sans votre accord. Vous relisez, vous corrigez, puis vous validez depuis le cockpit.</p>
+      </article>
+    </div>
+
+    <div class="card" style="max-width:900px;margin:26px auto 0;padding:22px 24px;border-left:3px solid var(--emerald)">
+      <p class="kicker" style="margin:0 0 6px">Le rôle d’Aminia</p>
+      <p style="margin:0;color:var(--muted);line-height:1.7">
+        <strong style="color:var(--ink)">C’est l’agent qui vous guide pour manipuler votre cockpit.</strong>
+        Vous n’avez pas besoin de connaître les menus&nbsp;: vous décrivez votre besoin à la voix
+        («&nbsp;j’ai acheté une perceuse à 240&nbsp;€ chez Leroy Merlin&nbsp;»), Aminia trouve le bon compte,
+        prépare le brouillon et vous indique où il se trouve. Vous gardez toujours le contrôle final.
+      </p>
+    </div>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:28px">
+      <a class="btn btn-white" href="{% url 'landing' %}#recherche">Trouver ma société</a>
+      <a class="btn btn-ghost" href="{{ public_dark_prefix }}{% url 'demo_login' %}">Essayer la démo</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

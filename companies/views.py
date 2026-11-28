@@ -215,6 +215,18 @@ def landing(request):
     return render(request, "dark/landing.html", context)
 
 
+def comment_ca_marche(request):
+    """Page publique « Comment ça marche » : la vidéo 3D et le rôle d'Aminia."""
+    import os
+
+    from django.conf import settings
+
+    video = os.path.join(settings.BASE_DIR, "static", "video", "comment-ca-marche.mp4")
+    context = _site_appearance_context()
+    context["video_ready"] = os.path.isfile(video)
+    return render(request, "dark/comment_ca_marche.html", context)
+
+
 @login_required
 def cockpit(request):
     """Pilotage d'une société : chiffres, dernières écritures, factures ouvertes."""

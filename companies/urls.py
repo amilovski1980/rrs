@@ -22,6 +22,7 @@ urlpatterns = [
     path("societe/supprimer/", views.company_delete, name="company_delete"),
     path("societe/logo/", views.company_logo, name="company_logo"),
     path("aide/", views.help_page, name="help"),
+    path("comment-ca-marche/", views.comment_ca_marche, name="how_it_works"),
     path("mentions-legales/", views.legal_notice, name="legal_notice"),
     path("conditions-generales/", views.terms_of_use, name="terms_of_use"),
     path("conditions-generales-de-vente/", views.terms_of_sale, name="terms_of_sale"),
