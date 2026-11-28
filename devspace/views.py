@@ -78,10 +78,7 @@ def home(request):
     _touch(request)
     if request.method == "POST":
         action = (request.POST.get("action") or "").strip()
-        if action == "new_task" and (
-            request.user.is_staff
-            or DevMember.objects.filter(user=request.user, role="lead", active=True).exists()
-        ):
+        if action == "new_task":
             title = (request.POST.get("title") or "").strip()
             if title:
                 assignee = None
@@ -131,8 +128,7 @@ def home(request):
         "members": _members_plain(),
         "team": _members(),
         "general_messages": general,
-        "is_lead": request.user.is_staff
-        or DevMember.objects.filter(user=request.user, role="lead", active=True).exists(),
+        "is_lead": True,
         "counts": {
             code: DevTask.objects.filter(status=code).count()
             for code, _label in DevTask.STATUS
@@ -155,7 +151,7 @@ def task_detail(request, pk):
                 task.status = status
                 task.save(update_fields=["status", "updated_at"])
                 messages.success(request, f"Statut : {task.get_status_display()}.")
-        elif action == "assign" and request.user.is_staff:
+        elif action == "assign":
             member = DevMember.objects.filter(pk=request.POST.get("assignee"), active=True).select_related("user").first()
             task.assignee = member.user if member else None
             task.save(update_fields=["assignee", "updated_at"])

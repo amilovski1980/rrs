@@ -32,7 +32,6 @@
     {% endfor %}
   </div>
 
-  {% if request.user.is_staff %}
   <form method="post" class="dev-inline" style="margin:0 0 18px">
     {% csrf_token %}
     <input type="hidden" name="action" value="assign">
@@ -44,7 +43,6 @@
     </select>
     <button class="dev-btn" type="submit">Assigner</button>
   </form>
-  {% endif %}
 
   <div class="dev-thread">
     {% for msg in thread %}
