@@ -172,35 +172,16 @@
       if (pendingOps > 0) return;
       silenceTimer = window.setTimeout(function () {
         silenceTimer = null;
-        setStatus("Vous êtes toujours là ?");
-        agentLog("Vous êtes toujours là ?", "pending");
-        try {
-          if (engine === "xai") {
-            ws.send(JSON.stringify({
-              type: "conversation.item.create",
-              item: {
-                type: "message",
-                role: "user",
-                content: [{
-                  type: "input_text",
-                  text: "Silence détecté. Dis à voix haute, en une courte phrase : « Vous êtes toujours là ? » Puis attends."
-                }]
-              }
-            }));
-            ws.send(JSON.stringify({ type: "response.create" }));
-          }
-        } catch (e) { /* socket fermé : le hangup suivra */ }
-        farewellTimer = window.setTimeout(function () {
-          farewellTimer = null;
-          setStatus("Je vous laisse, à bientôt.");
-          agentLog("Je vous laisse, à bientôt.", "pending");
-        }, 5000);
-        hangupTimer = window.setTimeout(function () {
-          hangupTimer = null;
-          hangup();
-          setStatus("Je vous laisse, à bientôt.");
-        }, 5600);
-      }, 4000);
+        setStatus("Je vous laisse, à bientôt.");
+        hangup();
+        setMinimized(false);
+        if (panel) panel.hidden = true;
+        document.body.classList.remove("agent-open");
+        if (openBtn) openBtn.setAttribute("aria-expanded", "false");
+        if (window.AminiaShell && window.AminiaShell.active) {
+          window.AminiaShell.exit();
+        }
+      }, 5000);
     }
 
     var hangupTimer = null;

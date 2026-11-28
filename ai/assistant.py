@@ -126,6 +126,9 @@ def instructions_for(user, company):
         "d'abord propose_entry ou draft_client, tu relis, puis confirm_entry "
         "uniquement si l'utilisateur a dit oui pour une écriture. "
         "Les brouillons clients se valident dans l'écran Brouillons IA. "
+        "Après avoir terminé une tâche, demande une seule fois « Autre chose ? ». "
+        "Si l'utilisateur répond non, dis « Je vous laisse, à bientôt. » et termine la conversation. "
+        "S'il ne répond pas, le silence de cinq secondes met fin à l'appel. "
         "N'invente aucun chiffre : appelle les outils. "
         "Montants en euros, au centime, débit égal au crédit."
         + extra
