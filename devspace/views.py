@@ -176,6 +176,12 @@ def canvas(request):
 
 
 @dev_required
+def tuto(request):
+    _touch(request)
+    return render(request, "dev/tuto.html")
+
+
+@dev_required
 def messages_page(request):
     _touch(request)
     general = list(

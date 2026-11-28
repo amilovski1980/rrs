@@ -1,0 +1,125 @@
+{% extends "dev/base_dev.html" %}
+{% block title %}Tuto — Aminia Dev{% endblock %}
+{% block nav_tuto %}on{% endblock %}
+{% block sub %}Tous les réglages : clés, intégrations, IA, voix, emails, facturation et déploiement.{% endblock %}
+{% block content %}
+<div class="dev-callout" style="margin-bottom:16px">
+  <b>Portail de configuration :</b>
+  <a href="/admin-backoffice/settings/" target="_blank" rel="noopener">/admin-backoffice/settings/</a>
+  — réservé au personnel (admin). Les secrets ne sont <b>jamais réaffichés</b> : un champ laissé vide conserve la valeur enregistrée.
+</div>
+
+<div class="dev-grid2">
+  <div style="display:grid;gap:16px">
+
+    <section class="dev-card dev-pad">
+      <h2 style="margin:0 0 8px;font-size:17px">💳 Stripe — paiements et abonnements</h2>
+      <ol class="dev-note" style="margin:0;padding-left:18px;display:grid;gap:6px">
+        <li>Back-office → <b>Paramètres → Paiement Stripe</b>.</li>
+        <li>Renseigner <b>Clé secrète</b> (<code>sk_live_…</code> ou <code>sk_test_…</code>), <b>Clé publique</b> (<code>pk_live_…</code>).</li>
+        <li>Créer le webhook Stripe → <b>Développeurs → Webhooks</b> :
+          <code>https://rrsolutions.io/abonnement/stripe/webhook/</code></li>
+        <li>Événements : <code>checkout.session.completed</code>, <code>customer.subscription.updated</code>,
+          <code>customer.subscription.deleted</code>, <code>invoice.paid</code>,
+          <code>invoice.payment_succeeded</code>, <code>invoice.payment_failed</code>.</li>
+        <li>Copier le <b>secret de signature</b> (<code>whsec_…</code>) dans <b>Secret webhook Stripe</b>.</li>
+        <li>Cliquer <b>« Tester Stripe »</b> pour valider la clé.</li>
+      </ol>
+      <p class="dev-note" style="margin:8px 0 0">⚠️ Une valeur enregistrée en base <b>prime</b> sur le <code>.env</code> du VPS.</p>
+    </section>
+
+    <section class="dev-card dev-pad">
+      <h2 style="margin:0 0 8px;font-size:17px">🤖 IA Aminia — chat</h2>
+      <p class="dev-note" style="margin:0 0 8px">Back-office → <b>Aminia &amp; IA → Fournisseur du chat</b>.</p>
+      <div class="dev-note">
+        <b>Qwen / Ollama</b> : URL de base + modèle + clé (Ollama locale : <code>http://localhost:11434/v1</code>).<br>
+        <b>xAI / Grok</b> : clé xAI + modèle (<code>grok-3</code> par défaut).<br>
+        <b>Aminia (serveur privé)</b> : URL compatible OpenAI (ex. <code>https://ia.mondomaine.fr/v1</code>), nom du modèle, clé API. Puis <b>Lister les modèles</b> et <b>Tester la connexion</b>.
+      </div>
+      <p class="dev-note" style="margin:8px 0 0">Les <b>consignes</b> de l'agent se règlent dans <a href="/admin-backoffice/ai-prompt/">Consignes de l'agent</a>.</p>
+    </section>
+
+    <section class="dev-card dev-pad">
+      <h2 style="margin:0 0 8px;font-size:17px">🎙️ Voix de l'agent</h2>
+      <div class="dev-note">
+        <b>ElevenLabs</b> (lecture des réponses) : clé API + voix femme/homme + modèle
+        (<code>eleven_flash_v2_5</code> par défaut).<br>
+        <b>xAI</b> (session live) : clé xAI, modèle vocal, voix (<code>eve</code>/<code>ara</code>).<br>
+        Bouton <b>« Créer / mettre à jour l'agent ElevenLabs »</b> pour synchroniser les outils RRS.
+      </div>
+    </section>
+
+    <section class="dev-card dev-pad">
+      <h2 style="margin:0 0 8px;font-size:17px">✉️ Emails (SMTP)</h2>
+      <p class="dev-note" style="margin:0">
+        Paramètres → <b>Email / SMTP</b> : hôte (<code>smtp.hostinger.com</code>), port (<code>465</code> SSL ou <code>587</code> TLS),
+        utilisateur, mot de passe, email d'expédition. Enregistrer puis <b>« Tester l'envoi »</b>.
+      </p>
+    </section>
+
+    <section class="dev-card dev-pad">
+      <h2 style="margin:0 0 8px;font-size:17px">🧾 Facturation électronique</h2>
+      <p class="dev-note" style="margin:0">
+        Paramètres → <b>Facturation électronique</b> : activer, choisir la plateforme (générique / Chorus Pro / PPF / manuel),
+        renseigner l'URL de dépôt, la clé API et le SIRET émetteur. La génération reste locale ; l'envoi est explicite.
+      </p>
+    </section>
+
+    <section class="dev-card dev-pad">
+      <h2 style="margin:0 0 8px;font-size:17px">📣 SMS &amp; INSEE</h2>
+      <p class="dev-note" style="margin:0">
+        <b>SMS</b> : OVH / Brevo / Twilio — identifiants dans l'écran SMS, puis test réel vers un numéro.
+        <b>INSEE</b> : clé API dans Paramètres → Annuaire INSEE (recherche SIREN).
+      </p>
+    </section>
+
+    <section class="dev-card dev-pad">
+      <h2 style="margin:0 0 8px;font-size:17px">🚀 Mettre à jour le VPS</h2>
+      <pre class="dev-note" style="margin:0;white-space:pre-wrap;background:var(--field);border:1px solid var(--line);border-radius:10px;padding:12px">cd /srv/rrs/app
+source .venv/bin/activate
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py collectstatic --noinput
+sudo systemctl restart rrs</pre>
+      <p class="dev-note" style="margin:8px 0 0">Sauvegarde avant mise à jour :
+        <code>tar -czf /srv/rrs/backups/app-$(date +%F-%H%M).tar.gz -C /srv/rrs app</code>
+      </p>
+    </section>
+
+    <section class="dev-card dev-pad">
+      <h2 style="margin:0 0 8px;font-size:17px">🩺 Dépannage rapide</h2>
+      <ul class="dev-note" style="margin:0;padding-left:18px;display:grid;gap:5px">
+        <li><b>Page 500</b> → <code>python manage.py check</code>, puis regarder <b>Log serveur</b> (source Serveur) et <code>journalctl -u rrs</code>.</li>
+        <li><b>Colonne manquante</b> → <code>python manage.py migrate</code> ; le socle répare aussi le schéma au premier accès.</li>
+        <li><b>Static/CSS absent</b> → <code>collectstatic</code> + vider le cache navigateur (versions <code>?v=</code>).</li>
+        <li><b>Visio</b> → autoriser caméra/micro ; sinon ouvrir la salle Jitsi dans un onglet.</li>
+        <li><b>Présence</b> → point vert si vu &lt; 90 s ; le heartbeat tourne toutes les 25 s.</li>
+      </ul>
+    </section>
+  </div>
+
+  <aside style="display:grid;gap:16px;position:sticky;top:78px">
+    <section class="dev-card dev-pad">
+      <div class="dev-col-head" style="padding:0 0 8px"><b>Accès rapides</b></div>
+      <div style="display:grid;gap:8px">
+        <a class="dev-btn" href="/admin-backoffice/settings/#stripe" target="_blank" rel="noopener">💳 Clés Stripe</a>
+        <a class="dev-btn" href="/admin-backoffice/settings/#email" target="_blank" rel="noopener">✉️ SMTP</a>
+        <a class="dev-btn" href="/admin-backoffice/settings/#ai" target="_blank" rel="noopener">🤖 Aminia &amp; IA</a>
+        <a class="dev-btn" href="/admin-backoffice/settings/#insee" target="_blank" rel="noopener">🔎 INSEE</a>
+        <a class="dev-btn" href="/admin-backoffice/ai-prompt/" target="_blank" rel="noopener">📝 Consignes agent</a>
+        <a class="dev-btn" href="/admin-backoffice/logs/" target="_blank" rel="noopener">🗂️ Log serveur</a>
+        <a class="dev-btn" href="/admin-backoffice/analytics/" target="_blank" rel="noopener">📊 Analytique</a>
+      </div>
+      <p class="dev-note" style="margin:10px 0 0">Les pages d'administration demandent un compte <b>staff</b>.</p>
+    </section>
+
+    <section class="dev-card dev-pad">
+      <div class="dev-col-head" style="padding:0 0 8px"><b>Rôles</b></div>
+      <p class="dev-note" style="margin:0">
+        <b>Admin</b> : gère l'équipe, les rôles et toutes les configurations.<br>
+        <b>Développeur</b> : crée et assigne des tâches, met à jour les statuts, utilise messages / canvas / visio.
+      </p>
+    </section>
+  </aside>
+</div>
+{% endblock %}
