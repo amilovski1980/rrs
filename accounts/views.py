@@ -57,6 +57,11 @@ def _client_ip(request):
 
 def login_view(request):
     """Connexion email + mot de passe. La démo publique reste ouverte sans mot de passe."""
+    def _target():
+        if request.POST.get("dev_pro"):
+            return "/dev/"
+        return _safe_next(request, request.POST.get("next") or "") or "cockpit"
+
     form = LoginForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         email = form.cleaned_data["email"]
@@ -65,7 +70,7 @@ def login_view(request):
             user = open_account(email)
             login(request, user, backend="django.contrib.auth.backends.ModelBackend")
             request.session["demo_mode"] = True
-            return redirect(_safe_next(request, request.POST.get("next") or "") or "cockpit")
+            return redirect(_target())
         if email == (ADMIN_EMAIL or "").strip().lower():
             # Un ADMIN_PASSWORD d'environnement pose le premier mot de passe staff,
             # sans jamais remplacer un mot de passe déjà choisi.
@@ -81,7 +86,7 @@ def login_view(request):
         else:
             login(request, user, backend="django.contrib.auth.backends.ModelBackend")
             request.session.pop("demo_mode", None)
-            return redirect(_safe_next(request, request.POST.get("next") or "") or "cockpit")
+            return redirect(_target())
     return render(request, themed_template(request, "accounts/magic_link_form.html"), {
         "form": form,
         "next": request.GET.get("next") or "",
