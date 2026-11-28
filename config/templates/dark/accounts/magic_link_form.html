@@ -19,7 +19,6 @@
       {{ form.password }}
       {% if form.password.errors %}<p class="error">{{ form.password.errors.0 }}</p>{% endif %}
       <button class="btn btn-auth" type="submit">Entrer</button>
-      <button class="btn btn-ghost btn-auth" style="width:100%;margin-top:8px" type="submit" name="dev_pro" value="1">Dev Pro →</button>
     </form>
     <p class="micro auth-links">
       <a href="{% url 'password_reset' %}">Mot de passe oublié</a>
@@ -28,7 +27,7 @@
     <p class="micro auth-links">
       <a href="{% url 'landing' %}#recherche">Rechercher ma société</a>
       · <a href="{% url 'demo_login' %}">Voir la démo</a>
-      · <a href="{% url 'devspace:home' %}">Dev Pro</a>
+      · <a href="{% url 'devspace:home' %}" title="Espace développeurs">ProDev</a>
     </p>
   </div>
 </div>
