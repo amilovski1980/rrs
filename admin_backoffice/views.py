@@ -294,6 +294,7 @@ class SiteSettingsView(AdminStaffMixin, TemplateView):
             "stripe_webhook_secret": bool(config.stripe_webhook_secret),
             "llm_api_key": bool(config.llm_api_key),
             "xai_api_key": bool(config.xai_api_key),
+            "aminia_api_key": bool(config.aminia_api_key),
             "insee_api_key": bool(config.insee_api_key),
             "einvoicing_api_key": bool(config.einvoicing_api_key),
             "elevenlabs_api_key": bool(config.elevenlabs_api_key),
@@ -578,7 +579,7 @@ def settings_ai_models(request):
     """Liste réelle des modèles exposés par l'API choisie (sans envoyer de secret)."""
     config = SiteConfiguration.objects.filter(pk=1).first()
     chosen = (request.POST.get("provider") or (config.ai_text_provider if config else "") or "qwen").strip()
-    if chosen not in ("qwen", "xai", "ollama"):
+    if chosen not in ("qwen", "xai", "ollama", "aminia"):
         chosen = "qwen"
     base = (request.POST.get("base") or "").strip()
     if not base:
@@ -586,10 +587,14 @@ def settings_ai_models(request):
             base = XAI_CHAT_BASE
         elif chosen == "ollama":
             base = getattr(settings, "OLLAMA_BASE_URL", "") or "http://localhost:11434/v1"
+        elif chosen == "aminia":
+            base = (config.aminia_base_url if config else "") or getattr(settings, "AMINIA_AI_BASE_URL", "")
         else:
             base = (config.llm_base_url if config else "") or getattr(settings, "LLM_BASE_URL", "")
     if chosen == "xai":
         key = (config.xai_api_key if config else "") or getattr(settings, "XAI_API_KEY", "")
+    elif chosen == "aminia":
+        key = (config.aminia_api_key if config else "") or getattr(settings, "AMINIA_AI_API_KEY", "")
     else:
         key = (config.llm_api_key if config else "") or getattr(settings, "LLM_API_KEY", "")
     try:
@@ -662,7 +667,7 @@ def settings_ai_connection(request):
     """Test réel du chat : vérifie la clé, l'URL et la gestion des outils."""
     config = SiteConfiguration.objects.filter(pk=1).first()
     chosen = (request.POST.get("provider") or (config.ai_text_provider if config else "") or "qwen").strip()
-    if chosen not in ("qwen", "xai", "ollama"):
+    if chosen not in ("qwen", "xai", "ollama", "aminia"):
         chosen = "qwen"
     base = (request.POST.get("base") or "").strip()
     model = (request.POST.get("model") or "").strip()
@@ -670,6 +675,10 @@ def settings_ai_connection(request):
         base = base or XAI_CHAT_BASE
         key = (config.xai_api_key if config else "") or getattr(settings, "XAI_API_KEY", "")
         model = model or ((config.xai_text_model if config else "") or getattr(settings, "XAI_TEXT_MODEL", "") or "grok-3")
+    elif chosen == "aminia":
+        base = base or ((config.aminia_base_url if config else "") or getattr(settings, "AMINIA_AI_BASE_URL", ""))
+        key = (config.aminia_api_key if config else "") or getattr(settings, "AMINIA_AI_API_KEY", "")
+        model = model or ((config.aminia_model if config else "") or getattr(settings, "AMINIA_AI_MODEL", ""))
     else:
         base = base or ((config.llm_base_url if config else "") or getattr(settings, "LLM_BASE_URL", ""))
         key = (config.llm_api_key if config else "") or getattr(settings, "LLM_API_KEY", "")

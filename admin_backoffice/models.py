@@ -39,6 +39,21 @@ class SiteConfiguration(models.Model):
         help_text="Vide = variable LLM_MODEL. Utilisez « Lister les modèles » pour choisir.",
     )
     xai_api_key = models.CharField(max_length=512, blank=True, default="", verbose_name="Clé API xAI")
+    aminia_base_url = models.CharField(
+        max_length=255, blank=True, default="",
+        verbose_name="URL du serveur Aminia",
+        help_text="API compatible OpenAI hébergée sur votre serveur privé (ex. https://ia.mondomaine.fr/v1).",
+    )
+    aminia_model = models.CharField(
+        max_length=120, blank=True, default="",
+        verbose_name="Modèle du serveur Aminia",
+        help_text="Nom du modèle exposé par votre serveur privé.",
+    )
+    aminia_api_key = models.CharField(
+        max_length=512, blank=True, default="",
+        verbose_name="Clé API du serveur Aminia",
+        help_text="Clé envoyée en Authorization: Bearer vers votre serveur privé.",
+    )
     xai_text_model = models.CharField(
         max_length=120, blank=True, default="", verbose_name="Modèle de chat xAI",
         help_text="Vide = variable XAI_TEXT_MODEL (grok-3 par défaut).",
@@ -104,6 +119,7 @@ class SiteConfiguration(models.Model):
             ("qwen", "Qwen (vLLM / compatible OpenAI)"),
             ("ollama", "Ollama (local)"),
             ("xai", "xAI / Grok"),
+            ("aminia", "Aminia (serveur privé)"),
         ],
         default="qwen",
         verbose_name="Fournisseur du chat Aminia",

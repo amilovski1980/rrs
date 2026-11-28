@@ -278,62 +278,91 @@
             {{ form.xai_voice }}
           </div>
         </div>
+      </div>
 
-        <h3 style="margin:26px 0 10px;font-size:15px">Voix de l'agent</h3>
+      <div id="ai-aminia-fields" hidden>
+        <label for="{{ form.aminia_base_url.id_for_label }}">{{ form.aminia_base_url.label }}</label>
+        {{ form.aminia_base_url }}
+        <p class="secret-hint">{{ form.aminia_base_url.help_text }}</p>
         <div class="form-grid">
           <div>
-            <label for="{{ form.voice_provider.id_for_label }}">Fournisseur de la voix</label>
-            {{ form.voice_provider }}
-            <p class="secret-hint">ElevenLabs : lecture de chaque réponse Aminia. xAI : session vocale en direct.</p>
+            <label for="{{ form.aminia_model.id_for_label }}">{{ form.aminia_model.label }}</label>
+            {{ form.aminia_model }}
+            <p class="secret-hint">{{ form.aminia_model.help_text }}</p>
           </div>
           <div>
-            <label for="{{ form.voice_gender.id_for_label }}">Genre de la voix</label>
-            {{ form.voice_gender }}
-            <p class="secret-hint">Femme ou homme : la voix ElevenLabs et la voix xAI s'adaptent.</p>
-          </div>
-        </div>
-        <label for="{{ form.elevenlabs_api_key.id_for_label }}">Clé API ElevenLabs</label>
-        {{ form.elevenlabs_api_key }}
-        <p class="secret-hint">
-          {% if secrets.elevenlabs_api_key %}<span class="badge badge-green">Enregistrée</span>{% else %}
-          <span class="badge">Non configurée</span>{% endif %} — nécessaire pour la lecture des réponses.
-        </p>
-        <div class="form-grid">
-          <div>
-            <label for="{{ form.elevenlabs_voice_female.id_for_label }}">Voix ElevenLabs — femme</label>
-            {{ form.elevenlabs_voice_female }}
-          </div>
-          <div>
-            <label for="{{ form.elevenlabs_voice_male.id_for_label }}">Voix ElevenLabs — homme</label>
-            {{ form.elevenlabs_voice_male }}
-          </div>
-        </div>
-        <label for="{{ form.elevenlabs_model.id_for_label }}">Modèle ElevenLabs</label>
-        {{ form.elevenlabs_model }}
-        <p class="secret-hint">Vide = eleven_flash_v2_5 (multilingue rapide).</p>
-
-        <h3 style="margin:26px 0 10px;font-size:15px">Session vocale en direct</h3>
-        <div class="form-grid">
-          <div>
-            <label for="{{ form.voice_call_provider.id_for_label }}">{{ form.voice_call_provider.label }}</label>
-            {{ form.voice_call_provider }}
+            <label for="{{ form.aminia_api_key.id_for_label }}">{{ form.aminia_api_key.label }}</label>
+            {{ form.aminia_api_key }}
             <p class="secret-hint">
-              Grok/xAI : micro, tour de parole et outils portés par xAI.
-              ElevenLabs : l'appel est porté par un agent ElevenLabs, les outils RRS restent exécutés ici.
+              {% if secrets.aminia_api_key %}<span class="badge badge-green">Enregistrée</span>{% else %}
+              <span class="badge">Non configurée</span>{% endif %} — envoyée à votre serveur privé.
             </p>
-          </div>
-          <div>
-            <label for="{{ form.elevenlabs_agent_id.id_for_label }}">{{ form.elevenlabs_agent_id.label }}</label>
-            {{ form.elevenlabs_agent_id }}
-            <p class="secret-hint">Vide si l'agent n'a pas encore été créé ci-dessous.</p>
           </div>
         </div>
         <div class="settings-test-row">
-          <p class="secret-hint">Crée l'agent sur ElevenLabs et y attache tous les outils RRS (boutons client). À relancer après un changement d'outils.</p>
-          <button class="btn btn-ghost btn-sm" type="button" id="ai-sync-agent-button">Créer / mettre à jour l'agent ElevenLabs</button>
+          <p class="secret-hint">Interroge votre serveur privé (API compatible OpenAI) : GET {URL}/models puis test chat.completions avec outils.</p>
+          <button class="btn btn-ghost btn-sm" type="button" id="aminia-models-button">Lister les modèles</button>
+          <button class="btn btn-ghost btn-sm" type="button" id="aminia-test-button">Tester la connexion</button>
         </div>
-        <p id="ai-sync-status" class="secret-hint" role="status" aria-live="polite"></p>
+        <select id="aminia-model-select" class="form-control" size="6" hidden aria-label="Modèles du serveur Aminia"></select>
+        <p id="aminia-status" class="secret-hint" role="status" aria-live="polite"></p>
       </div>
+
+      <h3 style="margin:26px 0 10px;font-size:15px">Voix de l'agent</h3>
+      <div class="form-grid">
+        <div>
+          <label for="{{ form.voice_provider.id_for_label }}">Fournisseur de la voix</label>
+          {{ form.voice_provider }}
+          <p class="secret-hint">ElevenLabs : lecture de chaque réponse Aminia. xAI : session vocale en direct.</p>
+        </div>
+        <div>
+          <label for="{{ form.voice_gender.id_for_label }}">Genre de la voix</label>
+          {{ form.voice_gender }}
+          <p class="secret-hint">Femme ou homme : la voix ElevenLabs et la voix xAI s'adaptent.</p>
+        </div>
+      </div>
+      <label for="{{ form.elevenlabs_api_key.id_for_label }}">Clé API ElevenLabs</label>
+      {{ form.elevenlabs_api_key }}
+      <p class="secret-hint">
+        {% if secrets.elevenlabs_api_key %}<span class="badge badge-green">Enregistrée</span>{% else %}
+        <span class="badge">Non configurée</span>{% endif %} — nécessaire pour la lecture des réponses.
+      </p>
+      <div class="form-grid">
+        <div>
+          <label for="{{ form.elevenlabs_voice_female.id_for_label }}">Voix ElevenLabs — femme</label>
+          {{ form.elevenlabs_voice_female }}
+        </div>
+        <div>
+          <label for="{{ form.elevenlabs_voice_male.id_for_label }}">Voix ElevenLabs — homme</label>
+          {{ form.elevenlabs_voice_male }}
+        </div>
+      </div>
+      <label for="{{ form.elevenlabs_model.id_for_label }}">Modèle ElevenLabs</label>
+      {{ form.elevenlabs_model }}
+      <p class="secret-hint">Vide = eleven_flash_v2_5 (multilingue rapide).</p>
+
+      <h3 style="margin:26px 0 10px;font-size:15px">Session vocale en direct</h3>
+      <div class="form-grid">
+        <div>
+          <label for="{{ form.voice_call_provider.id_for_label }}">{{ form.voice_call_provider.label }}</label>
+          {{ form.voice_call_provider }}
+          <p class="secret-hint">
+            Grok/xAI : micro, tour de parole et outils portés par xAI.
+            ElevenLabs : l'appel est porté par un agent ElevenLabs, les outils RRS restent exécutés ici.
+          </p>
+        </div>
+        <div>
+          <label for="{{ form.elevenlabs_agent_id.id_for_label }}">{{ form.elevenlabs_agent_id.label }}</label>
+          {{ form.elevenlabs_agent_id }}
+          <p class="secret-hint">Vide si l'agent n'a pas encore été créé ci-dessous.</p>
+        </div>
+      </div>
+      <div class="settings-test-row">
+        <p class="secret-hint">Crée l'agent sur ElevenLabs et y attache tous les outils RRS (boutons client). À relancer après un changement d'outils.</p>
+        <button class="btn btn-ghost btn-sm" type="button" id="ai-sync-agent-button">Créer / mettre à jour l'agent ElevenLabs</button>
+      </div>
+      <p id="ai-sync-status" class="secret-hint" role="status" aria-live="polite"></p>
+
 
       {% if ai_effective %}
       <div class="settings-callout">
@@ -369,6 +398,11 @@
           var modelLabel = document.getElementById("ai-model-label");
           var selfhost = document.getElementById("ai-selfhost-fields");
           var xai = document.getElementById("ai-xai-fields");
+          var aminia = document.getElementById("ai-aminia-fields");
+          var aminiaBase = document.getElementById("{{ form.aminia_base_url.id_for_label }}");
+          var aminiaModel = document.getElementById("{{ form.aminia_model.id_for_label }}");
+          var aminiaListSelect = document.getElementById("aminia-model-select");
+          var aminiaStatus = document.getElementById("aminia-status");
           var button = document.getElementById("ai-models-button");
           var testButton = document.getElementById("ai-test-button");
           var visionButton = document.getElementById("ai-vision-button");
@@ -394,9 +428,12 @@
 
           function applyProvider() {
             var isXai = provider.value === "xai";
+            var isAminia = provider.value === "aminia";
             selfhost.hidden = false;
-            selfhost.style.display = isXai ? "none" : "";
+            selfhost.style.display = (isXai || isAminia) ? "none" : "";
             xai.style.display = isXai ? "" : "none";
+            if (aminia) aminia.hidden = !isAminia;
+            if (isAminia) return;
             var texts = labels[provider.value];
             if (texts) {
               baseLabel.textContent = texts.base;
@@ -590,6 +627,60 @@
                 })
                 .catch(function (error) {
                   if (status) status.textContent = "Test impossible : " + error;
+                });
+            });
+          }
+
+          var aminiaListButton = document.getElementById("aminia-models-button");
+          var aminiaTestButton = document.getElementById("aminia-test-button");
+          if (aminiaListButton) {
+            aminiaListButton.addEventListener("click", function () {
+              var base = (aminiaBase ? aminiaBase.value : "").trim();
+              if (aminiaStatus) aminiaStatus.textContent = "Recherche des modèles sur votre serveur…";
+              postForm(endpoint, { provider: "aminia", base: base })
+                .then(function (data) {
+                  if (!data.ok) {
+                    if (aminiaListSelect) aminiaListSelect.hidden = true;
+                    if (aminiaStatus) aminiaStatus.textContent = data.message || "Liste impossible.";
+                    return;
+                  }
+                  if (aminiaBase && data.chat_base) aminiaBase.value = data.chat_base;
+                  if (aminiaListSelect) {
+                    aminiaListSelect.innerHTML = "";
+                    (data.models || []).forEach(function (name) {
+                      var option = document.createElement("option");
+                      option.value = name;
+                      option.textContent = name;
+                      aminiaListSelect.appendChild(option);
+                    });
+                    aminiaListSelect.hidden = !aminiaListSelect.options.length;
+                    aminiaListSelect.size = Math.min(8, Math.max(3, aminiaListSelect.options.length));
+                  }
+                  if (aminiaStatus) aminiaStatus.textContent = (data.models || []).length + " modèle(s) sur votre serveur.";
+                })
+                .catch(function (error) {
+                  if (aminiaStatus) aminiaStatus.textContent = "Liste impossible : " + error;
+                });
+            });
+          }
+          if (aminiaListSelect && aminiaModel) {
+            aminiaListSelect.addEventListener("change", function () {
+              if (aminiaListSelect.value) aminiaModel.value = aminiaListSelect.value;
+            });
+          }
+          if (aminiaTestButton) {
+            aminiaTestButton.addEventListener("click", function () {
+              if (aminiaStatus) aminiaStatus.textContent = "Test du chat sur votre serveur…";
+              postForm(testEndpoint, {
+                provider: "aminia",
+                base: (aminiaBase ? aminiaBase.value : "").trim(),
+                model: (aminiaModel ? aminiaModel.value : "").trim(),
+              })
+                .then(function (data) {
+                  if (aminiaStatus) aminiaStatus.textContent = data.message || (data.ok ? "Connexion OK." : "Test échoué.");
+                })
+                .catch(function (error) {
+                  if (aminiaStatus) aminiaStatus.textContent = "Test impossible : " + error;
                 });
             });
           }

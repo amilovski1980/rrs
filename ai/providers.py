@@ -115,10 +115,31 @@ def text_provider() -> dict:
     chosen = ""
     if config is not None:
         chosen = (config.ai_text_provider or "").strip()
-    if chosen not in ("qwen", "xai", "ollama"):
+    if chosen not in ("qwen", "xai", "ollama", "aminia"):
         chosen = (getattr(settings, "AI_TEXT_PROVIDER", "") or "qwen").strip()
-    if chosen not in ("qwen", "xai", "ollama"):
+    if chosen not in ("qwen", "xai", "ollama", "aminia"):
         chosen = "qwen"
+    if chosen == "aminia":
+        base = overlay(
+            getattr(settings, "AMINIA_AI_BASE_URL", ""),
+            getattr(config, "aminia_base_url", "") if config else "",
+        )
+        key = overlay(
+            getattr(settings, "AMINIA_AI_API_KEY", ""),
+            getattr(config, "aminia_api_key", "") if config else "",
+        )
+        model = overlay(
+            getattr(settings, "AMINIA_AI_MODEL", ""),
+            getattr(config, "aminia_model", "") if config else "",
+        )
+        return {
+            "code": "aminia",
+            "label": "Aminia (serveur privé)",
+            "base": normalize_chat_base(base) if base else base,
+            "key": key,
+            "model": model,
+            "configured": bool(base and model),
+        }
     if chosen == "xai":
         key = overlay(getattr(settings, "XAI_API_KEY", ""), getattr(config, "xai_api_key", "") if config else "")
         model = overlay(
