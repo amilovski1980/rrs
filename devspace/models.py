@@ -79,7 +79,11 @@ class DevMessage(models.Model):
     author = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True
     )
-    body = models.TextField()
+    body = models.TextField(blank=True, default="")
+    file_name = models.CharField(max_length=255, blank=True, default="")
+    content_type = models.CharField(max_length=120, blank=True, default="")
+    file_size = models.PositiveIntegerField(default=0)
+    file_data = models.BinaryField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -88,7 +92,33 @@ class DevMessage(models.Model):
         verbose_name_plural = "Messages internes"
 
     def __str__(self):
-        return (self.body or "")[:60]
+        return (self.body or self.file_name or "")[:60]
+
+
+class DevDocument(models.Model):
+    """Document partagé de l'équipe (PDF, image) stocké en base."""
+
+    title = models.CharField(max_length=200)
+    description = models.TextField(blank=True, default="")
+    file_name = models.CharField(max_length=255)
+    content_type = models.CharField(max_length=120, blank=True, default="")
+    file_size = models.PositiveIntegerField(default=0)
+    file_data = models.BinaryField()
+    task = models.ForeignKey(
+        DevTask, on_delete=models.SET_NULL, null=True, blank=True, related_name="documents"
+    )
+    uploaded_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = "Document partagé"
+        verbose_name_plural = "Documents partagés"
+
+    def __str__(self):
+        return self.title
 
 
 class DevCanvas(models.Model):

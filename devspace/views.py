@@ -13,7 +13,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
-from .models import DevCanvas, DevMember, DevMessage, DevTask
+from .models import DevCanvas, DevDocument, DevMember, DevMessage, DevTask
 
 ONLINE_WINDOW = timedelta(seconds=90)
 
@@ -61,6 +61,29 @@ def _online(member):
     return bool(member.last_seen and timezone.now() - member.last_seen <= ONLINE_WINDOW)
 
 
+MAX_FILE = 10 * 1024 * 1024
+
+
+def _read_upload(upload):
+    """Valide une pièce jointe (PDF ou image, 10 Mo) et renvoie ses champs."""
+    if not upload:
+        return None
+    name = (getattr(upload, "name", "") or "fichier")[:255]
+    ctype = (getattr(upload, "content_type", "") or "")[:120]
+    size = int(getattr(upload, "size", 0) or 0)
+    if size <= 0 or size > MAX_FILE:
+        return None
+    if not (ctype.startswith("image/") or ctype == "application/pdf"):
+        return None
+    data = upload.read()
+    return {
+        "file_name": name,
+        "content_type": ctype,
+        "file_size": len(data),
+        "file_data": data,
+    }
+
+
 def _members():
     rows = []
     for member in DevMember.objects.filter(active=True).select_related("user").order_by("created_at"):
@@ -78,7 +101,7 @@ def home(request):
     _touch(request)
     if request.method == "POST":
         action = (request.POST.get("action") or "").strip()
-        if action == "new_task":
+        if action == "new_task" and request.user.is_staff:
             title = (request.POST.get("title") or "").strip()
             if title:
                 assignee = None
@@ -128,7 +151,7 @@ def home(request):
         "members": _members_plain(),
         "team": _members(),
         "general_messages": general,
-        "is_lead": True,
+        "is_lead": request.user.is_staff,
         "counts": {
             code: DevTask.objects.filter(status=code).count()
             for code, _label in DevTask.STATUS
@@ -151,14 +174,29 @@ def task_detail(request, pk):
                 task.status = status
                 task.save(update_fields=["status", "updated_at"])
                 messages.success(request, f"Statut : {task.get_status_display()}.")
-        elif action == "assign":
-            member = DevMember.objects.filter(pk=request.POST.get("assignee"), active=True).select_related("user").first()
+        elif action == "assign" and request.user.is_staff:
+            value = (request.POST.get("assignee") or "").strip()
+            member = (
+                DevMember.objects.filter(pk=value, active=True).select_related("user").first()
+                if value
+                else None
+            )
             task.assignee = member.user if member else None
             task.save(update_fields=["assignee", "updated_at"])
         elif action == "message":
             body = (request.POST.get("body") or "").strip()
-            if body:
-                DevMessage.objects.create(task=task, author=request.user, body=body[:4000])
+            upload = request.FILES.get("file")
+            if body or upload:
+                payload = _read_upload(upload)
+                if payload is None and upload:
+                    messages.warning(request, "Pièce jointe refusée (PDF ou image, 10 Mo max).")
+                else:
+                    DevMessage.objects.create(
+                        task=task,
+                        author=request.user,
+                        body=body[:4000],
+                        **(payload or {}),
+                    )
         return redirect("devspace:task", pk=task.pk)
 
     return render(request, "dev/task.html", {
@@ -276,8 +314,8 @@ def api_presence(request):
 
 @dev_required
 def api_messages(request):
+    _touch(request)
     task_id = (request.GET.get("task") or "").strip()
-    after = (request.GET.get("after") or "").strip()
     qs = DevMessage.objects.select_related("author").order_by("created_at")
     if task_id:
         qs = qs.filter(task_id=task_id)
@@ -290,8 +328,22 @@ def api_messages(request):
             "author": (msg.author.email if msg.author else "Système"),
             "body": msg.body,
             "at": msg.created_at.strftime("%d/%m %H:%M"),
+            "file_name": msg.file_name,
+            "file_url": f"/dev/message/fichier/{msg.pk}/" if msg.file_name else "",
         })
     return JsonResponse({"messages": rows, "count": len(rows)})
+
+
+@dev_required
+def api_message_file(request, pk):
+    msg = get_object_or_404(DevMessage, pk=pk)
+    if not msg.file_name or not msg.file_data:
+        raise PermissionDenied("Aucune pièce jointe.")
+    from django.http import HttpResponse
+
+    response = HttpResponse(bytes(msg.file_data), content_type=msg.content_type or "application/octet-stream")
+    response["Content-Disposition"] = f'inline; filename="{msg.file_name}"'
+    return response
 
 
 @dev_required
@@ -299,17 +351,31 @@ def api_messages(request):
 def api_message_create(request):
     import json
 
-    try:
-        payload = json.loads(request.body.decode("utf-8") or "{}")
-    except Exception:
-        return JsonResponse({"ok": False, "error": "JSON invalide."}, status=400)
-    body = (payload.get("body") or "").strip()
-    if not body:
-        return JsonResponse({"ok": False, "error": "Message vide."}, status=400)
-    task = None
-    if payload.get("task"):
-        task = DevTask.objects.filter(pk=payload["task"]).first()
-    msg = DevMessage.objects.create(task=task, author=request.user, body=body[:4000])
+    if request.content_type and request.content_type.startswith("multipart/"):
+        body = (request.POST.get("body") or "").strip()
+        task = None
+        if request.POST.get("task"):
+            task = DevTask.objects.filter(pk=request.POST.get("task")).first()
+        upload = _read_upload(request.FILES.get("file"))
+        if request.FILES.get("file") and upload is None:
+            return JsonResponse({"ok": False, "error": "Pièce jointe refusée (PDF ou image, 10 Mo max)."}, status=400)
+        if not body and not upload:
+            return JsonResponse({"ok": False, "error": "Message vide."}, status=400)
+        msg = DevMessage.objects.create(
+            task=task, author=request.user, body=body[:4000], **(upload or {})
+        )
+    else:
+        try:
+            payload = json.loads(request.body.decode("utf-8") or "{}")
+        except Exception:
+            return JsonResponse({"ok": False, "error": "JSON invalide."}, status=400)
+        body = (payload.get("body") or "").strip()
+        if not body:
+            return JsonResponse({"ok": False, "error": "Message vide."}, status=400)
+        task = None
+        if payload.get("task"):
+            task = DevTask.objects.filter(pk=payload["task"]).first()
+        msg = DevMessage.objects.create(task=task, author=request.user, body=body[:4000])
     return JsonResponse({
         "ok": True,
         "message": {
@@ -317,8 +383,58 @@ def api_message_create(request):
             "author": request.user.email,
             "body": msg.body,
             "at": msg.created_at.strftime("%d/%m %H:%M"),
+            "file_name": msg.file_name,
+            "file_url": f"/dev/message/fichier/{msg.pk}/" if msg.file_name else "",
         },
     })
+
+
+@dev_required
+def docs_page(request):
+    _touch(request)
+    if request.method == "POST":
+        title = (request.POST.get("title") or "").strip()
+        upload = request.FILES.get("file")
+        payload = _read_upload(upload)
+        if payload is None:
+            messages.warning(request, "Fichier refusé : PDF ou image, 10 Mo maximum.")
+        elif not title:
+            messages.warning(request, "Donnez un titre au document.")
+        else:
+            DevDocument.objects.create(
+                title=title[:200],
+                description=(request.POST.get("description") or "").strip(),
+                uploaded_by=request.user,
+                **(payload or {}),
+            )
+            messages.success(request, "Document partagé.")
+        return redirect("devspace:docs")
+    return render(request, "dev/docs.html", {
+        "documents": DevDocument.objects.select_related("uploaded_by").order_by("-created_at"),
+        "team": _members(),
+        "is_staff": request.user.is_staff,
+    })
+
+
+@dev_required
+def docs_download(request, pk):
+    doc = get_object_or_404(DevDocument, pk=pk)
+    from django.http import HttpResponse
+
+    response = HttpResponse(bytes(doc.file_data), content_type=doc.content_type or "application/octet-stream")
+    response["Content-Disposition"] = f'attachment; filename="{doc.file_name}"'
+    return response
+
+
+@dev_required
+@require_POST
+def docs_delete(request, pk):
+    doc = get_object_or_404(DevDocument, pk=pk)
+    if not (request.user.is_staff or doc.uploaded_by_id == request.user.pk):
+        raise PermissionDenied("Suppression réservée à l'auteur ou à l'admin.")
+    doc.delete()
+    messages.success(request, "Document supprimé.")
+    return redirect("devspace:docs")
 
 
 @dev_required

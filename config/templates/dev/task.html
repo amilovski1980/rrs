@@ -32,6 +32,7 @@
     {% endfor %}
   </div>
 
+  {% if request.user.is_staff %}
   <form method="post" class="dev-inline" style="margin:0 0 18px">
     {% csrf_token %}
     <input type="hidden" name="action" value="assign">
@@ -43,23 +44,31 @@
     </select>
     <button class="dev-btn" type="submit">Assigner</button>
   </form>
+  {% endif %}
 
   <div class="dev-thread">
     {% for msg in thread %}
     <div class="dev-msg">
       <small>{{ msg.author.email|default:"Système" }} · {{ msg.created_at|date:"d/m H:i" }}</small>
-      <p>{{ msg.body }}</p>
+      {% if msg.body %}<p>{{ msg.body }}</p>{% endif %}
+      {% if msg.file_name %}
+      <p style="margin:6px 0 0"><a class="dev-btn" href="{% url 'devspace:api_message_file' msg.pk %}" target="_blank" rel="noopener">📎 {{ msg.file_name }} ({{ msg.file_size|filesizeformat }})</a></p>
+      {% endif %}
     </div>
     {% empty %}
     <p class="dev-note" id="dev-thread-empty">Aucun message sur cette tâche.</p>
     {% endfor %}
   </div>
 
-  <form method="post" class="dev-inline">
+  <form method="post" class="dev-form" enctype="multipart/form-data">
     {% csrf_token %}
     <input type="hidden" name="action" value="message">
-    <input name="body" maxlength="4000" placeholder="Écrire au sujet de cette tâche…" required>
-    <button class="dev-btn primary" type="submit">Envoyer</button>
+    <div class="dev-inline">
+      <input name="body" maxlength="4000" placeholder="Écrire au sujet de cette tâche…">
+      <button class="dev-btn primary" type="submit">Envoyer</button>
+    </div>
+    <label class="dev-note" for="dev-task-file" style="margin-top:4px">Joindre un fichier (PDF ou image, 10 Mo max)</label>
+    <input id="dev-task-file" type="file" name="file" accept="application/pdf,image/*">
   </form>
 </div>
 {% endblock %}

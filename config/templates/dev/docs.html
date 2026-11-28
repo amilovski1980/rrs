@@ -1,0 +1,58 @@
+{% extends "dev/base_dev.html" %}
+{% block title %}Docs partagés — Aminia Dev{% endblock %}
+{% block nav_docs %}on{% endblock %}
+{% block sub %}Documents partagés de l'équipe : PDF, images, captures — à télécharger ou joindre aux conversations.{% endblock %}
+{% block content %}
+<div class="dev-grid2">
+  <section class="dev-card dev-pad">
+    <div class="dev-col-head" style="padding:0 0 10px"><b>Documents partagés</b><span>{{ documents|length }}</span></div>
+    <div style="display:grid;gap:10px">
+      {% for doc in documents %}
+      <div class="dev-msg">
+        <div class="dev-inline" style="justify-content:space-between;flex-wrap:wrap;gap:8px">
+          <div>
+            <b style="font-size:14px">{{ doc.title }}</b>
+            <div class="dev-meta">
+              <span class="dev-pill">{{ doc.file_name }} · {{ doc.file_size|filesizeformat }}</span>
+              <span class="dev-pill">{{ doc.uploaded_by.email|default:"—" }}</span>
+              <span class="dev-pill">{{ doc.created_at|date:"d/m/Y H:i" }}</span>
+            </div>
+            {% if doc.description %}<p class="dev-note" style="margin:8px 0 0">{{ doc.description }}</p>{% endif %}
+          </div>
+          <div class="dev-inline" style="gap:6px">
+            <a class="dev-btn" href="{% url 'devspace:docs_download' doc.pk %}">⬇️ Télécharger</a>
+            {% if request.user.is_staff or doc.uploaded_by_id == request.user.pk %}
+            <form method="post" action="{% url 'devspace:docs_delete' doc.pk %}" style="margin:0">
+              {% csrf_token %}
+              <button class="dev-btn" type="submit">Supprimer</button>
+            </form>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% empty %}
+      <p class="dev-note">Aucun document partagé pour le moment.</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  <aside class="dev-card dev-pad">
+    <div class="dev-col-head" style="padding:0 0 8px"><b>Partager un document</b></div>
+    <form method="post" class="dev-form" enctype="multipart/form-data">
+      {% csrf_token %}
+      <input name="title" maxlength="200" placeholder="Titre du document" required>
+      <textarea name="description" placeholder="Description (optionnel)"></textarea>
+      <label class="dev-note" for="doc-file">Fichier — PDF ou image, 10 Mo max</label>
+      <input id="doc-file" type="file" name="file" accept="application/pdf,image/*" required>
+      <button class="dev-btn primary" type="submit">Partager</button>
+    </form>
+    <div class="dev-inline" style="margin-top:14px">
+      <a class="dev-btn" href="{% url 'devspace:messages' %}">💬 Conversations</a>
+      <a class="dev-btn" href="{% url 'devspace:team' %}">Équipe</a>
+    </div>
+    <p class="dev-note" style="margin:10px 0 0">
+      Les fichiers sont stockés côté serveur. Ils peuvent aussi être joints directement dans les conversations (bouton « Joindre »).
+    </p>
+  </aside>
+</div>
+{% endblock %}

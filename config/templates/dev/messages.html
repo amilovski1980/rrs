@@ -13,10 +13,14 @@
       <p class="dev-note">Aucun message. Commencez la discussion ci-dessous.</p>
       {% endfor %}
     </div>
-    <form class="dev-inline" id="dev-msg-form" style="margin-top:12px">
+    <form class="dev-form" id="dev-msg-form" style="margin-top:12px">
       {% csrf_token %}
-      <input id="dev-msg-input" maxlength="4000" placeholder="Message à l'équipe…" autocomplete="off" required>
-      <button class="dev-btn primary" type="submit">Envoyer</button>
+      <div class="dev-inline">
+        <input id="dev-msg-input" maxlength="4000" placeholder="Message à l'équipe…" autocomplete="off">
+        <button class="dev-btn primary" type="submit">Envoyer</button>
+      </div>
+      <label class="dev-note" for="dev-msg-file">Joindre un fichier (PDF ou image, 10 Mo max)</label>
+      <input id="dev-msg-file" type="file" accept="application/pdf,image/*">
     </form>
     <p class="dev-note" id="dev-msg-status" style="margin:6px 0 0"></p>
   </section>
@@ -49,6 +53,7 @@
     var list = document.getElementById("dev-msg-list");
     var form = document.getElementById("dev-msg-form");
     var input = document.getElementById("dev-msg-input");
+    var fileInput = document.getElementById("dev-msg-file");
     var status = document.getElementById("dev-msg-status");
     var csrf = form ? form.querySelector("[name=csrfmiddlewaretoken]") : null;
 
@@ -63,7 +68,17 @@
         var p = document.createElement("p");
         p.textContent = row.body;
         box.appendChild(meta);
-        box.appendChild(p);
+        if (row.body) box.appendChild(p);
+        if (row.file_name) {
+          var link = document.createElement("a");
+          link.className = "dev-btn";
+          link.href = row.file_url;
+          link.target = "_blank";
+          link.rel = "noopener";
+          link.textContent = "📎 " + row.file_name;
+          link.style.marginTop = "6px";
+          box.appendChild(link);
+        }
         list.appendChild(box);
       });
       list.scrollTop = list.scrollHeight;
@@ -80,21 +95,23 @@
       form.addEventListener("submit", function (event) {
         event.preventDefault();
         var body = (input.value || "").trim();
-        if (!body) return;
+        var file = fileInput && fileInput.files && fileInput.files[0];
+        if (!body && !file) return;
         if (status) status.textContent = "Envoi…";
+        var payload = new FormData();
+        if (body) payload.append("body", body);
+        if (file) payload.append("file", file);
         fetch("{% url 'devspace:api_message_create' %}", {
           method: "POST",
           credentials: "same-origin",
-          headers: {
-            "Content-Type": "application/json",
-            "X-CSRFToken": csrf ? csrf.value : ""
-          },
-          body: JSON.stringify({ body: body })
+          headers: { "X-CSRFToken": csrf ? csrf.value : "" },
+          body: payload
         })
           .then(function (r) { return r.json(); })
           .then(function (data) {
             if (!data.ok) { if (status) status.textContent = data.error || "Échec."; return; }
             input.value = "";
+            if (fileInput) fileInput.value = "";
             if (status) status.textContent = "";
             refresh();
           })
