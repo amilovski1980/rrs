@@ -1,24 +1,26 @@
 """Vues de l'espace développeurs Aminia Dev."""
 from __future__ import annotations
 
+from datetime import timedelta
 from functools import wraps
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
-from django.urls import reverse
+from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from .models import DevCanvas, DevMember, DevMessage, DevTask
+
+ONLINE_WINDOW = timedelta(seconds=90)
 
 
 def dev_member(user):
     if not user or not user.is_authenticated:
         return None
-    if getattr(user, "is_staff", False):
-        return DevMember.objects.filter(user=user, active=True).first()
     return DevMember.objects.filter(user=user, active=True).first()
 
 
@@ -44,16 +46,36 @@ def dev_required(view):
     return wrapper
 
 
+def _touch(request):
+    """Met à jour la présence du développeur courant."""
+    if not _allowed(request.user):
+        return
+    member = DevMember.objects.filter(user=request.user, active=True).first()
+    if member is None and getattr(request.user, "is_staff", False):
+        member = DevMember.objects.create(user=request.user, role="lead", active=True)
+    if member is not None:
+        DevMember.objects.filter(pk=member.pk).update(last_seen=timezone.now())
+
+
+def _online(member):
+    return bool(member.last_seen and timezone.now() - member.last_seen <= ONLINE_WINDOW)
+
+
 def _members():
-    return (
-        DevMember.objects.filter(active=True)
-        .select_related("user")
-        .order_by("created_at")
-    )
+    rows = []
+    for member in DevMember.objects.filter(active=True).select_related("user").order_by("created_at"):
+        rows.append({"member": member, "online": _online(member)})
+    return rows
+
+
+def _members_plain():
+    return DevMember.objects.filter(active=True).select_related("user").order_by("created_at")
+
 
 
 @dev_required
 def home(request):
+    _touch(request)
     if request.method == "POST":
         action = (request.POST.get("action") or "").strip()
         if action == "new_task" and (
@@ -106,7 +128,8 @@ def home(request):
 
     return render(request, "dev/home.html", {
         "columns": columns,
-        "members": _members(),
+        "members": _members_plain(),
+        "team": _members(),
         "general_messages": general,
         "is_lead": request.user.is_staff
         or DevMember.objects.filter(user=request.user, role="lead", active=True).exists(),
@@ -120,6 +143,7 @@ def home(request):
 
 @dev_required
 def task_detail(request, pk):
+    _touch(request)
     task = get_object_or_404(
         DevTask.objects.select_related("assignee", "created_by"), pk=pk
     )
@@ -144,14 +168,108 @@ def task_detail(request, pk):
     return render(request, "dev/task.html", {
         "task": task,
         "thread": task.messages.select_related("author").order_by("created_at"),
-        "members": _members(),
+        "members": _members_plain(),
     })
 
 
 @dev_required
 def canvas(request):
+    _touch(request)
     board = DevCanvas.objects.filter(board="main").first()
     return render(request, "dev/canvas.html", {"board": board})
+
+
+@dev_required
+def messages_page(request):
+    _touch(request)
+    general = list(
+        DevMessage.objects.filter(task__isnull=True)
+        .select_related("author")
+        .order_by("-created_at")[:100]
+    )[::-1]
+    return render(request, "dev/messages.html", {
+        "general_messages": general,
+        "team": _members(),
+    })
+
+
+@dev_required
+def team(request):
+    _touch(request)
+    if request.method == "POST":
+        action = (request.POST.get("action") or "").strip()
+        if not request.user.is_staff:
+            raise PermissionDenied("Seul l'admin gère les développeurs.")
+        from accounts.models import User
+
+        if action == "add_dev":
+            user = None
+            if request.POST.get("user_id"):
+                user = User.objects.filter(pk=request.POST.get("user_id")).first()
+            elif (request.POST.get("email") or "").strip():
+                user = User.objects.filter(
+                    email__iexact=(request.POST.get("email") or "").strip()
+                ).first()
+            if user is None:
+                messages.warning(request, "Aucun compte Road Runner trouvé pour cet email.")
+            else:
+                member, created = DevMember.objects.get_or_create(
+                    user=user, defaults={"role": "dev", "active": True}
+                )
+                if not created and not member.active:
+                    member.active = True
+                    member.save(update_fields=["active"])
+                messages.success(request, f"{user.email} est développeur.")
+        elif action == "remove_dev":
+            member = DevMember.objects.filter(pk=request.POST.get("member")).first()
+            if member:
+                member.active = False
+                member.save(update_fields=["active"])
+                messages.success(request, f"{member.user.email} retiré des développeurs.")
+        elif action == "role":
+            member = DevMember.objects.filter(pk=request.POST.get("member")).first()
+            role = request.POST.get("role")
+            if member and role in dict(DevMember.ROLES):
+                member.role = role
+                member.save(update_fields=["role"])
+        return redirect("devspace:team")
+
+    from accounts.models import User
+
+    existing = set(
+        DevMember.objects.filter(active=True).values_list("user_id", flat=True)
+    )
+    candidates = (
+        User.objects.filter(is_active=True).exclude(pk__in=existing).order_by("email")[:200]
+    )
+    return render(request, "dev/team.html", {
+        "team": _members(),
+        "candidates": candidates,
+        "is_staff": request.user.is_staff,
+    })
+
+
+@dev_required
+def visio(request):
+    _touch(request)
+    room = getattr(settings, "AMINIA_DEV_JITSI_ROOM", "") or "AminiaDevRoadRunnerSolutions"
+    return render(request, "dev/visio.html", {"room": room, "team": _members()})
+
+
+@dev_required
+def api_presence(request):
+    _touch(request)
+    return JsonResponse({
+        "members": [
+            {
+                "email": row["member"].user.email,
+                "role": row["member"].get_role_display(),
+                "online": row["online"],
+                "last_seen": row["member"].last_seen.strftime("%d/%m %H:%M") if row["member"].last_seen else "",
+            }
+            for row in _members()
+        ]
+    })
 
 
 @dev_required

@@ -70,17 +70,27 @@
     </section>
 
     <section class="dev-card dev-pad">
-      <div class="dev-col-head" style="padding:0 0 8px"><b>Développeurs</b></div>
-      <ul style="list-style:none;margin:0;padding:0;display:grid;gap:6px">
-        {% for member in members %}
+      <div class="dev-col-head" style="padding:0 0 8px">
+        <b>Développeurs</b>
+        <a class="dev-note" href="{% url 'devspace:team' %}">Gérer</a>
+      </div>
+      <ul style="list-style:none;margin:0;padding:0;display:grid;gap:8px">
+        {% for row in team %}
         <li class="dev-inline" style="justify-content:space-between">
-          <span style="font-size:13px">{{ member.user.email }}</span>
-          <span class="dev-pill">{{ member.get_role_display }}</span>
+          <span class="dev-inline" style="gap:7px;font-size:13px">
+            <span class="dev-dot {% if row.online %}on{% else %}off{% endif %}" data-presence="{{ row.member.user.email }}"></span>
+            {{ row.member.user.email }}
+          </span>
+          <span class="dev-pill">{{ row.member.get_role_display }}</span>
         </li>
         {% empty %}
-        <li class="dev-note">Aucun développeur ajouté.</li>
+        <li class="dev-note">Aucun développeur ajouté. <a href="{% url 'devspace:team' %}">Ajouter un développeur</a>.</li>
         {% endfor %}
       </ul>
+      <div class="dev-inline" style="margin-top:12px">
+        <a class="dev-btn" href="{% url 'devspace:visio' %}">🎥 Visio équipe</a>
+        <a class="dev-btn" href="{% url 'devspace:messages' %}">💬 Messages</a>
+      </div>
       {% if request.user.is_staff %}
       <form method="post" class="dev-form" style="margin-top:12px">
         {% csrf_token %}

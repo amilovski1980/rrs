@@ -244,6 +244,8 @@ VOICE_SIP_USER = env.get("VOICE_SIP_USER", "2000")         # identifiant SIP (ex
 VOICE_SIP_PASSWORD = env.get("VOICE_SIP_PASSWORD", "")
 VOICE_SIP_CALLEE = env.get("VOICE_SIP_CALLEE", "9999")  # poste appelé
 VOICE_AGENT_NAME = env.get("VOICE_AGENT_NAME", "Aminia")
+# Salle Jitsi de l'espace développeurs (visio + partage d'écran).
+AMINIA_DEV_JITSI_ROOM = env.get("AMINIA_DEV_JITSI_ROOM", "AminiaDevRoadRunnerSolutions")
 
 # Agent vocal Grok (xAI Realtime). La clé reste sur le serveur :
 # le navigateur ne reçoit qu'un jeton éphémère.

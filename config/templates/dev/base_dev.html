@@ -53,6 +53,9 @@
     }
     .dev-nav a:hover { color: var(--ink); background: rgba(255,255,255,.06); }
     .dev-nav a.on { color: var(--ink); background: rgba(255,255,255,.1); }
+    .dev-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #52525b; box-shadow: 0 0 0 3px rgba(82,82,91,.15); }
+    .dev-dot.on { background: var(--ok); box-shadow: 0 0 0 3px rgba(52,211,153,.18); }
+    .dev-dot.off { background: #52525b; }
     .dev-user { margin-left: auto; display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 12.5px; }
     .dev-user form { margin: 0; }
     .dev-hero {
@@ -124,6 +127,9 @@
     <a class="dev-brand" href="{% url 'devspace:home' %}">Aminia <b>Dev</b></a>
     <nav class="dev-nav">
       <a class="{% block nav_home %}{% endblock %}" href="{% url 'devspace:home' %}">Tableau</a>
+      <a class="{% block nav_messages %}{% endblock %}" href="{% url 'devspace:messages' %}">Messages</a>
+      <a class="{% block nav_team %}{% endblock %}" href="{% url 'devspace:team' %}">Équipe</a>
+      <a class="{% block nav_visio %}{% endblock %}" href="{% url 'devspace:visio' %}">Visio</a>
       <a class="{% block nav_canvas %}{% endblock %}" href="{% url 'devspace:canvas' %}">Canvas</a>
     </nav>
     <div class="dev-user">
@@ -137,5 +143,31 @@
   <h1 class="dev-hero">Aminia Dev</h1>
   <p class="dev-sub">{% block sub %}Espace technique — tâches, messages et tableau blanc.{% endblock %}</p>
   <main class="dev-main">{% block content %}{% endblock %}</main>
+  <script>
+    (function () {
+      "use strict";
+      var url = "{% url 'devspace:api_presence' %}";
+      function paint(members) {
+        var byEmail = {};
+        (members || []).forEach(function (m) { byEmail[m.email] = m.online; });
+        document.querySelectorAll("[data-presence]").forEach(function (dot) {
+          var email = dot.getAttribute("data-presence");
+          dot.classList.toggle("on", !!byEmail[email]);
+          dot.classList.toggle("off", !byEmail[email]);
+        });
+      }
+      function beat() {
+        fetch(url, { credentials: "same-origin" })
+          .then(function (r) { return r.json(); })
+          .then(function (data) { paint(data.members); })
+          .catch(function () {});
+      }
+      beat();
+      window.setInterval(beat, 25000);
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "visible") beat();
+      });
+    })();
+  </script>
 </body>
 </html>

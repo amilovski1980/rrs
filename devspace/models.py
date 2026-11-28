@@ -13,6 +13,7 @@ class DevMember(models.Model):
     )
     role = models.CharField(max_length=10, choices=ROLES, default="dev")
     active = models.BooleanField(default=True)
+    last_seen = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
