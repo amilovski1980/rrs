@@ -10,6 +10,7 @@
   color: #111827;
   font-family: "Inter", "Segoe UI", system-ui, sans-serif;
 }
+.qw h1, .qw h2, .qw h3, .qw b, .qw strong { color: #111827; }
 .qw * { box-sizing: border-box; }
 .qw-head {
   flex: 0 0 64px;
