@@ -2,7 +2,7 @@
 {% load static %}
 {% block title %}Nouvelle facture — assistant{% endblock %}
 {% block extra_head %}
-<link rel="stylesheet" href="{% static 'css/invoice-wizard.css' %}?v=2026.12.1">
+<link rel="stylesheet" href="{% static 'css/invoice-wizard.css' %}?v=2026.12.2">
 {% endblock %}
 {% block content %}
 <div class="qw" data-qw>
@@ -171,6 +171,7 @@
 
         <footer class="qw-footer">
           <button class="qw-secondary" type="button" data-qw-back hidden>← Retour</button>
+          <button class="qw-preview-inline" type="button" data-qw-preview>👁 Aperçu</button>
           <button class="qw-primary" type="button" data-qw-next>Suivant →</button>
         </footer>
       </section>
@@ -209,7 +210,6 @@
       </aside>
     </div>
 
-    <button class="qw-mobile-preview" type="button" data-qw-preview>👁 Aperçu</button>
   </form>
 </div>
 {% endblock %}
