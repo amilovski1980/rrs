@@ -111,11 +111,51 @@
 .qw-chip { padding: 8px 12px; border: 1px solid #e5e7eb; border-radius: 999px; background: #fff; color: #374151; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
 .qw-chip:hover, .qw-chip.is-on { border-color: #111827; background: #111827; color: #fff; }
 
-.qw-lines-scroll { overflow-x: auto; margin-top: 8px; border: 1px solid #ececef; border-radius: 12px; }
+.qw-lines-scroll { overflow-x: auto; margin-top: 8px; border: 1px solid #ececef; border-radius: 12px; background: #fff; }
 .qw-lines { width: 100%; border-collapse: collapse; font-size: 12px; }
+
+/* Le wizard est toujours clair, même dans l'app sombre. */
+.qw .invoice-lines-table {
+  display: table !important;
+  width: 100% !important;
+  background: transparent !important;
+  color: #111827 !important;
+}
+.qw .invoice-lines-table thead { display: table-header-group !important; }
+.qw .invoice-lines-table tbody { display: table-row-group !important; }
+.qw .invoice-lines-table tr { display: table-row !important; background: transparent !important; }
+.qw .invoice-lines-table th,
+.qw .invoice-lines-table td {
+  display: table-cell !important;
+  background: transparent !important;
+  color: #111827 !important;
+  border-color: #ececef !important;
+}
+.qw .invoice-lines-table th {
+  background: #fafafa !important;
+  color: #9ca3af !important;
+}
+.qw .invoice-line-row {
+  background: #fff !important;
+  border-radius: 0 !important;
+  color: #111827 !important;
+}
+.qw .invoice-lines-table td::before { display: none !important; }
+.qw .invoice-lines-table input,
+.qw .invoice-lines-table select,
+.qw .invoice-lines-table textarea {
+  background: #fff !important;
+  color: #111827 !important;
+  border: 1px solid #e5e7eb !important;
+  color-scheme: light !important;
+}
+.qw .invoice-lines-table .line-total,
+.qw .invoice-lines-table .line-delete,
+.qw .invoice-lines-table .line-remove-btn { color: #111827 !important; }
 .qw-lines th { padding: 9px 8px; background: #fafafa; color: #9ca3af; font-size: 10px; letter-spacing: .06em; text-transform: uppercase; text-align: left; white-space: nowrap; }
 .qw-lines td { padding: 7px 6px; border-top: 1px solid #f1f1f3; vertical-align: top; }
 .qw-lines .line-product select, .qw-lines .line-description input, .qw-lines .line-qty input, .qw-lines .line-price input, .qw-lines .line-vat input { min-height: 38px; padding: 7px 8px; font-size: 12px; border-radius: 8px; }
+.qw-lines .line-description textarea { min-height: 38px; height: 38px; padding: 7px 8px; font-size: 12px; border-radius: 8px; resize: vertical; }
 .qw-lines .line-qty, .qw-lines .line-price, .qw-lines .line-vat, .qw-lines .line-total { width: 76px; }
 .qw-lines .line-total { padding-top: 17px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .qw-lines .line-remove { width: 34px; padding-top: 12px; }
