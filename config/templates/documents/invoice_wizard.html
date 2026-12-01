@@ -161,10 +161,11 @@
             <p class="qw-help">Vérifiez le récapitulatif, puis enregistrez le brouillon. Vous pourrez ensuite l'envoyer ou télécharger le PDF depuis la fiche.</p>
             <div class="qw-recap" data-qw-recap></div>
             <div class="qw-final-actions">
-              <button class="qw-primary" type="submit">Enregistrer le brouillon</button>
-              <a class="qw-secondary" href="{% url 'invoices' %}?societe={{ company.id }}">Annuler</a>
+              <button class="qw-primary" type="submit" name="next_action" value="save">Enregistrer le brouillon</button>
+              <button class="qw-secondary" type="submit" name="next_action" value="email">Envoyer par e-mail</button>
+              <button class="qw-secondary" type="submit" name="next_action" value="pdf">Télécharger le PDF</button>
             </div>
-            <p class="qw-muted qw-small">Envoi e-mail et PDF : disponibles sur la fiche de la facture après enregistrement.</p>
+            <p class="qw-muted qw-small">L'envoi et le PDF utilisent les workflows existants, après création du brouillon.</p>
           </section>
         </div>
 

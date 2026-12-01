@@ -559,6 +559,11 @@ def invoice_wizard(request):
             formset.save()
             recompute_invoice_totals_from_lines(invoice)
         messages.success(request, "Brouillon enregistré. Émettez la facture pour la numéroter.")
+        next_action = (request.POST.get("next_action") or "save").strip()
+        if next_action == "pdf":
+            return redirect(reverse("invoice_pdf", args=[invoice.id]) + _qs(company))
+        if next_action == "email":
+            return redirect(reverse("invoice_email", args=[invoice.id]) + _qs(company))
         return redirect(reverse("invoice_detail", args=[invoice.id]) + _qs(company))
     return render(request, "documents/invoice_wizard.html", {
         "company": company,
