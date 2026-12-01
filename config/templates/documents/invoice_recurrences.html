@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Factures récurrentes{% endblock %}
+{% block crumbs %}Facturation / Récurrentes{% endblock %}
+{% block nav_invoices %}active{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Factures récurrentes</h1>
+    <p class="sub">{{ company.denomination }} — les brouillons mensuels sont générés automatiquement à la date choisie.</p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-primary" href="{% url 'invoice_wizard' %}?societe={{ company.id }}">
+      {% include "partials/icon.html" with name="plus" %} Nouvelle facture
+    </a>
+  </div>
+</div>
+
+<div class="card card-tight">
+  <table>
+    <thead>
+      <tr><th>Client</th><th>Facture modèle</th><th class="num">Montant</th><th>Prochaine</th><th>Dernière</th><th>État</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for recurrence in recurrences %}
+      <tr>
+        <td>
+          <b>{{ recurrence.client_name }}</b>
+          <div class="muted">Le {{ recurrence.day_of_month }} de chaque mois</div>
+        </td>
+        <td>
+          {% if recurrence.source_invoice %}
+            <a href="{% url 'invoice_detail' recurrence.source_invoice.id %}?societe={{ company.id }}">{{ recurrence.source_invoice.number }}</a>
+          {% else %}
+            <span class="muted">Modèle supprimé</span>
+          {% endif %}
+        </td>
+        <td class="num">
+          {% if recurrence.source_invoice %}{{ recurrence.source_invoice.amount_ttc|floatformat:2 }} €{% else %}—{% endif %}
+        </td>
+        <td>{{ recurrence.next_run|date:"d/m/Y" }}</td>
+        <td>
+          {% if recurrence.last_generated_at %}
+            {{ recurrence.last_generated_at|date:"d/m/Y" }}
+          {% else %}
+            <span class="muted">Jamais</span>
+          {% endif %}
+        </td>
+        <td>
+          {% if recurrence.active %}
+            <span class="badge badge-green">Active</span>
+          {% else %}
+            <span class="badge badge-amber">En pause</span>
+          {% endif %}
+        </td>
+        <td class="rec-actions">
+          {% if recurrence.active %}
+          <form method="post" action="{% url 'invoice_recurrence_generate' recurrence.id %}?societe={{ company.id }}">
+            {% csrf_token %}
+            <button class="btn btn-ghost btn-sm" type="submit">Générer</button>
+          </form>
+          {% endif %}
+          <form method="post" action="{% url 'invoice_recurrence_toggle' recurrence.id %}?societe={{ company.id }}">
+            {% csrf_token %}
+            <button class="btn btn-ghost btn-sm" type="submit">
+              {% if recurrence.active %}Pause{% else %}Relancer{% endif %}
+            </button>
+          </form>
+          <form method="post" action="{% url 'invoice_recurrence_delete' recurrence.id %}?societe={{ company.id }}"
+                onsubmit="return confirm('Supprimer cette facturation mensuelle ? Les factures déjà générées seront conservées.');">
+            {% csrf_token %}
+            <button class="btn btn-ghost btn-sm" type="submit">Supprimer</button>
+          </form>
+        </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="7" class="empty">
+          Aucune facture récurrente. Créez une facture et cochez « Facturer chaque mois » à l'étape 4.
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="card" style="margin-top:18px">
+  <h2 style="margin-top:0">Comment ça marche</h2>
+  <p class="muted" style="margin-bottom:0">
+    La génération est mensuelle. Chaque échéance crée un brouillon à partir des lignes de la facture modèle :
+    vous gardez la main sur le numéro, l'envoi et le PDF. La tâche planifiée tourne chaque jour sur le serveur.
+  </p>
+</div>
+{% endblock %}

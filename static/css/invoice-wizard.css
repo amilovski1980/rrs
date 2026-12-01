@@ -115,6 +115,19 @@
 .qw-lines { width: 100%; border-collapse: collapse; font-size: 12px; }
 
 /* Le wizard est toujours clair, même dans l'app sombre. */
+html[data-theme="dark"] .qw input:not([type="checkbox"]):not([type="radio"]),
+html[data-theme="dark"] .qw select,
+html[data-theme="dark"] .qw textarea {
+  background: #fff !important;
+  color: #111827 !important;
+  border-color: #e5e7eb !important;
+  color-scheme: light !important;
+}
+html[data-theme="dark"] .qw select option { background: #fff; color: #111827; }
+html[data-theme="dark"] .qw input::placeholder,
+html[data-theme="dark"] .qw textarea::placeholder { color: #9ca3af !important; }
+
+/* Le wizard est toujours clair, même dans l'app sombre. */
 .qw .invoice-lines-table {
   display: table !important;
   width: 100% !important;
@@ -173,6 +186,10 @@
 .qw-bank p { display: flex; justify-content: space-between; gap: 16px; margin: 4px 0; font-size: 12px; }
 .qw-bank span { color: #9ca3af; }
 .qw-bank b { font-weight: 650; color: #111827; }
+.qw-recurrence { margin-top: 12px; padding: 14px; border: 1px solid #ececef; border-radius: 12px; background: #fafafa; }
+.qw-recurrence input[type="number"] { width: 96px; min-height: 40px; padding: 8px 10px; border: 1px solid #e5e7eb; border-radius: 9px; background: #fff; color: #111827; font: inherit; }
+.qw-recurrence .qw-label { margin-top: 0; }
+.qw-recurrence .qw-small { margin: 8px 0 0; }
 .qw-muted { color: #9ca3af; }
 .qw-small { font-size: 11.5px; }
 
@@ -212,15 +229,29 @@
   justify-content: center;
 }
 .qw-a4 {
+  position: relative;
   width: min(100%, 500px);
   min-height: 680px;
-  padding: 34px 32px;
-  background: #fff;
-  border-radius: 2px;
+  padding: 0;
+  background: #eef1f6;
+  border-radius: 10px;
   box-shadow: 0 20px 60px -34px rgba(0, 0, 0, .35), 0 0 0 1px rgba(0, 0, 0, .04);
+  overflow: hidden;
   font-size: 11px;
   color: #111827;
 }
+.qw-a4 .sheet {
+  width: 794px;
+  min-height: 1123px;
+  max-width: none;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  transform-origin: top left;
+  box-sizing: border-box;
+}
+.qw-a4-loading { padding: 28px; color: #9ca3af; font-size: 12px; }
 .qw-a4-top { display: flex; justify-content: space-between; gap: 16px; padding-bottom: 20px; border-bottom: 1px solid #ececef; }
 .qw-a4-top b { display: block; font-size: 13px; }
 .qw-a4-top small { display: block; margin-top: 4px; color: #6b7280; font-size: 9.5px; line-height: 1.45; }
@@ -246,10 +277,12 @@
 .qw-preview-inline, .qw-preview-close { display: none; }
 
 @media (max-width: 767px) {
-  .qw-head { grid-template-columns: 48px 1fr 90px; padding: 0 10px; }
-  .qw-progress { gap: 8px; font-size: 11px; }
-  .qw-bar { width: 100px; }
-  .qw-saved { font-size: 9.5px; }
+  .qw-head { flex: 0 0 52px; height: 52px; grid-template-columns: 38px 1fr auto; gap: 6px; padding: 0 8px; }
+  .qw-close { width: 34px; height: 34px; font-size: 23px; }
+  .qw-progress { justify-content: flex-start; gap: 6px; font-size: 10.5px; white-space: nowrap; }
+  .qw-bar { flex: 0 0 54px; width: 54px; }
+  .qw-saved { font-size: 9px; }
+  .qw-saved::before { margin-right: 3px; }
   .qw-left { width: 100%; padding: 24px 18px 90px; }
   .qw-step h2 { font-size: 25px; }
   .qw-right {
@@ -295,5 +328,153 @@
   }
   .qw-footer { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 18px calc(12px + env(safe-area-inset-bottom, 0px)); margin: 0; background: rgba(255, 255, 255, .96); backdrop-filter: blur(10px); }
   .qw-grid2 { grid-template-columns: 1fr; }
-  .qw-a4 { min-height: 0; padding: 24px 20px; }
+  .qw-a4 { min-height: 0; padding: 0; }
 }
+
+/* Le wizard suit le thème de l'app : sombre par défaut, clair en option.
+   L'aperçu reste une feuille blanche (le vrai modèle de facture). */
+html[data-theme="dark"] .qw {
+  background: var(--bg, #070708);
+  color: var(--ink, #f6f6f4);
+  font-family: var(--font-body, "Outfit", "Segoe UI", sans-serif);
+}
+html[data-theme="dark"] .qw-left h1,
+html[data-theme="dark"] .qw-left h2,
+html[data-theme="dark"] .qw-left h3,
+html[data-theme="dark"] .qw-left b,
+html[data-theme="dark"] .qw-left strong { color: var(--ink, #f6f6f4); }
+html[data-theme="dark"] .qw-head {
+  background: rgba(18, 18, 20, .88);
+  border-bottom-color: var(--line, rgba(255,255,255,.12));
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+}
+html[data-theme="dark"] .qw-close { color: var(--ink, #f6f6f4); }
+html[data-theme="dark"] .qw-close:hover { background: rgba(255, 255, 255, .06); }
+html[data-theme="dark"] .qw-progress { color: var(--muted, #a4a4ab); }
+html[data-theme="dark"] .qw-progress b { color: var(--ink, #f6f6f4); }
+html[data-theme="dark"] .qw-bar { background: rgba(255, 255, 255, .12); }
+html[data-theme="dark"] .qw-bar i { background: linear-gradient(90deg, #ff7a45, #ff3d6e 55%, #7a3cff); }
+html[data-theme="dark"] .qw-saved { color: var(--muted, #a4a4ab); }
+html[data-theme="dark"] .qw-left {
+  background:
+    radial-gradient(700px 320px at 0% 0%, rgba(255, 122, 69, .10), transparent 60%),
+    radial-gradient(700px 320px at 100% 100%, rgba(122, 60, 255, .12), transparent 60%),
+    #0b0b0d;
+}
+html[data-theme="dark"] .qw-kicker { color: #ffb18c; }
+html[data-theme="dark"] .qw-help { color: var(--muted, #a4a4ab); }
+html[data-theme="dark"] .qw-label { color: var(--ink-2, #d4d4d8); }
+html[data-theme="dark"] .qw-label--small { color: var(--muted, #a4a4ab); }
+html[data-theme="dark"] .qw input:not([type="checkbox"]):not([type="radio"]),
+html[data-theme="dark"] .qw select,
+html[data-theme="dark"] .qw textarea {
+  background: #0c0c0e !important;
+  color: var(--ink, #f6f6f4) !important;
+  border-color: rgba(255, 255, 255, .18) !important;
+  color-scheme: dark !important;
+}
+html[data-theme="dark"] .qw input::placeholder,
+html[data-theme="dark"] .qw textarea::placeholder { color: #6b6b73 !important; }
+html[data-theme="dark"] .qw select option { background: #0c0c0e; color: var(--ink, #f6f6f4); }
+html[data-theme="dark"] .qw-client {
+  background: rgba(255, 255, 255, .04);
+  border-color: var(--line, rgba(255,255,255,.12));
+  color: var(--ink, #f6f6f4);
+}
+html[data-theme="dark"] .qw-client b { color: var(--ink, #f6f6f4); }
+html[data-theme="dark"] .qw-client span,
+html[data-theme="dark"] .qw-muted,
+html[data-theme="dark"] .qw-small { color: var(--muted, #a4a4ab); }
+html[data-theme="dark"] .qw-advanced summary { color: var(--ink-2, #d4d4d8); }
+html[data-theme="dark"] .qw-check { color: var(--ink-2, #d4d4d8); }
+html[data-theme="dark"] .qw-check--card,
+html[data-theme="dark"] .qw-bank,
+html[data-theme="dark"] .qw-recurrence {
+  background: rgba(255, 255, 255, .04);
+  border-color: var(--line, rgba(255,255,255,.12));
+}
+html[data-theme="dark"] .qw-check--card small,
+html[data-theme="dark"] .qw-bank span { color: var(--muted, #a4a4ab); }
+html[data-theme="dark"] .qw-bank b,
+html[data-theme="dark"] .qw-recurrence .qw-label { color: var(--ink, #f6f6f4); }
+html[data-theme="dark"] .qw-recurrence input[type="number"] {
+  background: #0c0c0e;
+  color: var(--ink, #f6f6f4);
+  border-color: rgba(255, 255, 255, .18);
+}
+html[data-theme="dark"] .qw-lines-scroll { background: #0c0c0e; border-color: var(--line, rgba(255,255,255,.12)); }
+html[data-theme="dark"] .qw .invoice-lines-table,
+html[data-theme="dark"] .qw .invoice-lines-table thead,
+html[data-theme="dark"] .qw .invoice-lines-table tbody,
+html[data-theme="dark"] .qw .invoice-lines-table tr { background: transparent !important; color: var(--ink, #f6f6f4) !important; }
+html[data-theme="dark"] .qw .invoice-lines-table th {
+  background: rgba(255, 255, 255, .05) !important;
+  color: var(--muted, #a4a4ab) !important;
+  border-color: var(--line, rgba(255,255,255,.12)) !important;
+}
+html[data-theme="dark"] .qw .invoice-lines-table td {
+  background: transparent !important;
+  color: var(--ink, #f6f6f4) !important;
+  border-color: var(--line, rgba(255,255,255,.12)) !important;
+}
+html[data-theme="dark"] .qw .invoice-line-row { background: transparent !important; color: var(--ink, #f6f6f4) !important; }
+html[data-theme="dark"] .qw .invoice-lines-table input,
+html[data-theme="dark"] .qw .invoice-lines-table select,
+html[data-theme="dark"] .qw .invoice-lines-table textarea {
+  background: #0c0c0e !important;
+  color: var(--ink, #f6f6f4) !important;
+  border-color: rgba(255, 255, 255, .18) !important;
+  color-scheme: dark !important;
+}
+html[data-theme="dark"] .qw .invoice-lines-table .line-total,
+html[data-theme="dark"] .qw .invoice-lines-table .line-delete,
+html[data-theme="dark"] .qw .invoice-lines-table .line-remove-btn { color: var(--ink, #f6f6f4) !important; }
+html[data-theme="dark"] .qw-add { color: #ffb18c; }
+html[data-theme="dark"] .qw-totals { color: var(--muted, #a4a4ab); }
+html[data-theme="dark"] .qw-totals b { color: var(--ink, #f6f6f4); }
+html[data-theme="dark"] .qw-chip {
+  background: rgba(255, 255, 255, .04);
+  border-color: var(--line, rgba(255,255,255,.12));
+  color: var(--ink-2, #d4d4d8);
+}
+html[data-theme="dark"] .qw-chip.is-on {
+  background: rgba(255, 122, 69, .16);
+  border-color: rgba(255, 122, 69, .45);
+  color: #ffd2a8;
+}
+html[data-theme="dark"] .qw-primary {
+  background: linear-gradient(135deg, #ff7a45, #ff3d6e 55%, #7a3cff);
+  color: #fff;
+}
+html[data-theme="dark"] .qw-secondary {
+  background: rgba(255, 255, 255, .06);
+  border-color: var(--line, rgba(255,255,255,.12));
+  color: var(--ink, #f6f6f4);
+}
+html[data-theme="dark"] .qw-footer {
+  background: rgba(12, 12, 14, .94);
+  border-top-color: var(--line, rgba(255,255,255,.12));
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+}
+html[data-theme="dark"] .qw-preview-inline {
+  background: #121214;
+  border-color: var(--line, rgba(255,255,255,.12));
+  color: var(--ink, #f6f6f4);
+}
+html[data-theme="dark"] .qw-right { background: #0b0b0d; }
+html[data-theme="dark"] .qw-a4 { background: #1b1b1f; box-shadow: 0 20px 60px -30px rgba(0, 0, 0, .8), 0 0 0 1px rgba(255, 255, 255, .08); }
+html[data-theme="dark"] .qw-preview-close {
+  background: #121214;
+  border-color: var(--line, rgba(255,255,255,.12));
+  color: var(--ink, #f6f6f4);
+}
+html[data-theme="dark"] .qw-recap p { color: var(--muted, #a4a4ab); border-color: var(--line, rgba(255,255,255,.12)); }
+html[data-theme="dark"] .qw-recap b { color: var(--ink, #f6f6f4); }
+
+/* L'aperçu A4 garde le vrai modèle : la table s'arrête dans les marges. */
+.qw-a4 .sheet-azur .sheet-table,
+.qw-a4 .sheet-graphite .sheet-table,
+.qw-a4 .sheet-terra .sheet-table { width: calc(100% - 64px); }
+

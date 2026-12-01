@@ -1,5 +1,6 @@
 import uuid
-from datetime import timedelta
+import calendar
+from datetime import date, timedelta
 from decimal import Decimal
 
 from django.db import models
@@ -19,6 +20,7 @@ E_INVOICING_STATUSES = [
 INVOICE_SOURCES = [
     ("native", "RRS Sandy"),
     ("historical_import", "Import d'historique"),
+    ("recurring", "Facture récurrente"),
 ]
 
 QUOTE_STATUSES = [
@@ -232,6 +234,14 @@ class Invoice(models.Model):
         choices=INVOICE_SOURCES,
         default="native",
         verbose_name="Provenance",
+    )
+    recurrence = models.ForeignKey(
+        "InvoiceRecurrence",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="generated_invoices",
+        verbose_name="Facture récurrente",
     )
     due_date = models.DateField(null=True, blank=True, verbose_name="Date d'échéance")
     file = models.FileField(upload_to="invoices/", null=True, blank=True)
@@ -668,3 +678,58 @@ class TicketDeCaisse(models.Model):
         if ht < 0:
             return Decimal("0.00")
         return ht.quantize(Decimal("0.01"))
+
+
+def next_monthly_run(day: int, after: date | None = None) -> date:
+    """Prochaine occurrence mensuelle, au jour demandé (borné au mois)."""
+    base = after or timezone.localdate()
+    year = base.year + (1 if base.month == 12 else 0)
+    month = 1 if base.month == 12 else base.month + 1
+    last_day = calendar.monthrange(year, month)[1]
+    return date(year, month, min(max(int(day or 1), 1), last_day))
+
+
+class InvoiceRecurrence(models.Model):
+    """Facture mensuelle récurrente : copie les lignes d'une facture source."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    company = models.ForeignKey(
+        "companies.Company", on_delete=models.CASCADE, related_name="invoice_recurrences"
+    )
+    source_invoice = models.ForeignKey(
+        Invoice,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="recurrence_sources",
+        verbose_name="Facture modèle",
+    )
+    client = models.ForeignKey(
+        Client, on_delete=models.SET_NULL, null=True, blank=True, related_name="recurrences"
+    )
+    client_name = models.CharField(max_length=200)
+    client_siren = models.CharField(max_length=9, blank=True)
+    client_tva_intra = models.CharField(max_length=20, blank=True)
+    project = models.ForeignKey(
+        Project, on_delete=models.SET_NULL, null=True, blank=True, related_name="recurrences"
+    )
+    day_of_month = models.PositiveSmallIntegerField(default=1, verbose_name="Jour du mois")
+    next_run = models.DateField(verbose_name="Prochaine génération")
+    end_date = models.DateField(null=True, blank=True, verbose_name="Fin")
+    active = models.BooleanField(default=True, verbose_name="Active")
+    created_at = models.DateTimeField(auto_now_add=True)
+    last_generated_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["next_run", "created_at"]
+        verbose_name = "Facture récurrente"
+        verbose_name_plural = "Factures récurrentes"
+
+    def __str__(self):
+        return f"{self.client_name} · le {self.day_of_month} de chaque mois"
+
+    def advance(self) -> None:
+        self.next_run = next_monthly_run(self.day_of_month, self.next_run)
+        if self.end_date and self.next_run > self.end_date:
+            self.active = False
+

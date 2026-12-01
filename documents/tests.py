@@ -20,13 +20,16 @@ from .models import (
     CreditNote,
     Invoice,
     InvoiceLine,
+    InvoiceRecurrence,
     InvoiceSeries,
     Payment,
     Product,
     Project,
     Quote,
     next_invoice_number,
+    next_monthly_run,
 )
+from .recurrence import generate_recurrence_invoice, run_due_recurrences
 from .pdf_import import PdfImportError, extract_pdf_text, import_invoice_pdf, parse_invoice_text
 from .services import (
     convert_quote_to_invoice,
@@ -337,6 +340,156 @@ class InvoiceLineEditorTests(TestCase):
         self.assertEqual(invoice.vat_amount, Decimal("60.00"))
         self.assertEqual(invoice.amount_ttc, Decimal("410.00"))
         self.assertEqual(invoice.vat_rate, Decimal("20.00"))
+
+
+class InvoiceRecurrenceTests(TestCase):
+    def setUp(self):
+        user = get_user_model().objects.create_user("recurrence@example.com")
+        self.company = _company(user, siren="812345678", name="Récurrence Co")
+        self.hclient = self.client
+        self.hclient.force_login(user)
+        self.client_obj = Client.objects.create(company=self.company, name="Client Mensuel")
+        self.source = Invoice.objects.create(
+            company=self.company,
+            client=self.client_obj,
+            number="BR-source",
+            client_name=self.client_obj.name,
+            amount_ht=Decimal("0.00"),
+            vat_rate=Decimal("20.00"),
+            status="draft",
+            due_date=date.today(),
+        )
+        InvoiceLine.objects.create(
+            invoice=self.source,
+            description="Abonnement maintenance",
+            quantity=Decimal("1.000"),
+            unit_price=Decimal("300.00"),
+            vat_rate=Decimal("20.00"),
+        )
+
+    def _create_payload(self, **overrides):
+        data = {
+            "client": str(self.client_obj.id),
+            "client_name": self.client_obj.name,
+            "client_siren": "",
+            "client_tva_intra": "",
+            "project": "",
+            "lines-TOTAL_FORMS": "1",
+            "lines-INITIAL_FORMS": "0",
+            "lines-MIN_NUM_FORMS": "0",
+            "lines-MAX_NUM_FORMS": "1000",
+            "lines-0-product": "",
+            "lines-0-description": "Abonnement maintenance",
+            "lines-0-quantity": "1",
+            "lines-0-unit_price": "300.00",
+            "lines-0-vat_rate": "20.00",
+        }
+        data.update(overrides)
+        return data
+
+    def test_wizard_creates_monthly_recurrence(self):
+        response = self.hclient.post(
+            "/factures/nouvelle/",
+            self._create_payload(recurring_enabled="1", recurring_day="15"),
+        )
+        self.assertEqual(response.status_code, 302)
+        invoice = Invoice.objects.exclude(pk=self.source.pk).get(company=self.company, source="native")
+        recurrence = InvoiceRecurrence.objects.get(company=self.company)
+        self.assertEqual(recurrence.source_invoice_id, invoice.id)
+        self.assertEqual(recurrence.client_name, self.client_obj.name)
+        self.assertEqual(recurrence.day_of_month, 15)
+        self.assertEqual(recurrence.next_run, next_monthly_run(15))
+
+    def test_due_recurrence_generates_draft_and_advances(self):
+        recurrence = InvoiceRecurrence.objects.create(
+            company=self.company,
+            source_invoice=self.source,
+            client=self.client_obj,
+            client_name=self.client_obj.name,
+            day_of_month=1,
+            next_run=date.today(),
+        )
+        generated = run_due_recurrences()
+        self.assertEqual(len(generated), 1)
+        draft = generated[0]
+        self.assertEqual(draft.status, "draft")
+        self.assertEqual(draft.source, "recurring")
+        self.assertEqual(draft.recurrence_id, recurrence.id)
+        self.assertEqual(draft.lines.count(), 1)
+        self.assertEqual(draft.amount_ht, Decimal("300.00"))
+        self.assertEqual(draft.amount_ttc, Decimal("360.00"))
+        recurrence.refresh_from_db()
+        self.assertGreater(recurrence.next_run, date.today())
+        self.assertIsNotNone(recurrence.last_generated_at)
+
+    def test_recurrence_page_pauses_and_resumes(self):
+        recurrence = InvoiceRecurrence.objects.create(
+            company=self.company,
+            source_invoice=self.source,
+            client=self.client_obj,
+            client_name=self.client_obj.name,
+            day_of_month=10,
+            next_run=date(2020, 1, 10),
+        )
+        page = self.hclient.get(reverse("invoice_recurrences"))
+        self.assertEqual(page.status_code, 200)
+        self.assertContains(page, "Client Mensuel")
+
+        pause = self.hclient.post(reverse("invoice_recurrence_toggle", args=[recurrence.id]))
+        self.assertEqual(pause.status_code, 302)
+        recurrence.refresh_from_db()
+        self.assertFalse(recurrence.active)
+
+        resume = self.hclient.post(reverse("invoice_recurrence_toggle", args=[recurrence.id]))
+        self.assertEqual(resume.status_code, 302)
+        recurrence.refresh_from_db()
+        self.assertTrue(recurrence.active)
+        self.assertGreaterEqual(recurrence.next_run, date.today())
+
+    def test_generate_now_creates_another_draft(self):
+        recurrence = InvoiceRecurrence.objects.create(
+            company=self.company,
+            source_invoice=self.source,
+            client=self.client_obj,
+            client_name=self.client_obj.name,
+            day_of_month=1,
+            next_run=next_monthly_run(1),
+        )
+        invoice = generate_recurrence_invoice(recurrence)
+        self.assertIsNotNone(invoice)
+        self.assertEqual(invoice.recurrence_id, recurrence.id)
+
+
+class InvoicePreviewFormTests(TestCase):
+    def setUp(self):
+        user = get_user_model().objects.create_user("apercu@example.com")
+        self.company = _company(user, siren="812345677", name="Aperçu Co")
+        self.company.invoice_theme = "carmin"
+        self.company.save(update_fields=["invoice_theme"])
+        self.client.force_login(user)
+
+    def test_preview_uses_configured_invoice_model(self):
+        response = self.client.post("/factures/apercu/", {
+            "client_name": "Client Aperçu",
+            "client_siren": "",
+            "client_tva_intra": "",
+            "project": "",
+            "lines-TOTAL_FORMS": "1",
+            "lines-INITIAL_FORMS": "0",
+            "lines-MIN_NUM_FORMS": "0",
+            "lines-MAX_NUM_FORMS": "1000",
+            "lines-0-product": "",
+            "lines-0-description": "Prestation aperçu",
+            "lines-0-quantity": "2",
+            "lines-0-unit_price": "100.00",
+            "lines-0-vat_rate": "20.00",
+        })
+        self.assertEqual(response.status_code, 200)
+        html = response.json()["html"]
+        self.assertIn("sheet-carmin", html)
+        self.assertIn("Client Aperçu", html)
+        self.assertIn("Prestation aperçu", html)
+        self.assertIn("240,00", html)
 
 
 class TenantIsolationTests(TestCase):

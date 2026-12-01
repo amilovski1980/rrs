@@ -336,6 +336,7 @@
     Array.prototype.forEach.call(
       document.querySelectorAll("form[data-mobile-wizard]"),
       function (form) {
+        if (form.hasAttribute("data-qw-form")) return;
         if (mql.matches || form.getAttribute("data-wizard-mode") === "always") {
           initWizard(form);
         } else {

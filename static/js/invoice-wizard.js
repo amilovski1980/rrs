@@ -10,6 +10,10 @@
   var back = root.querySelector("[data-qw-back]");
   var next = root.querySelector("[data-qw-next]");
   var saved = root.querySelector("[data-qw-saved]");
+  var previewTarget = root.querySelector("[data-qw-preview-target]");
+  var previewUrl = form ? form.getAttribute("data-preview-url") : "";
+  var previewTimer = null;
+  var previewController = null;
   var current = 1;
   var total = panels.length;
   var DRAFT_KEY = "rrs-invoice-wizard-draft";
@@ -171,6 +175,51 @@
 
     updateTotals();
     paintRecap();
+    scheduleRealPreview();
+  }
+
+  function fitRealPreview() {
+    if (!previewTarget) return;
+    var width = previewTarget.clientWidth;
+    if (!width) return;
+    var sheet = previewTarget.querySelector(".sheet");
+    if (!sheet) return;
+    var scale = width / 794;
+    sheet.style.width = "794px";
+    sheet.style.transform = "scale(" + scale + ")";
+    previewTarget.style.height = Math.round(1123 * scale) + "px";
+  }
+
+  function loadRealPreview() {
+    if (!previewTarget || !previewUrl || !form) return;
+    if (previewController) previewController.abort();
+    previewController = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var options = {
+      method: "POST",
+      body: new FormData(form),
+      credentials: "same-origin",
+      headers: { "X-Requested-With": "XMLHttpRequest" }
+    };
+    if (previewController) options.signal = previewController.signal;
+    fetch(previewUrl, options)
+      .then(function (response) { return response.json(); })
+      .then(function (payload) {
+        if (!payload || !payload.html) return;
+        previewTarget.innerHTML = payload.html;
+        fitRealPreview();
+      })
+      .catch(function (error) {
+        if (error && error.name === "AbortError") return;
+        if (!previewTarget.querySelector(".sheet")) {
+          previewTarget.innerHTML = "<div class='qw-a4-loading'>Aperçu indisponible. Le PDF final reste inchangé.</div>";
+        }
+      });
+  }
+
+  function scheduleRealPreview() {
+    if (!previewTarget || !previewUrl) return;
+    if (previewTimer) clearTimeout(previewTimer);
+    previewTimer = setTimeout(loadRealPreview, 350);
   }
 
   function paintRecap() {
@@ -180,13 +229,19 @@
     var due = root.querySelector("#id_due_date");
     var sum = totals();
     recap.innerHTML = "";
-    [
+    var pairs = [
       ["Client", clientName && clientName.value.trim() || "À renseigner"],
       ["Échéance", due && due.value || "À renseigner"],
       ["Total HT", money(sum.ht)],
       ["TVA", money(sum.vat)],
       ["Total TTC", money(sum.ttc)]
-    ].forEach(function (pair) {
+    ];
+    var recurring = root.querySelector("[data-qw-recurring-toggle]");
+    if (recurring && recurring.checked) {
+      var day = root.querySelector("#qw-recurring-day");
+      pairs.push(["Facturation", "Mensuelle le " + ((day && day.value) || "1") + " du mois"]);
+    }
+    pairs.forEach(function (pair) {
       var p = document.createElement("p");
       var label = document.createElement("span");
       label.textContent = pair[0];
@@ -298,14 +353,25 @@
   var bankToggle = root.querySelector("[data-qw-bank-toggle]");
   if (bankToggle) bankToggle.addEventListener("change", paintPreview);
 
+  var recurringToggle = root.querySelector("[data-qw-recurring-toggle]");
+  var recurringBox = root.querySelector("[data-qw-recurring]");
+  function paintRecurring() {
+    if (recurringBox) recurringBox.hidden = !(recurringToggle && recurringToggle.checked);
+  }
+  if (recurringToggle) recurringToggle.addEventListener("change", paintRecurring);
+  paintRecurring();
+
   root.querySelector("[data-qw-preview]") &&
     root.querySelector("[data-qw-preview]").addEventListener("click", function () {
       root.classList.add("is-preview-open");
+      requestAnimationFrame(function () { requestAnimationFrame(fitRealPreview); });
     });
   root.querySelector("[data-qw-preview-close]") &&
     root.querySelector("[data-qw-preview-close]").addEventListener("click", function () {
       root.classList.remove("is-preview-open");
     });
+
+  window.addEventListener("resize", fitRealPreview);
 
   form.addEventListener("submit", function () { autosave(); });
 

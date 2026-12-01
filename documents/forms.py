@@ -182,7 +182,7 @@ class InvoiceForm(forms.ModelForm):
         )
         widgets = {
             "client": ClientSelect,
-            "due_date": forms.DateInput(attrs={"type": "date"}),
+            "due_date": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
         }
 
     def __init__(self, *args, company=None, **kwargs):

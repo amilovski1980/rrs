@@ -49,12 +49,14 @@ from .models import (
     CreditNote,
     EInvoicingSubmission,
     Invoice,
+    InvoiceRecurrence,
     Payment,
     Product,
     Project,
     Quote,
     TicketDeCaisse,
     TICKET_CATEGORIES,
+    next_monthly_run,
 )
 from .pdf import (
     first_page_png,
@@ -225,6 +227,77 @@ def invoice_list(request):
         "invoices": invoices,
         "open_amount": open_amount,
     })
+
+
+@login_required
+def invoice_recurrences(request):
+    """Suivi des factures mensuelles récurrentes de la société."""
+    company, bounce = _company_or_redirect(request)
+    if bounce:
+        return bounce
+    recurrences = (
+        InvoiceRecurrence.objects.filter(company=company)
+        .select_related("client", "source_invoice")
+        .order_by("-active", "next_run", "client_name")
+    )
+    return render(request, "documents/invoice_recurrences.html", {
+        "company": company,
+        "recurrences": recurrences,
+    })
+
+
+@login_required
+@require_POST
+def invoice_recurrence_toggle(request, pk):
+    """Met en pause ou relance une récurrence mensuelle."""
+    company, bounce = _company_or_redirect(request)
+    if bounce:
+        return bounce
+    recurrence = _scoped(InvoiceRecurrence, company, pk)
+    recurrence.active = not recurrence.active
+    if recurrence.active and recurrence.next_run < timezone.localdate():
+        # On ne facture pas les mois pendant lesquels l'abonnement était en pause.
+        recurrence.next_run = next_monthly_run(recurrence.day_of_month)
+    recurrence.save(update_fields=["active", "next_run"])
+    if recurrence.active:
+        messages.success(request, "Facturation mensuelle relancée.")
+    else:
+        messages.info(request, "Facturation mensuelle mise en pause.")
+    return redirect(reverse("invoice_recurrences") + _qs(company))
+
+
+@login_required
+@require_POST
+def invoice_recurrence_generate(request, pk):
+    """Génère tout de suite le prochain brouillon d'une récurrence."""
+    company, bounce = _company_or_redirect(request)
+    if bounce:
+        return bounce
+    recurrence = _scoped(InvoiceRecurrence, company, pk)
+    if not recurrence.active:
+        messages.error(request, "Relancez la facturation mensuelle avant de générer.")
+        return redirect(reverse("invoice_recurrences") + _qs(company))
+    from .recurrence import generate_recurrence_invoice
+
+    invoice = generate_recurrence_invoice(recurrence)
+    if invoice is None:
+        messages.error(request, "La facture modèle n'est plus disponible.")
+        return redirect(reverse("invoice_recurrences") + _qs(company))
+    messages.success(request, "Nouveau brouillon mensuel généré.")
+    return redirect(reverse("invoice_detail", args=[invoice.id]) + _qs(company))
+
+
+@login_required
+@require_POST
+def invoice_recurrence_delete(request, pk):
+    """Supprime la programmation ; les factures déjà générées sont conservées."""
+    company, bounce = _company_or_redirect(request)
+    if bounce:
+        return bounce
+    recurrence = _scoped(InvoiceRecurrence, company, pk)
+    recurrence.delete()
+    messages.success(request, "Facturation mensuelle supprimée. Les factures générées restent intactes.")
+    return redirect(reverse("invoice_recurrences") + _qs(company))
 
 
 def _attach_or_autocreate_client(invoice, company, request):
@@ -505,6 +578,9 @@ def invoice_wizard(request):
         form_kwargs={"company": company},
     )
     if request.method == "POST" and form.is_valid() and formset.is_valid():
+        recurring_enabled = (request.POST.get("recurring_enabled") or "").lower() in (
+            "1", "on", "true", "yes",
+        )
         with transaction.atomic():
             invoice = form.save(commit=False)
             invoice.company = company
@@ -516,7 +592,29 @@ def invoice_wizard(request):
             formset.instance = invoice
             formset.save()
             recompute_invoice_totals_from_lines(invoice)
+            if recurring_enabled:
+                try:
+                    day = int(request.POST.get("recurring_day") or date.today().day)
+                except (TypeError, ValueError):
+                    day = date.today().day
+                day = min(31, max(1, day))
+                InvoiceRecurrence.objects.create(
+                    company=company,
+                    source_invoice=invoice,
+                    client=invoice.client,
+                    client_name=invoice.client_name,
+                    client_siren=invoice.client_siren,
+                    client_tva_intra=invoice.client_tva_intra,
+                    project=invoice.project,
+                    day_of_month=day,
+                    next_run=next_monthly_run(day),
+                )
         messages.success(request, "Brouillon enregistré. Émettez la facture pour la numéroter.")
+        if recurring_enabled:
+            messages.success(
+                request,
+                "Facturation mensuelle activée : un brouillon sera généré chaque mois.",
+            )
         next_action = (request.POST.get("next_action") or "save").strip()
         if next_action == "pdf":
             return redirect(reverse("invoice_pdf", args=[invoice.id]) + _qs(company))

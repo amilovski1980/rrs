@@ -2,7 +2,7 @@
 {% load static %}
 {% block title %}Nouvelle facture — assistant{% endblock %}
 {% block extra_head %}
-<link rel="stylesheet" href="{% static 'css/invoice-wizard.css' %}?v=2026.12.5">
+<link rel="stylesheet" href="{% static 'css/invoice-wizard.css' %}?v=2026.12.11">
 {% endblock %}
 {% block content %}
 <div class="qw" data-qw>
@@ -15,7 +15,7 @@
     <span class="qw-saved" data-qw-saved>Brouillon local</span>
   </header>
 
-  <form method="post" class="qw-form" data-invoice-form data-qw-form data-mobile-wizard data-wizard-mode="always" data-wizard-title="Nouvelle facture">
+  <form method="post" class="qw-form invoice-form" data-invoice-form data-qw-form data-mobile-wizard data-wizard-mode="always" data-wizard-title="Nouvelle facture" data-preview-url="{% url 'invoice_preview_form' %}?societe={{ company.id }}">
     {% csrf_token %}
     {% if form.non_field_errors %}
     <ul class="form-errors">{% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}</ul>
@@ -53,7 +53,7 @@
             </div>
             {% endif %}
 
-            <details class="qw-advanced">
+            <details class="qw-advanced" data-invoice-advanced>
               <summary>Options de facturation</summary>
               <div class="qw-grid2">
                 <div><label class="qw-label" for="{{ form.project.id_for_label }}">{{ form.project.label }}</label>{{ form.project }}</div>
@@ -152,6 +152,16 @@
               {% if not company.bank_iban and not company.bank_bic %}<p class="qw-muted">Aucun compte renseigné. Ajoutez-le dans Configuration.</p>{% endif %}
             </div>
 
+            <label class="qw-check qw-check--card">
+              <input type="checkbox" name="recurring_enabled" value="1" data-qw-recurring-toggle>
+              <span><b>Facturer chaque mois</b><small>Un brouillon sera généré automatiquement chaque mois à partir de cette facture.</small></span>
+            </label>
+            <div class="qw-recurrence" data-qw-recurring hidden>
+              <label class="qw-label" for="qw-recurring-day">Jour de génération</label>
+              <input type="number" id="qw-recurring-day" name="recurring_day" min="1" max="31" step="1" value="{{ issue_date|date:'j' }}">
+              <p class="qw-muted qw-small">Le premier brouillon arrivera le mois prochain. Les 29, 30 et 31 s'adaptent au dernier jour du mois.</p>
+            </div>
+
             <label class="qw-label" for="qw-note">Note / conditions de règlement</label>
             <textarea id="qw-note" data-qw-note rows="3" maxlength="400" placeholder="Ex. Paiement sous 30 jours, merci de rappeler le numéro de facture."></textarea>
           </section>
@@ -179,34 +189,8 @@
 
       <aside class="qw-right" aria-label="Aperçu de la facture">
         <button class="qw-preview-close" type="button" data-qw-preview-close aria-label="Fermer l'aperçu">×</button>
-        <div class="qw-a4">
-          <div class="qw-a4-top">
-            <div>
-              <b>{{ company.denomination }}</b>
-              <small>{{ company.address|default:""|linebreaksbr }}</small>
-            </div>
-            <div class="qw-a4-type">FACTURE<small>Brouillon</small></div>
-          </div>
-          <div class="qw-a4-client">
-            <span>FACTURÉ À</span>
-            <b data-pv-client>Client</b>
-            <small data-pv-client-meta></small>
-          </div>
-          <table class="qw-a4-lines">
-            <thead><tr><th>Désignation</th><th>Qté</th><th>PU HT</th><th>TVA</th><th>Total HT</th></tr></thead>
-            <tbody data-pv-lines><tr><td colspan="5" class="qw-muted">Ajoutez une ligne…</td></tr></tbody>
-          </table>
-          <div class="qw-a4-totals">
-            <span>Total HT <b data-pv-ht>0,00 €</b></span>
-            <span>TVA <b data-pv-vat>0,00 €</b></span>
-            <strong>Total TTC <b data-pv-ttc>0,00 €</b></strong>
-          </div>
-          <div class="qw-a4-bank" data-pv-bank>
-            {% if company.bank_iban %}<span>IBAN {{ company.bank_iban }}</span>{% endif %}
-            {% if company.bank_bic %}<span>BIC {{ company.bank_bic }}</span>{% endif %}
-          </div>
-          <p class="qw-a4-note" data-pv-note></p>
-          <div class="qw-a4-due">Échéance : <b data-pv-due>—</b></div>
+        <div class="qw-a4" data-qw-preview-target aria-live="polite">
+          <div class="qw-a4-loading">Aperçu du modèle en cours…</div>
         </div>
       </aside>
     </div>
@@ -216,5 +200,5 @@
 {% endblock %}
 {% block scripts %}
 <script src="{% static 'js/invoice-lines.js' %}?v=2026.11.16.7" defer></script>
-<script src="{% static 'js/invoice-wizard.js' %}?v=2026.12.1" defer></script>
+<script src="{% static 'js/invoice-wizard.js' %}?v=2026.12.3" defer></script>
 {% endblock %}
