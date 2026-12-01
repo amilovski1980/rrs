@@ -10,6 +10,7 @@ urlpatterns = [
     path("", views.invoice_dashboard, name="invoices"),
     path("liste/", views.invoice_list, name="invoice_list"),
     path("nouvelle/", views.invoice_create, name="invoice_create"),
+    path("nouvelle-wizard/", views.invoice_wizard, name="invoice_wizard"),
     path("apercu/", views.invoice_preview_form, name="invoice_preview_form"),
     path("live-update/", views.invoice_live_update, name="invoice_live_update"),
     path("import-pdf/", views.invoice_import_pdf, name="invoice_import_pdf"),
