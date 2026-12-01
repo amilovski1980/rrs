@@ -15,7 +15,7 @@
     <span class="qw-saved" data-qw-saved>Brouillon local</span>
   </header>
 
-  <form method="post" class="qw-form" data-invoice-form data-qw-form>
+  <form method="post" class="qw-form" data-invoice-form data-qw-form data-mobile-wizard data-wizard-mode="always" data-wizard-title="Nouvelle facture">
     {% csrf_token %}
     {% if form.non_field_errors %}
     <ul class="form-errors">{% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}</ul>
@@ -24,7 +24,7 @@
     <div class="qw-split">
       <section class="qw-left" aria-label="Saisie de la facture">
         <div class="qw-steps">
-          <section class="qw-step" data-qw-panel="1">
+          <section class="qw-step" data-qw-panel="1" data-wizard-step data-step-label="Le client">
             <p class="qw-kicker">Étape 1</p>
             <h2>Le client</h2>
             <p class="qw-help">Choisissez une fiche existante ou saisissez un nom. La fiche sera créée à l'enregistrement si besoin.</p>
@@ -67,7 +67,7 @@
             </details>
           </section>
 
-          <section class="qw-step" data-qw-panel="2" hidden>
+          <section class="qw-step" data-qw-panel="2" data-wizard-step data-step-label="Dates et numéro" hidden>
             <p class="qw-kicker">Étape 2</p>
             <h2>Dates et numéro</h2>
             <p class="qw-help">Le numéro définitif est attribué à l'émission. Aucune écriture n'est créée avant votre validation.</p>
@@ -94,10 +94,11 @@
             {% if form.due_date.errors %}<p class="error">{{ form.due_date.errors.0 }}</p>{% endif %}
           </section>
 
-          <section class="qw-step" data-qw-panel="3" hidden>
+          <section class="qw-step" data-qw-panel="3" data-wizard-step data-step-label="Les prestations" hidden>
             <p class="qw-kicker">Étape 3</p>
             <h2>Les prestations</h2>
             <p class="qw-help">Ajoutez vos lignes. Les totaux se calculent en direct.</p>
+            <h3>Lignes de facture</h3>
 
             {{ formset.management_form }}
             {% if formset.non_form_errors %}
@@ -136,7 +137,7 @@
             </div>
           </section>
 
-          <section class="qw-step" data-qw-panel="4" hidden>
+          <section class="qw-step" data-qw-panel="4" data-wizard-step data-step-label="Paiement et notes" hidden>
             <p class="qw-kicker">Étape 4</p>
             <h2>Paiement et notes</h2>
             <p class="qw-help">Ces informations restent dans l'aperçu. Le PDF existant garde son rendu actuel.</p>
@@ -155,7 +156,7 @@
             <textarea id="qw-note" data-qw-note rows="3" maxlength="400" placeholder="Ex. Paiement sous 30 jours, merci de rappeler le numéro de facture."></textarea>
           </section>
 
-          <section class="qw-step" data-qw-panel="5" hidden>
+          <section class="qw-step" data-qw-panel="5" data-wizard-step data-step-label="Validation" hidden>
             <p class="qw-kicker">Étape 5</p>
             <h2>Validation</h2>
             <p class="qw-help">Vérifiez le récapitulatif, puis enregistrez le brouillon. Vous pourrez ensuite l'envoyer ou télécharger le PDF depuis la fiche.</p>

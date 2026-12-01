@@ -463,53 +463,11 @@ def invoice_live_update(request):
 
 @login_required
 def invoice_create(request):
-    company, bounce = _company_or_redirect(request)
-    if bounce:
-        return bounce
-    if request.method == "POST":
-        from billing.access import invoice_create_block
+    """Page « Nouvelle facture » : ouvre le wizard 5 étapes.
 
-        blocked = invoice_create_block(request.user)
-        if blocked:
-            messages.info(request, blocked)
-            return redirect("plan_upgrade")
-    invoice = Invoice(company=company)
-    form = InvoiceForm(request.POST or None, instance=invoice, company=company)
-    if not request.POST:
-        # Préremplissage depuis le panneau de recherche Aminia.
-        initial = {
-            key: request.GET.get(key)
-            for key in ("client_name", "client_siren")
-            if request.GET.get(key)
-        }
-        if initial:
-            form = InvoiceForm(initial=initial, instance=invoice, company=company)
-    formset = InvoiceLineFormSet(
-        request.POST or None,
-        instance=invoice,
-        prefix="lines",
-        form_kwargs={"company": company},
-    )
-    if request.method == "POST" and form.is_valid() and formset.is_valid():
-        with transaction.atomic():
-            invoice = form.save(commit=False)
-            invoice.company = company
-            invoice.status = "draft"
-            invoice.number = f"BR-{uuid.uuid4().hex[:10]}"
-            invoice.amount_ht = Decimal("0.00")
-            _attach_or_autocreate_client(invoice, company, request)
-            invoice.save()
-            formset.instance = invoice
-            formset.save()
-            recompute_invoice_totals_from_lines(invoice)
-        messages.success(request, "Brouillon enregistré. Émettez la facture pour la numéroter.")
-        return redirect(reverse("invoice_detail", args=[invoice.id]) + _qs(company))
-    return render(request, "documents/invoice_form.html", {
-        "company": company,
-        "form": form,
-        "formset": formset,
-        "invoice": None,
-    })
+    L'édition d'un brouillon conserve l'ancien formulaire.
+    """
+    return invoice_wizard(request)
 
 
 @login_required
