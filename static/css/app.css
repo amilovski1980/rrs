@@ -1941,7 +1941,7 @@ details.page-actions > .actions-list {
 .sheet-num { font-weight: 700; }
 .sheet-meta { text-align: right; }
 .sheet-client { margin: 22px 0; }
-.sheet-client .sheet-kicker { color: var(--sheet-ink, #6b7280); }
+.sheet .sheet-client .sheet-kicker { color: var(--sheet-ink, #6b7280); }
 .sheet-table { width: 100%; border-collapse: collapse; }
 .sheet-table th, .sheet-table td { padding: 10px 8px; text-align: left; }
 .sheet-table .num { text-align: right; }
