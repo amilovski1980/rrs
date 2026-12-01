@@ -173,6 +173,9 @@
       <span class="side-ico">{% include "partials/icon.html" with name="receipt" %}</span> Factures
       {% if forfait.locks.invoices %}<span class="lock-pill">Mettre à jour le forfait</span>{% endif %}
     </a>
+    <a class="side-link" href="{% url 'invoice_wizard' %}{% if top_company %}?societe={{ top_company.id }}{% endif %}">
+      <span class="side-ico">{% include "partials/icon.html" with name="ai" %}</span> Facture wizard
+    </a>
     <a class="side-link {% block nav_quotes %}{% endblock %}{% if forfait.locks.quotes %} is-locked{% endif %}" href="{% if forfait.locks.quotes %}{% url 'plan_upgrade' %}{% else %}{% url 'quotes' %}{% endif %}" {% if forfait.locks.quotes %}title="Mettre à jour le forfait"{% endif %}>
       <span class="side-ico">{% include "partials/icon.html" with name="file" %}</span> Devis
       {% if forfait.locks.quotes %}<span class="lock-pill">Mettre à jour le forfait</span>{% endif %}
