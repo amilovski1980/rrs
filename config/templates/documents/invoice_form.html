@@ -11,7 +11,7 @@
   </div>
 </div>
 <div class="card invoice-form-card">
-  <form class="form-stack invoice-form" method="post" data-invoice-form data-mobile-wizard data-wizard-mode="always" data-wizard-title="Nouvelle facture">
+  <form class="form-stack invoice-form" method="post" data-invoice-form data-mobile-wizard data-wizard-mode="always" data-wizard-desktop="1" data-wizard-title="Nouvelle facture">
     {% csrf_token %}
     {% if form.non_field_errors %}
     <ul class="form-errors">{% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}</ul>

@@ -11,7 +11,7 @@
   </div>
 </div>
 <div class="card">
-  <form class="form-stack" method="post" data-invoice-form data-mobile-wizard data-wizard-mode="always" data-wizard-title="Nouveau devis">
+  <form class="form-stack" method="post" data-invoice-form data-mobile-wizard data-wizard-mode="always" data-wizard-desktop="1" data-wizard-title="Nouveau devis">
     {% csrf_token %}
     {% if form.non_field_errors %}<ul class="form-errors">{% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
 
@@ -135,7 +135,7 @@
     </div>
 
     <!-- ÉTAPE 4 : APERÇU -->
-    <div class="wizard-step" data-step-label="Aperçu du devis">
+    <div class="wizard-step" data-wizard-step data-step-label="Aperçu du devis">
       <h2 class="wizard-step-title">Aperçu du devis</h2>
       <p class="micro">Vérifiez le client, les lignes et les totaux avant d'enregistrer.</p>
       <div class="form-group">

@@ -26,7 +26,7 @@
 }
 .wizard-stage-rail .wizard-track i {
   display: block; width: 0; height: 100%; border-radius: inherit;
-  background: linear-gradient(90deg, var(--blue), #4f8dff);
+  background: linear-gradient(90deg, #ff7a45, #ff3d6e 55%, #7a3cff);
 }
 
 /* La barre d'étapes n'existe que lorsque le JS a activé le mode mobile. */
@@ -47,7 +47,9 @@
   padding: 20px 22px;
   margin: 0 0 14px;
 }
-.wizard-desktop.wizard-mode .form-actions-bar { display: none; }
+.wizard-desktop.wizard-mode .form-actions-bar,
+.wizard-desktop.wizard-mode .form-actions,
+.wizard-desktop.wizard-mode .ticket-form-actions { display: none; }
 .wizard-desktop.wizard-mode .wizard-head { display: block; margin: 0 0 18px; }
 .wizard-desktop.wizard-mode .wizard-nav { display: grid; }
 .wizard-desktop.wizard-mode .wizard-step-title { font-size: 20px; margin: 0 0 4px; color: var(--ink); }
@@ -65,7 +67,7 @@
   .wizard-desktop.wizard-mode .wizard-label { font-size: 15px; font-weight: 800; color: var(--ink); }
   .wizard-desktop.wizard-mode .wizard-track i {
     display: block; width: 0; height: 100%; border-radius: inherit;
-    background: linear-gradient(90deg, var(--blue), #4f8dff);
+    background: linear-gradient(90deg, #ff7a45, #ff3d6e 55%, #7a3cff);
     transition: width 0.25s var(--ease, ease);
   }
   .wizard-desktop.wizard-mode .wizard-nav {
@@ -98,7 +100,9 @@
     animation: wizard-step-in 0.18s ease both;
   }
 
-  .wizard-mode .form-actions-bar {
+  .wizard-mode .form-actions-bar,
+  .wizard-mode .form-actions,
+  .wizard-mode .ticket-form-actions {
     display: none;
   }
 
@@ -143,7 +147,7 @@
     width: 0;
     height: 100%;
     border-radius: inherit;
-    background: linear-gradient(90deg, var(--blue), #4f8dff);
+    background: linear-gradient(90deg, #ff7a45, #ff3d6e 55%, #7a3cff);
     transition: width 0.25s var(--ease, ease);
   }
 

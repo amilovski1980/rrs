@@ -133,7 +133,12 @@
     );
     if (steps.length < 2) return;
     var forced = form.getAttribute("data-wizard-mode") === "always";
-    if (forced) form.classList.add("wizard-forced");
+    if (forced) {
+      form.classList.add("wizard-forced");
+      if (form.getAttribute("data-wizard-desktop") === "1") {
+        form.classList.add("wizard-desktop");
+      }
+    }
 
     var originalSubmit = form.querySelector(
       ".form-actions-bar button[type='submit'], .form-actions button[type='submit']"

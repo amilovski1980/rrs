@@ -280,7 +280,7 @@ html[data-theme="dark"] .qw textarea::placeholder { color: #9ca3af !important; }
 .qw-preview-inline, .qw-preview-close { display: none; }
 
 @media (max-width: 767px) {
-  .qw-head { flex: 0 0 52px; height: 52px; grid-template-columns: 38px 1fr auto; gap: 6px; padding: 0 8px; }
+  .qw-head { flex: 0 0 auto; height: auto; min-height: calc(52px + env(safe-area-inset-top, 0px)); padding-top: env(safe-area-inset-top, 0px); grid-template-columns: 38px 1fr auto; gap: 6px; padding-left: 8px; padding-right: 8px; }
   .qw-close { width: 34px; height: 34px; font-size: 23px; }
   .qw-progress { justify-content: flex-start; gap: 6px; font-size: 10.5px; white-space: nowrap; }
   .qw-bar { flex: 0 0 54px; width: 54px; }

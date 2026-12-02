@@ -10,28 +10,36 @@
   </div>
   <a class="btn btn-ghost page-actions" href="{% url 'banking:dashboard' %}?societe={{ company.id }}">Retour</a>
 </div>
-<form method="post" enctype="multipart/form-data" class="card form-stack">
+<form method="post" enctype="multipart/form-data" class="card form-stack" data-mobile-wizard data-wizard-mode="always" data-wizard-desktop="1" data-wizard-title="Importer un relevé">
   {% csrf_token %}
   {% if form.non_field_errors %}
   <ul class="form-errors">{% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}</ul>
   {% endif %}
-  <div>
-    <label for="{{ form.account.id_for_label }}">{{ form.account.label }}</label>
-    {{ form.account }}
-    {% if form.account.errors %}<p class="error">{{ form.account.errors.0 }}</p>{% endif %}
+  <div class="wizard-step" data-wizard-step data-step-label="Le compte">
+    <h2 class="wizard-step-title">Quel compte bancaire ?</h2>
+    <p class="micro">Le relevé sera rapproché avec les écritures de ce compte.</p>
+    <div>
+      <label for="{{ form.account.id_for_label }}">{{ form.account.label }}</label>
+      {{ form.account }}
+      {% if form.account.errors %}<p class="error">{{ form.account.errors.0 }}</p>{% endif %}
+    </div>
   </div>
-  <div>
-    <label for="{{ form.file.id_for_label }}">{{ form.file.label }}</label>
-    {{ form.file }}
-    <p class="micro">{{ form.file.help_text }}</p>
-    {% if form.file.errors %}<p class="error">{{ form.file.errors.0 }}</p>{% endif %}
-  </div>
-  <div class="import-progress" data-import-progress hidden>
-    <div class="progressbar" role="progressbar" aria-label="Traitement du relevé en cours"><i></i></div>
-    <p class="micro" style="margin:6px 0 0">Lecture du relevé, toutes pages, puis rapprochement — ne fermez pas la page.</p>
-  </div>
-  <div class="form-actions">
-    <button class="btn btn-primary" type="submit" data-import-submit>Importer et rapprocher</button>
+  <div class="wizard-step" data-wizard-step data-step-label="Le relevé">
+    <h2 class="wizard-step-title">Votre relevé</h2>
+    <p class="micro">CSV, Excel, Word, OFX/QFX ou PDF, toutes pages. Les doublons sont écartés automatiquement.</p>
+    <div>
+      <label for="{{ form.file.id_for_label }}">{{ form.file.label }}</label>
+      {{ form.file }}
+      <p class="micro">{{ form.file.help_text }}</p>
+      {% if form.file.errors %}<p class="error">{{ form.file.errors.0 }}</p>{% endif %}
+    </div>
+    <div class="import-progress" data-import-progress hidden>
+      <div class="progressbar" role="progressbar" aria-label="Traitement du relevé en cours"><i></i></div>
+      <p class="micro" style="margin:6px 0 0">Lecture du relevé, toutes pages, puis rapprochement — ne fermez pas la page.</p>
+    </div>
+    <div class="form-actions-bar">
+      <button class="btn btn-primary" type="submit" data-import-submit>Importer et rapprocher</button>
+    </div>
   </div>
 </form>
 <script>

@@ -40,7 +40,7 @@
 
   <div class="card" style="border-top:4px solid var(--blue)">
     <form method="post" class="form-stack" data-mobile-wizard
-          data-wizard-mode="always" data-wizard-title="Nouvelle société"
+          data-wizard-mode="always" data-wizard-desktop="1" data-wizard-title="Nouvelle société"
           data-company-wizard>
       {% csrf_token %}
       {% if form.non_field_errors %}<ul class="form-errors">{% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}

@@ -11,7 +11,7 @@
 </div>
 
 <div class="card">
-  <form class="form-stack" method="post" data-mobile-wizard>
+  <form class="form-stack" method="post" data-mobile-wizard data-wizard-mode="always" data-wizard-desktop="1">
     {% csrf_token %}
     {% if form.non_field_errors %}<ul class="form-errors">{% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
     <div class="wizard-step" data-wizard-step data-step-label="Qui ?">

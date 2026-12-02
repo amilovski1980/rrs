@@ -1,0 +1,72 @@
+{% load static %}
+<div class="qw qw-public" data-signup-flow
+     data-sf-signup-url="{% url 'signup_start' %}"
+     data-sf-profile-url="{% url 'signup_wizard' %}">
+  <header class="qw-head">
+    <a class="qw-close" href="{% url 'landing' %}#recherche" aria-label="Quitter">×</a>
+    <div class="qw-progress">
+      <span>Étape <b data-sf-step-label>1</b> sur 2</span>
+      <span class="qw-bar" aria-hidden="true"><i data-sf-bar></i></span>
+    </div>
+    <span class="qw-saved" data-sf-status>Annuaire officiel</span>
+  </header>
+
+  <div class="qw-form">
+    <div class="qw-split">
+      <section class="qw-left" aria-label="Création de compte">
+        <div class="qw-steps">
+          <section class="qw-step" data-sf-panel="1" data-step-label="Votre société">
+            <p class="qw-kicker">Étape 1</p>
+            <h2>Trouver votre société</h2>
+            <p class="qw-help">Un nom, un SIREN ou un SIRET. La fiche officielle préremplit votre cockpit, sans ressaisie.</p>
+
+            <form class="sf-search" method="get" action="{% url 'company_search' %}" data-sf-search>
+              <label class="qw-label" for="sf-query">Nom, SIREN ou SIRET</label>
+              <div class="sf-search-row">
+                <input id="sf-query" name="q" value="{{ query }}" maxlength="80" placeholder="Ex. Menuiserie Dupont, 812345678" autocomplete="organization" autofocus>
+                <button class="qw-primary" type="submit">Rechercher</button>
+              </div>
+            </form>
+
+            <p class="qw-muted qw-small" data-sf-search-status>
+              {% if error_message %}{{ error_message }}{% else %}Annuaire public des entreprises. Rien n'est enregistré avant votre confirmation.{% endif %}
+            </p>
+
+            <div class="sf-results" data-sf-results>
+              {% for row in results %}
+              <a class="sf-result" href="{% url 'signup_start' %}?siren={{ row.siren }}" data-sf-siren="{{ row.siren }}">
+                <span class="sf-result-copy">
+                  <span class="sf-kicker">SIREN {{ row.siren }}{% if row.forme %} · {{ row.forme }}{% endif %}{% if row.etat %} · {{ row.etat }}{% endif %}</span>
+                  <strong>{{ row.denomination }}</strong>
+                  {% if row.adresse %}<span class="sf-meta">{{ row.adresse }}</span>{% endif %}
+                  <span class="sf-meta">
+                    {% if row.naf %}NAF {{ row.naf }}{% elif row.code_naf %}NAF {{ row.code_naf }}{% endif %}
+                    {% if row.siret %} · SIRET {{ row.siret }}{% endif %}
+                  </span>
+                </span>
+                <span class="qw-secondary sf-choose">Choisir</span>
+              </a>
+              {% empty %}
+                {% if query %}<p class="qw-muted sf-empty">Aucune société ne correspond à « {{ query }} ». Essayez le SIREN exact.</p>{% endif %}
+              {% endfor %}
+            </div>
+          </section>
+
+          <section class="qw-step" data-sf-panel="2" data-step-label="Votre profil" hidden>
+            <p class="qw-kicker">Étape 2</p>
+            <h2>Votre profil comptable</h2>
+            <p class="qw-help">La fiche officielle est déjà remplie. Vérifiez la dénomination, le régime et vos coordonnées, puis ouvrez votre cockpit.</p>
+            <div class="sf-profile" data-sf-profile>
+              <p class="qw-muted">Chargement de la fiche…</p>
+            </div>
+          </section>
+        </div>
+
+        <footer class="qw-footer">
+          <button class="qw-secondary" type="button" data-sf-back hidden>← Retour</button>
+          <span class="qw-muted qw-small sf-foot-note">Fiche officielle de l'annuaire des entreprises.</span>
+        </footer>
+      </section>
+    </div>
+  </div>
+</div>

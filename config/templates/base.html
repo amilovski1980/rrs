@@ -24,8 +24,8 @@
   <link rel="apple-touch-icon" href="{% static 'img/logo-192.png' %}">
   {% include "partials/ios_splash_links.html" %}
   {% endif %}
-  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=2026.12.4">
-  <link rel="stylesheet" href="{% static 'css/mobile-wizard.css' %}?v=2026.11.16.24">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=2026.12.7">
+  <link rel="stylesheet" href="{% static 'css/mobile-wizard.css' %}?v=2026.12.2">
   <link rel="stylesheet" href="{% static 'css/invoice-preview.css' %}?v=2026.11.16.3">
   <link rel="stylesheet" href="{% static 'css/mobile-company-menu.css' %}?v=2026.11.28.5">
   <link rel="stylesheet" href="{% static 'css/mobile-fixes.css' %}?v=2026.11.19.5">
@@ -337,13 +337,25 @@
     </header>
     <main class="content">
     {% if top_company and deadline_alert %}
-    <div class="deadline-strip" role="status">
-      <span class="deadline-strip-ico" aria-hidden="true">â°</span>
+    <div class="deadline-strip" role="status" data-deadline-strip
+         data-deadline-key="{{ deadline_alert.label }}-{{ deadline_alert.date|date:'Ymd' }}">
+      <span class="deadline-strip-ico" aria-hidden="true">⏰</span>
       <span class="deadline-strip-copy">
         <b>{{ deadline_alert.label }}</b>
         — {{ deadline_alert.date|date:"d/m/Y" }} (dans {{ deadline_alert.days }} j)
       </span>
       <a class="deadline-strip-link" href="{% url 'cockpit' %}?societe={{ top_company.id }}">Voir</a>
+      <button class="deadline-strip-close" type="button" data-deadline-close aria-label="Masquer cette échéance" title="Masquer">×</button>
+    </div>
+    <div class="deadline-pref" data-deadline-pref hidden role="dialog" aria-modal="true" aria-labelledby="deadline-pref-title">
+      <div class="deadline-pref-card">
+        <h2 id="deadline-pref-title">Garder un rappel ?</h2>
+        <p>Vous pouvez masquer cette échéance, ou recevoir un rappel une fois par jour.</p>
+        <div class="deadline-pref-actions">
+          <button class="btn btn-ghost" type="button" data-deadline-choice="never">Ne plus afficher</button>
+          <button class="btn btn-primary" type="button" data-deadline-choice="daily">Rappel quotidien</button>
+        </div>
+      </div>
     </div>
     {% endif %}
       {% if request.session.demo_mode %}
@@ -399,11 +411,12 @@
 
   {% include "partials/agent.html" %}
 </div>
-  <script src="{% static 'js/app.js' %}?v=2026.11.28.6" defer></script>
+  <script src="{% static 'js/app.js' %}?v=2026.12.1" defer></script>
+<script src="{% static 'js/deadline-strip.js' %}?v=2026.12.1" defer></script>
   <script src="{% static 'js/mobile-tables.js' %}?v=2026.11.16.4" defer></script>
   <script src="{% static 'js/mobile-actions.js' %}?v=2026.11.19.1" defer></script>
   <script src="{% static 'js/grok-voice.js' %}?v=2026.11.28.4" defer></script>
-  <script src="{% static 'js/mobile-wizard.js' %}?v=2026.11.19.2" defer></script>
+  <script src="{% static 'js/mobile-wizard.js' %}?v=2026.12.1" defer></script>
   <script src="{% static 'js/mobile-company-menu.js' %}?v=2026.11.16.3" defer></script>
   <script>
     /* PWA : service worker (scope "/") + popup d'installation centrée,

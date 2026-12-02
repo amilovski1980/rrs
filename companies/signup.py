@@ -16,6 +16,7 @@ from django.contrib.auth.hashers import make_password
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
+from django.http import JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 
@@ -174,10 +175,17 @@ def company_search(request):
     message = SEARCH_MESSAGES.get(error or "")
     if not error and not results:
         message = SEARCH_MESSAGES["empty"]
-    return render(request, themed_template(request, "companies/search_results.html"), {
+    if request.GET.get("format") == "json":
+        return JsonResponse({
+            "query": query[:80],
+            "results": results,
+            "error": message,
+        })
+    return render(request, themed_template(request, "companies/signup_flow.html"), {
         "query": query[:80],
         "results": results,
         "error_message": message,
+        "verification_enabled": settings.SIGNUP_VERIFICATION_ENABLED,
     })
 
 

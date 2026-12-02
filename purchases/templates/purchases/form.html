@@ -11,7 +11,7 @@
   <a class="btn btn-ghost page-actions" href="{% url 'purchases:list' %}?societe={{ company.id }}">Retour</a>
 </div>
 
-<form method="post" enctype="multipart/form-data" class="card form-stack" data-mobile-wizard>
+<form method="post" enctype="multipart/form-data" class="card form-stack" data-mobile-wizard data-wizard-mode="always" data-wizard-desktop="1">
   {% csrf_token %}
   {% if form.non_field_errors %}
   <ul class="form-errors">{% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}</ul>

@@ -579,7 +579,7 @@ class QuoteConversionTests(TestCase):
         response = self.http.get("/factures/devis/nouveau/")
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "data-mobile-wizard")
-        self.assertContains(response, "data-wizard-step", count=3)
+        self.assertContains(response, "data-wizard-step", count=4)
 
     def test_convert_quote_to_invoice_links_both_ways(self):
         invoice = convert_quote_to_invoice(self.quote)

@@ -22,59 +22,67 @@
 </div>
 
 <div class="card">
-  <form method="post" enctype="multipart/form-data" class="form-stack" data-import-upload>
+  <form method="post" enctype="multipart/form-data" class="form-stack" data-import-upload data-mobile-wizard data-wizard-mode="always" data-wizard-desktop="1" data-wizard-title="Importer mon historique">
     {% csrf_token %}
     {% if batch %}<input type="hidden" name="batch" value="{{ batch.pk }}">{% endif %}
     {% if form.non_field_errors %}
     <ul class="form-errors">{% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}</ul>
     {% endif %}
 
-    <div class="import-source-grid">
-      <label class="import-source">
-        <input type="file" name="files" accept="image/*" multiple data-import-input>
-        <span class="import-source-icon">{% include "partials/icon.html" with name="file" %}</span>
-        <strong>Galerie photos</strong>
-        <small>Sélectionnez plusieurs photos de factures.</small>
-      </label>
-      <label class="import-source">
-        <input type="file" name="files" accept="image/*" capture="environment" data-import-input>
-        <span class="import-source-icon">{% include "partials/icon.html" with name="plus" %}</span>
-        <strong>Prendre une photo</strong>
-        <small>Photographiez une facture, puis ajoutez-en d'autres.</small>
-      </label>
-      <label class="import-source">
-        <input type="file" name="files" accept=".pdf,.xml,.zip,image/*" multiple data-import-input>
-        <span class="import-source-icon">{% include "partials/icon.html" with name="inbox" %}</span>
-        <strong>Fichiers / ZIP</strong>
-        <small>PDF, XML, photos ou archive de plusieurs factures.</small>
-      </label>
-    </div>
-    <p class="micro import-file-summary" data-import-summary>Aucun fichier sélectionné.</p>
-
-    <div class="form-grid">
-      <div>
-        <label for="{{ form.kind_hint.id_for_label }}">{{ form.kind_hint.label }}</label>
-        {{ form.kind_hint }}
-        <p class="micro">Laissez la détection automatique si vous n'êtes pas sûr.</p>
+    <div class="wizard-step" data-wizard-step data-step-label="Les fichiers">
+      <h2 class="wizard-step-title">Vos anciens documents</h2>
+      <p class="micro">Photos, PDF, XML ou archive ZIP. Vous pouvez tout charger en une fois.</p>
+      <div class="import-source-grid">
+        <label class="import-source">
+          <input type="file" name="files" accept="image/*" multiple data-import-input>
+          <span class="import-source-icon">{% include "partials/icon.html" with name="file" %}</span>
+          <strong>Galerie photos</strong>
+          <small>Sélectionnez plusieurs photos de factures.</small>
+        </label>
+        <label class="import-source">
+          <input type="file" name="files" accept="image/*" capture="environment" data-import-input>
+          <span class="import-source-icon">{% include "partials/icon.html" with name="plus" %}</span>
+          <strong>Prendre une photo</strong>
+          <small>Photographiez une facture, puis ajoutez-en d'autres.</small>
+        </label>
+        <label class="import-source">
+          <input type="file" name="files" accept=".pdf,.xml,.zip,image/*" multiple data-import-input>
+          <span class="import-source-icon">{% include "partials/icon.html" with name="inbox" %}</span>
+          <strong>Fichiers / ZIP</strong>
+          <small>PDF, XML, photos ou archive de plusieurs factures.</small>
+        </label>
       </div>
-      <div>
-        <label for="{{ form.label.id_for_label }}">{{ form.label.label }}</label>
-        {{ form.label }}
-      </div>
+      <p class="micro import-file-summary" data-import-summary>Aucun fichier sélectionné.</p>
     </div>
 
-    <div class="import-progress" data-upload-progress hidden>
-      <div class="progressbar" role="progressbar" aria-label="Analyse du lot en cours"><i></i></div>
-      <p class="micro" style="margin:6px 0 0">Analyse des documents, toutes pages… La suite du lot se traite automatiquement.</p>
+    <div class="wizard-step" data-wizard-step data-step-label="Le lot">
+      <h2 class="wizard-step-title">Nommer et analyser</h2>
+      <p class="micro">La détection est automatique. Donnez juste un nom au lot si vous le souhaitez.</p>
+      <div class="form-grid">
+        <div>
+          <label for="{{ form.kind_hint.id_for_label }}">{{ form.kind_hint.label }}</label>
+          {{ form.kind_hint }}
+          <p class="micro">Laissez la détection automatique si vous n'êtes pas sûr.</p>
+        </div>
+        <div>
+          <label for="{{ form.label.id_for_label }}">{{ form.label.label }}</label>
+          {{ form.label }}
+        </div>
+      </div>
+
+      <div class="import-progress" data-upload-progress hidden>
+        <div class="progressbar" role="progressbar" aria-label="Analyse du lot en cours"><i></i></div>
+        <p class="micro" style="margin:6px 0 0">Analyse des documents, toutes pages… La suite du lot se traite automatiquement.</p>
+      </div>
+      <div class="form-actions-bar">
+        <button class="btn btn-primary btn-lg" type="submit" data-import-submit>Analyser mes documents</button>
+      </div>
+      <p class="micro" style="margin:0">
+        Formats acceptés : PDF, XML, JPG, PNG, WEBP, HEIC et ZIP. Maximum
+        4 Mo par fichier (limite du serveur) et 200 documents par lot. L'analyse peut être reprise
+        si vous quittez la page.
+      </p>
     </div>
-    <div class="form-actions">
-      <button class="btn btn-primary btn-lg" type="submit" data-import-submit>Analyser mes documents</button>
-    </div>
-    <p class="micro" style="margin:0">
-      Formats acceptés : PDF, XML, JPG, PNG, WEBP, HEIC et ZIP. Maximum
-      4 Mo par fichier (limite du serveur) et 200 documents par lot. L'analyse peut être reprise
-      si vous quittez la page.
-    </p>
   </form>
 </div>
 

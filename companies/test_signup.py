@@ -45,9 +45,9 @@ class SignupFlowTests(TestCase):
         response = self.client.get("/")
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'name="q"')
-        self.assertContains(response, 'action="/dark/recherche/"')
+        self.assertContains(response, 'action="/recherche/"')
         self.assertContains(response, "Essayer la démo")
-        self.assertContains(response, "/dark/compte/demo/")
+        self.assertContains(response, "/compte/demo/")
         self.assertContains(response, "J'ai déjà un compte")
         self.assertNotContains(response, "data-siren-search")
 
@@ -61,6 +61,21 @@ class SignupFlowTests(TestCase):
             response = self.client.get("/recherche/", {"q": "menuiserie"})
         self.assertContains(response, "très sollicité")
         self.assertNotContains(response, "429")
+
+    def test_search_page_is_a_step_by_step_wizard(self):
+        with self._mock_annuaire():
+            response = self.client.get("/recherche/", {"q": "atelier martin"})
+        self.assertContains(response, "data-signup-flow")
+        self.assertContains(response, "data-sf-panel")
+        self.assertContains(response, "ATELIER MARTIN")
+
+    def test_search_json_feeds_the_wizard_without_reloading(self):
+        with self._mock_annuaire():
+            response = self.client.get("/recherche/", {"q": "atelier martin", "format": "json"})
+        self.assertEqual(response.status_code, 200)
+        payload = response.json()
+        self.assertEqual(payload["results"][0]["siren"], "123456789")
+        self.assertEqual(payload["results"][0]["denomination"], "ATELIER MARTIN")
 
     def test_search_pick_wizard_opens_an_empty_cockpit(self):
         with self._mock_annuaire():
