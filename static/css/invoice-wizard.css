@@ -536,7 +536,7 @@ html[data-theme="dark"] .qw-recap b { color: var(--ink, #f6f6f4); }
     width: 100% !important;
     min-height: 42px !important;
     padding: 8px 10px !important;
-    font-size: 14px !important;
+    font-size: 16px !important;
     border-radius: 9px !important;
   }
   .qw .invoice-lines-table.qw-lines textarea { height: 42px !important; min-height: 42px !important; }
@@ -544,5 +544,14 @@ html[data-theme="dark"] .qw-recap b { color: var(--ink, #f6f6f4); }
 html[data-theme="dark"] .qw-add {
   background: #121214;
   border-color: var(--line, rgba(255,255,255,.12));
+}
+
+/* Mobile : 16 px dans les champs pour éviter le zoom automatique iOS. */
+@media (max-width: 767px) {
+  .qw input:not([type="checkbox"]):not([type="radio"]),
+  .qw select,
+  .qw textarea {
+    font-size: 16px;
+  }
 }
 
