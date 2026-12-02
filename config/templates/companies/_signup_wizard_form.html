@@ -95,6 +95,12 @@
         {% if form.password2.errors %}<p class="error">{{ form.password2.errors.0 }}</p>{% endif %}
       </div>
     </div>
+
+    <div class="sf-inline-submit">
+      <button class="qw-primary" type="submit">
+        {% if verification_enabled %}Continuer{% else %}Créer mon cockpit{% endif %}
+      </button>
+    </div>
   </section>
   {% endif %}
 </form>

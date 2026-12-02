@@ -79,6 +79,9 @@
 .sf-substep .wizard-step-title,
 .sf-substep h2 { margin: 0 0 8px; font-size: 26px; line-height: 1.1; letter-spacing: -.03em; }
 .sf-substep .qw-help { margin-bottom: 18px; }
+.sf-inline-submit { display: none; margin-top: 18px; }
+html.keyboard-open .sf-inline-submit { display: flex; }
+.sf-inline-submit .qw-primary { width: 100%; justify-content: center; }
 .sf-profile .card-head { padding: 0 0 10px; margin-bottom: 10px; }
 .sf-profile .card-head h3 { margin: 0; font-size: 15px; }
 .sf-profile .card table { font-size: 12px; }
