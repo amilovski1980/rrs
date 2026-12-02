@@ -53,6 +53,17 @@
 .sf-meta { color: var(--muted, #a4a4ab); font-size: 11.5px; line-height: 1.4; }
 .sf-choose { pointer-events: none; white-space: nowrap; }
 .sf-empty { margin-top: 16px; }
+.sf-submit-status {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 138, 160, .35);
+  border-radius: 10px;
+  background: rgba(255, 138, 160, .10);
+  color: #ff8aa0;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.sf-submit-status[hidden] { display: none !important; }
 .sf-foot-note { margin-left: auto; }
 
 .sf-profile .card {

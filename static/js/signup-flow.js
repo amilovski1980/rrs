@@ -15,6 +15,7 @@
   var status = root.querySelector("[data-sf-search-status]");
   var headerStatus = root.querySelector("[data-sf-status]");
   var profile = root.querySelector("[data-sf-profile]");
+  var submitStatus = root.querySelector("[data-sf-submit-status]");
   var profileUrl = root.getAttribute("data-sf-profile-url") || "/inscription/";
   var signupUrl = root.getAttribute("data-sf-signup-url") || "/inscription/choisir/";
   var TOTAL_STEPS = 4;
@@ -43,6 +44,7 @@
     substeps.forEach(function (step, index) {
       step.hidden = index !== profileIndex;
     });
+    setSubmitStatus("", false);
     setNav();
     scrollTop();
   }
@@ -62,6 +64,14 @@
     if (!status) return;
     status.textContent = text;
     status.classList.toggle("is-error", !!isError);
+  }
+
+  function setSubmitStatus(text, isError) {
+    if (!submitStatus) return;
+    submitStatus.hidden = !text;
+    submitStatus.textContent = text || "";
+    submitStatus.classList.toggle("is-error", !!isError);
+    if (text) submitStatus.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }
 
   function clear(node) {
@@ -179,6 +189,7 @@
 
     clear(profile);
     substeps = [];
+    setSubmitStatus("", false);
 
     if (!sourceForm) {
       profile.innerHTML = (officialColumn ? officialColumn.innerHTML : "")
@@ -233,7 +244,9 @@
     if (!siren) return;
     if (button) button.disabled = true;
     setStatus("Chargement de la fiche officielle…");
-    var url = new URL(signupUrl, window.location.origin);
+    setSubmitStatus("", false);
+    var currentSignupUrl = root.getAttribute("data-sf-signup-url") || signupUrl;
+    var url = new URL(currentSignupUrl, window.location.origin);
     url.searchParams.set("siren", siren);
     fetch(url.toString(), {
       credentials: "same-origin",
@@ -316,12 +329,14 @@
       if (!form || form.tagName !== "FORM") return;
       event.preventDefault();
       var originalSubmit = form.querySelector('button[type="submit"]');
+      var submitLabel = submit ? submit.textContent.trim() : "";
       [originalSubmit, submit].forEach(function (button) {
         if (!button) return;
         button.disabled = true;
         button.setAttribute("aria-busy", "true");
       });
-      setStatus("Ouverture de votre cockpit…");
+      if (submit) submit.textContent = "Création en cours…";
+      setSubmitStatus("Ouverture de votre cockpit…", false);
       fetch(form.getAttribute("action") || profileUrl, {
         method: "POST",
         body: new FormData(form),
@@ -336,7 +351,10 @@
           }
           return response.text().then(function (html) {
             if (!buildProfile(html)) {
-              window.location.href = response.url || profileUrl;
+              setSubmitStatus(
+                "La création n'a pas abouti. Vérifiez les champs et réessayez.",
+                true
+              );
               return;
             }
             setStatus("Vérifiez les champs signalés en rouge.", true);
@@ -352,7 +370,10 @@
           });
         })
         .catch(function () {
-          setStatus("L'enregistrement a échoué. Vérifiez votre connexion et réessayez.", true);
+          setSubmitStatus(
+            "L'enregistrement a échoué. Vérifiez votre connexion et réessayez.",
+            true
+          );
         })
         .then(function () {
           [originalSubmit, submit].forEach(function (button) {
@@ -360,6 +381,7 @@
             button.disabled = false;
             button.removeAttribute("aria-busy");
           });
+          if (submit) submit.textContent = submitLabel || "Créer mon cockpit";
         });
     });
   }
