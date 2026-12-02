@@ -555,3 +555,7 @@ html[data-theme="dark"] .qw-add {
   }
 }
 
+/* Clavier ouvert : la barre fixe s'efface pour ne pas masquer les champs. */
+html.keyboard-open .qw-footer { display: none !important; }
+html.keyboard-open .qw-left { padding-bottom: 28px; }
+

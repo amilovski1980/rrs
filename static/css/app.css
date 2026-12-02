@@ -5131,6 +5131,8 @@ html[data-theme='dark'] .btn:active {
   cursor: pointer;
 }
 .email-verify-btn:hover { background: #e7ddff; }
+html.keyboard-open .m-footer,
+html.keyboard-open .wizard-nav { display: none !important; }
 html[data-theme="dark"] .email-verify-copy b { color: #c4b5fd; }
 html[data-theme="dark"] .email-verify-btn {
   border-color: rgba(196, 181, 253, .45);

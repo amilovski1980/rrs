@@ -2,10 +2,11 @@
 {% load static %}
 {% block title %}Créer mon cockpit{% endblock %}
 {% block extra_head %}
-<link rel="stylesheet" href="{% static 'css/invoice-wizard.css' %}?v=2026.12.15">
+<link rel="stylesheet" href="{% static 'css/invoice-wizard.css' %}?v=2026.12.16">
 <link rel="stylesheet" href="{% static 'css/signup-flow.css' %}?v=2026.12.4">
 {% endblock %}
 {% block content %}{% include "companies/_signup_flow.html" %}{% endblock %}
 {% block scripts %}
 <script src="{% static 'js/signup-flow.js' %}?v=2026.12.4" defer></script>
+<script src="{% static 'js/mobile-keyboard.js' %}?v=2026.12.2" defer></script>
 {% endblock %}
