@@ -101,6 +101,11 @@
         {% if verification_enabled %}Continuer{% else %}Créer mon cockpit{% endif %}
       </button>
     </div>
+
+    <div class="sf-create-progress" data-sf-create-progress hidden>
+      <div class="sf-create-bar"><i></i></div>
+      <p>Création de votre cockpit… Cela peut prendre quelques instants.</p>
+    </div>
   </section>
   {% endif %}
 </form>

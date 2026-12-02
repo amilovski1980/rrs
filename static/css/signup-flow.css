@@ -82,6 +82,34 @@
 .sf-inline-submit { display: none; margin-top: 18px; }
 html.keyboard-open .sf-inline-submit { display: flex; }
 .sf-inline-submit .qw-primary { width: 100%; justify-content: center; }
+
+.sf-create-progress { margin-top: 18px; }
+.sf-create-progress[hidden] { display: none !important; }
+.sf-create-bar {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .12);
+}
+.sf-create-bar i {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #ff7a45, #ff3d6e 55%, #7a3cff);
+  animation: sf-create-fill 45s cubic-bezier(.1, .8, .2, 1) forwards;
+}
+.sf-create-progress p {
+  margin: 8px 0 0;
+  color: var(--muted, #a4a4ab);
+  font-size: 12px;
+  line-height: 1.4;
+  text-align: center;
+}
+@keyframes sf-create-fill {
+  from { width: 0; }
+  to { width: 92%; }
+}
 .sf-profile .card-head { padding: 0 0 10px; margin-bottom: 10px; }
 .sf-profile .card-head h3 { margin: 0; font-size: 15px; }
 .sf-profile .card table { font-size: 12px; }

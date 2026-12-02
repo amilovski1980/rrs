@@ -336,6 +336,8 @@
         button.setAttribute("aria-busy", "true");
       });
       if (submit) submit.textContent = "Création en cours…";
+      var progress = profile.querySelector("[data-sf-create-progress]");
+      if (progress) progress.hidden = false;
       setSubmitStatus("Ouverture de votre cockpit…", false);
       fetch(form.getAttribute("action") || profileUrl, {
         method: "POST",
@@ -370,6 +372,8 @@
           });
         })
         .catch(function () {
+          var progress = profile.querySelector("[data-sf-create-progress]");
+          if (progress) progress.hidden = true;
           setSubmitStatus(
             "L'enregistrement a échoué. Vérifiez votre connexion et réessayez.",
             true

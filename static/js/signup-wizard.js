@@ -74,6 +74,8 @@
   }
 
   form.addEventListener("submit", function () {
+    var progress = root.querySelector("[data-sf-create-progress]");
+    if (progress) progress.hidden = false;
     if (submit) {
       submit.disabled = true;
       submit.setAttribute("aria-busy", "true");

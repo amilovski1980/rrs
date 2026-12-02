@@ -235,6 +235,7 @@ html[data-theme="dark"] .qw textarea::placeholder { color: #9ca3af !important; }
   position: relative;
   width: min(100%, 500px);
   min-height: 680px;
+  margin: auto;
   padding: 0;
   background: #eef1f6;
   border-radius: 10px;
