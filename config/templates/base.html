@@ -24,7 +24,7 @@
   <link rel="apple-touch-icon" href="{% static 'img/logo-192.png' %}">
   {% include "partials/ios_splash_links.html" %}
   {% endif %}
-  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=2026.12.7">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=2026.12.9">
   <link rel="stylesheet" href="{% static 'css/mobile-wizard.css' %}?v=2026.12.2">
   <link rel="stylesheet" href="{% static 'css/invoice-preview.css' %}?v=2026.11.16.3">
   <link rel="stylesheet" href="{% static 'css/mobile-company-menu.css' %}?v=2026.11.28.5">
@@ -336,6 +336,19 @@
       </div>
     </header>
     <main class="content">
+    {% if request.user.is_authenticated and not request.user.email_verified %}
+    <div class="email-verify-strip" role="alert">
+      <span class="email-verify-ico" aria-hidden="true">✉</span>
+      <span class="email-verify-copy">
+        <b>Validez votre adresse email</b>
+        — nécessaire pour recevoir vos liens et sécuriser votre cockpit.
+      </span>
+      <form method="post" action="{% url 'email_verify_send' %}">
+        {% csrf_token %}
+        <button class="email-verify-btn" type="submit">Recevoir le lien</button>
+      </form>
+    </div>
+    {% endif %}
     {% if top_company and deadline_alert %}
     <div class="deadline-strip" role="status" data-deadline-strip
          data-deadline-key="{{ deadline_alert.label }}-{{ deadline_alert.date|date:'Ymd' }}">

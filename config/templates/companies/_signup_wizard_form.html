@@ -1,0 +1,103 @@
+{% load static %}
+<form method="post" action="{% url 'signup_wizard' %}" id="signup-form" data-signup-wizard-form>
+  {% csrf_token %}
+  <input type="hidden" name="siren" value="{{ siren }}">
+  {% if form.non_field_errors %}
+  <ul class="form-errors">{% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}</ul>
+  {% endif %}
+
+  <section class="sf-substep" data-sf-substep="0">
+    <p class="qw-kicker">Étape 2</p>
+    <h2>Fiche de la société</h2>
+    <p class="qw-help">La fiche officielle est déjà remplie. Vérifiez la dénomination, le régime et la TVA.</p>
+
+    <div class="sf-official">{% include "companies/_official_card.html" %}</div>
+
+    <label class="qw-label" for="{{ form.denomination.id_for_label }}">{{ form.denomination.label }}</label>
+    {{ form.denomination }}
+    {% if form.denomination.errors %}<p class="error">{{ form.denomination.errors.0 }}</p>{% endif %}
+
+    <div class="form-grid">
+      <div>
+        <label class="qw-label" for="{{ form.forme.id_for_label }}">{{ form.forme.label }}</label>
+        {{ form.forme }}
+        {% if form.forme.errors %}<p class="error">{{ form.forme.errors.0 }}</p>{% endif %}
+      </div>
+      <div>
+        <label class="qw-label" for="{{ form.exercice_debut.id_for_label }}">{{ form.exercice_debut.label }}</label>
+        {{ form.exercice_debut }}
+        {% if form.exercice_debut.errors %}<p class="error">{{ form.exercice_debut.errors.0 }}</p>{% endif %}
+      </div>
+    </div>
+
+    <label class="qw-label">{{ form.activites.label }}</label>
+    <div class="signup-activities">{{ form.activites }}</div>
+    {% if form.activites.errors %}<p class="error">{{ form.activites.errors.0 }}</p>{% endif %}
+
+    <div class="form-grid">
+      <div>
+        <label class="qw-label" for="{{ form.regime.id_for_label }}">{{ form.regime.label }}</label>
+        {{ form.regime }}
+        {% if form.regime.errors %}<p class="error">{{ form.regime.errors.0 }}</p>{% endif %}
+      </div>
+      <div>
+        <label class="qw-label" for="{{ form.tva.id_for_label }}">{{ form.tva.label }}</label>
+        {{ form.tva }}
+        {% if form.tva.errors %}<p class="error">{{ form.tva.errors.0 }}</p>{% endif %}
+      </div>
+    </div>
+  </section>
+
+  <section class="sf-substep" data-sf-substep="1" hidden>
+    <p class="qw-kicker">Étape 3</p>
+    <h2>Vos coordonnées</h2>
+    <p class="qw-help">Votre nom, votre email et votre téléphone. Ils servent au cockpit et aux documents.</p>
+
+    <div class="form-grid">
+      <div>
+        <label class="qw-label" for="{{ form.last_name.id_for_label }}">{{ form.last_name.label }}</label>
+        {{ form.last_name }}
+        {% if form.last_name.errors %}<p class="error">{{ form.last_name.errors.0 }}</p>{% endif %}
+      </div>
+      <div>
+        <label class="qw-label" for="{{ form.first_name.id_for_label }}">{{ form.first_name.label }}</label>
+        {{ form.first_name }}
+        {% if form.first_name.errors %}<p class="error">{{ form.first_name.errors.0 }}</p>{% endif %}
+      </div>
+    </div>
+
+    <div class="form-grid">
+      <div>
+        <label class="qw-label" for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
+        {{ form.email }}
+        {% if form.email.errors %}<p class="error">{{ form.email.errors.0 }}</p>{% endif %}
+      </div>
+      <div>
+        <label class="qw-label" for="{{ form.phone.id_for_label }}">{{ form.phone.label }}</label>
+        {{ form.phone }}
+        {% if form.phone.errors %}<p class="error">{{ form.phone.errors.0 }}</p>{% endif %}
+      </div>
+    </div>
+  </section>
+
+  {% if form.password1 %}
+  <section class="sf-substep" data-sf-substep="2" hidden>
+    <p class="qw-kicker">Étape 4</p>
+    <h2>Votre mot de passe</h2>
+    <p class="qw-help">Choisissez un mot de passe pour retrouver votre cockpit. 8 caractères minimum.</p>
+
+    <div class="form-grid">
+      <div>
+        <label class="qw-label" for="{{ form.password1.id_for_label }}">{{ form.password1.label }}</label>
+        {{ form.password1 }}
+        {% if form.password1.errors %}<p class="error">{{ form.password1.errors.0 }}</p>{% endif %}
+      </div>
+      <div>
+        <label class="qw-label" for="{{ form.password2.id_for_label }}">{{ form.password2.label }}</label>
+        {{ form.password2 }}
+        {% if form.password2.errors %}<p class="error">{{ form.password2.errors.0 }}</p>{% endif %}
+      </div>
+    </div>
+  </section>
+  {% endif %}
+</form>

@@ -1,9 +1,13 @@
 import logging
+from urllib.parse import quote
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login, logout, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import PasswordResetConfirmView, PasswordResetView
+from django.core import signing
+from django.core.mail import send_mail
 from django.shortcuts import redirect, render
 from django.urls import reverse_lazy
 from django.utils.http import url_has_allowed_host_and_scheme
@@ -27,6 +31,9 @@ from .forms import (
 from .models import MagicLink, User
 
 logger = logging.getLogger(__name__)
+
+EMAIL_VERIFY_SALT = "rrs-email-verification"
+EMAIL_VERIFY_MAX_AGE = 7 * 24 * 3600
 
 
 def open_account(email):
@@ -62,7 +69,7 @@ def login_view(request):
             return "/dev/"
         return _safe_next(request, request.POST.get("next") or "") or "cockpit"
 
-    form = LoginForm(request.POST or None)
+    form = LoginForm(request.POST or None, initial={"email": (request.GET.get("email") or "").strip()})
     if request.method == "POST" and form.is_valid():
         email = form.cleaned_data["email"]
         password = form.cleaned_data.get("password") or ""
@@ -91,6 +98,70 @@ def login_view(request):
         "form": form,
         "next": request.GET.get("next") or "",
     })
+
+
+@login_required
+@require_POST
+def email_verify_send(request):
+    """Envoie un lien signé pour valider l'adresse email du compte connecté."""
+    user = request.user
+    if user.email_verified:
+        messages.info(request, "Votre adresse email est déjà validée.")
+        return redirect("cockpit")
+    token = signing.dumps({"uid": str(user.pk)}, salt=EMAIL_VERIFY_SALT, compress=True)
+    link = request.build_absolute_uri(
+        themed_reverse(request, "email_verify_confirm", token=token)
+    )
+    subject = "Validez votre adresse email — Road Runner Solutions"
+    body = (
+        f"Bonjour {display_name(user)},\n\n"
+        "Pour valider votre adresse email et activer toutes les fonctions de votre cockpit, "
+        "ouvrez ce lien :\n\n"
+        f"{link}\n\n"
+        "Ce lien est valable 7 jours. Si vous n'êtes pas à l'origine de cette demande, "
+        "ignorez simplement cet email.\n\n"
+        "Road Runner Solutions"
+    )
+    try:
+        send_mail(
+            subject,
+            body,
+            settings.DEFAULT_FROM_EMAIL,
+            [user.email],
+            fail_silently=False,
+        )
+        messages.success(request, f"Lien de validation envoyé à {user.email}.")
+    except Exception:
+        logger.exception("Envoi du lien de validation email impossible")
+        messages.error(
+            request,
+            "L'email de validation n'a pas pu être envoyé. Vérifiez la configuration SMTP.",
+        )
+    return redirect("cockpit")
+
+
+@require_http_methods(["GET"])
+def email_verify_confirm(request, token):
+    """Valide l'adresse email depuis le lien signé."""
+    user = None
+    try:
+        payload = signing.loads(token, salt=EMAIL_VERIFY_SALT, max_age=EMAIL_VERIFY_MAX_AGE)
+        user = User.objects.filter(pk=payload.get("uid")).first()
+    except (signing.BadSignature, signing.SignatureExpired):
+        user = None
+    if user is None:
+        messages.error(request, "Ce lien de validation est invalide ou a expiré.")
+        return redirect("magic_link_request")
+    if not user.email_verified:
+        user.email_verified = True
+        user.save(update_fields=["email_verified"])
+        messages.success(request, "Votre adresse email est validée.")
+    if request.user.is_authenticated and request.user.pk == user.pk:
+        return redirect("cockpit")
+    return redirect(
+        themed_reverse(request, "magic_link_request")
+        + "?email=" + quote(user.email) + "&verified=1"
+    )
 
 
 def magic_link_email(request):

@@ -62,6 +62,12 @@
   border: 1px solid var(--line, rgba(255,255,255,.12));
   background: rgba(255, 255, 255, .035);
 }
+.sf-substep[hidden] { display: none !important; }
+.sf-official { margin: 0 0 18px; }
+.sf-official .card { margin: 0; }
+.sf-substep .wizard-step-title,
+.sf-substep h2 { margin: 0 0 8px; font-size: 26px; line-height: 1.1; letter-spacing: -.03em; }
+.sf-substep .qw-help { margin-bottom: 18px; }
 .sf-profile .card-head { padding: 0 0 10px; margin-bottom: 10px; }
 .sf-profile .card-head h3 { margin: 0; font-size: 15px; }
 .sf-profile .card table { font-size: 12px; }

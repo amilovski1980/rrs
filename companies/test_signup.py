@@ -6,12 +6,13 @@ from urllib.parse import urlparse
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
-from django.core import mail
+from django.core import mail, signing
 from django.core.cache import cache
 from django.test import TestCase, override_settings
 
 from accounts.models import PendingSignup
 from accounts.verification import normalize_french_phone, send_phone_verification
+from accounts.views import EMAIL_VERIFY_SALT
 from companies.models import Company
 from documents.models import Invoice
 from accounting.models import JournalEntry
@@ -27,6 +28,8 @@ WIZARD = {
     "exercice_debut": "2026-01-01",
     "email": "martin@exemple.fr",
     "phone": "06 12 34 56 78",
+    "first_name": "Camille",
+    "last_name": "Martin",
     "password1": "Cockpit-Lyonnais-2026",
     "password2": "Cockpit-Lyonnais-2026",
     "siren": "123456789",
@@ -77,6 +80,17 @@ class SignupFlowTests(TestCase):
         self.assertEqual(payload["results"][0]["siren"], "123456789")
         self.assertEqual(payload["results"][0]["denomination"], "ATELIER MARTIN")
 
+    def test_email_verification_token_marks_the_account_verified(self):
+        user = get_user_model().objects.create_user("verif@exemple.fr")
+        user.email_verified = False
+        user.save(update_fields=["email_verified"])
+        self.client.force_login(user)
+        token = signing.dumps({"uid": str(user.pk)}, salt=EMAIL_VERIFY_SALT, compress=True)
+        response = self.client.get(f"/compte/verifier-email/{token}/")
+        self.assertEqual(response.status_code, 302)
+        user.refresh_from_db()
+        self.assertTrue(user.email_verified)
+
     def test_search_pick_wizard_opens_an_empty_cockpit(self):
         with self._mock_annuaire():
             results = self.client.get("/recherche/", {"q": "atelier martin"})
@@ -99,13 +113,14 @@ class SignupFlowTests(TestCase):
 
         created = self.client.post("/inscription/", WIZARD)
         company = Company.objects.get(siren="123456789")
-        self.assertRedirects(
-            created,
-            f"/cockpit/?societe={company.id}",
-            fetch_redirect_response=False,
-        )
+        self.assertEqual(created.status_code, 302)
+        self.assertTrue(created["Location"].startswith("/compte/"))
+        self.assertIn("email=martin%40exemple.fr", created["Location"])
         self.assertEqual(company.denomination, "Atelier Martin")
         self.assertEqual(company.owner.email, "martin@exemple.fr")
+        self.assertEqual(company.owner.first_name, "Camille")
+        self.assertEqual(company.owner.last_name, "Martin")
+        self.assertFalse(company.owner.email_verified)
         self.assertEqual(company.owner.phone, "0612345678")
         self.assertTrue(company.owner.check_password("Cockpit-Lyonnais-2026"))
         self.assertNotIn("password", company.source_data)
@@ -127,10 +142,20 @@ class SignupFlowTests(TestCase):
         self.assertIn("Atelier Martin", mail.outbox[0].body)
         self.assertEqual(PendingSignup.objects.count(), 0)
 
-        cockpit = self.client.get(created["Location"])
+        login_page = self.client.get(created["Location"])
+        self.assertEqual(login_page.status_code, 200)
+        self.assertContains(login_page, "Cockpit créé")
+        self.assertContains(login_page, "martin@exemple.fr")
+        login = self.client.post("/compte/", {
+            "email": "martin@exemple.fr",
+            "password": "Cockpit-Lyonnais-2026",
+        })
+        self.assertEqual(login.status_code, 302)
+        cockpit = self.client.get(login["Location"])
         self.assertEqual(cockpit.status_code, 200)
         self.assertContains(cockpit, "Atelier Martin")
         self.assertContains(cockpit, "123456789")
+        self.assertContains(cockpit, "Validez votre adresse email")
         self.assertContains(cockpit, "Aucune écriture validée")
         self.assertContains(cockpit, "Aucune facture ouverte")
         self.assertNotContains(cockpit, "Menuiserie Dupont")
@@ -166,6 +191,11 @@ class SignupFlowTests(TestCase):
         self.assertEqual(get_user_model().objects.filter(email="martin@exemple.fr").count(), 1)
         company = Company.objects.get(siren="123456789")
         self.assertEqual(company.owner.email, "martin@exemple.fr")
+        login = self.client.post("/compte/", {
+            "email": "martin@exemple.fr",
+            "password": "Cockpit-Lyonnais-2026",
+        })
+        self.assertEqual(login.status_code, 302)
         cockpit = self.client.get(f"/cockpit/?societe={company.id}")
         self.assertContains(cockpit, "Atelier Martin")
 

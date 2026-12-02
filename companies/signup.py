@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import logging
 from datetime import date, datetime
+from urllib.parse import urlencode
 
 from django import forms
 from django.conf import settings
@@ -70,6 +71,16 @@ SIREN_TAKEN = (
 class SignupProfileForm(CompanyProfileForm):
     """Même questionnaire comptable que l'ajout de société, avec email, téléphone et mot de passe."""
 
+    last_name = forms.CharField(
+        label="Nom",
+        max_length=80,
+        error_messages={"required": "Indiquez votre nom."},
+    )
+    first_name = forms.CharField(
+        label="Prénom",
+        max_length=80,
+        error_messages={"required": "Indiquez votre prénom."},
+    )
     password1 = forms.CharField(
         label="Mot de passe",
         widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}),
@@ -220,10 +231,14 @@ def _wizard_initial(data: dict, user) -> dict:
         "exercice_debut": date(date.today().year, 1, 1),
         "email": "",
         "phone": "",
+        "first_name": "",
+        "last_name": "",
     }
     if user is not None and user.is_authenticated:
         initial["email"] = user.email
         initial["phone"] = user.phone or ""
+        initial["first_name"] = user.first_name or ""
+        initial["last_name"] = user.last_name or ""
     return initial
 
 
@@ -240,6 +255,8 @@ def _build_payload(data: dict, cleaned: dict, fetched_at: str) -> dict:
         "regime": cleaned["regime"],
         "tva": cleaned["tva"],
         "exercice_debut": cleaned["exercice_debut"].isoformat(),
+        "first_name": (cleaned.get("first_name") or "").strip()[:80],
+        "last_name": (cleaned.get("last_name") or "").strip()[:80],
         "date_creation": data.get("date_creation") or "",
         "etat": data.get("etat") or "",
         "tranche_effectifs": data.get("tranche_effectifs") or "",
@@ -259,6 +276,21 @@ def _apply_phone(user, phone: str, phone_verified: bool):
         user.save(update_fields=updates)
 
 
+def _apply_names(user, payload: dict):
+    """Complète le prénom / nom sans écraser ceux d'un compte existant."""
+    updates = []
+    first_name = (payload.get("first_name") or "").strip()[:80]
+    last_name = (payload.get("last_name") or "").strip()[:80]
+    if first_name and not (user.first_name or "").strip():
+        user.first_name = first_name
+        updates.append("first_name")
+    if last_name and not (user.last_name or "").strip():
+        user.last_name = last_name
+        updates.append("last_name")
+    if updates:
+        user.save(update_fields=updates)
+
+
 def _assign_password(user, *, password, password_hash, created):
     """Pose le hash Django. Ne remplace pas un mot de passe existant qui ne correspond pas."""
     if password:
@@ -273,7 +305,7 @@ def _assign_password(user, *, password, password_hash, created):
     return True
 
 
-def complete_signup(*, email, phone, payload, phone_verified=False, owner=None, password=None):
+def complete_signup(*, email, phone, payload, phone_verified=False, owner=None, password=None, email_verified=False):
     """Crée l'utilisateur s'il le faut, puis la société et son portail comptable.
 
     Retourne ((user, company), None) ou (None, "taken"|"auth"|"invalid").
@@ -299,6 +331,8 @@ def complete_signup(*, email, phone, payload, phone_verified=False, owner=None, 
                 created = user is None
                 if created:
                     user = User.objects.create_user(email)
+                    user.email_verified = bool(email_verified)
+                    user.save(update_fields=["email_verified"])
                 if not _assign_password(
                     user,
                     password=password,
@@ -310,6 +344,7 @@ def complete_signup(*, email, phone, payload, phone_verified=False, owner=None, 
             else:
                 user = owner
             _apply_phone(user, phone, phone_verified)
+            _apply_names(user, payload)
             company = Company.objects.create(
                 owner=user,
                 siren=siren,
@@ -361,6 +396,14 @@ def _open_cockpit(request, user, company):
     _strip_session(request)
     request.session["societe_id"] = str(company.id)
     return redirect(reverse("cockpit") + f"?societe={company.id}")
+
+
+def _redirect_to_login(request, user, company):
+    """Compte créé : on demande une connexion explicite avec le mot de passe choisi."""
+    _strip_session(request)
+    request.session["societe_id"] = str(company.id)
+    login_url = themed_reverse(request, "magic_link_request")
+    return redirect(login_url + "?" + urlencode({"email": user.email, "created": "1"}))
 
 
 def _render_wizard(request, form, lookup, siren_taken=False):
@@ -418,6 +461,7 @@ def signup_wizard(request):
                 user, company = result
                 if not request.user.is_authenticated:
                     _send_welcome(request, user, company)
+                    return _redirect_to_login(request, user, company)
                 return _open_cockpit(request, user, company)
             return _begin_verification(request, form, lookup, payload, cleaned)
     else:
@@ -528,6 +572,7 @@ def signup_verify(request, token):
         phone=pending.phone,
         payload=payload,
         phone_verified=pending.phone_verified,
+        email_verified=True,
     )
     pending.consumed_at = timezone.now()
     pending.save(update_fields=["consumed_at"])

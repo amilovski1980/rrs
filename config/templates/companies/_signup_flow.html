@@ -15,16 +15,16 @@
     <div class="qw-split">
       <section class="qw-left" aria-label="Création de compte">
         <div class="qw-steps">
-          <section class="qw-step" data-sf-panel="1" data-step-label="Votre société">
+          <section class="qw-step" data-sf-panel="1" data-step-label="Commencer ici">
             <p class="qw-kicker">Étape 1</p>
-            <h2>Trouver votre société</h2>
-            <p class="qw-help">Un nom, un SIREN ou un SIRET. La fiche officielle préremplit votre cockpit, sans ressaisie.</p>
+            <h2>Commencer ici</h2>
+            <p class="qw-help">Recherchez votre société par nom, SIREN ou SIRET. La fiche officielle préremplit votre cockpit, sans ressaisie.</p>
 
             <form class="sf-search" method="get" action="{% url 'company_search' %}" data-sf-search>
-              <label class="qw-label" for="sf-query">Nom, SIREN ou SIRET</label>
+              <label class="qw-label" for="sf-query">Rechercher ma société</label>
               <div class="sf-search-row">
                 <input id="sf-query" name="q" value="{{ query }}" maxlength="80" placeholder="Ex. Menuiserie Dupont, 812345678" autocomplete="organization" autofocus>
-                <button class="qw-primary" type="submit">Rechercher</button>
+                <button class="qw-primary" type="submit">Commencer ici</button>
               </div>
             </form>
 
@@ -52,10 +52,10 @@
             </div>
           </section>
 
-          <section class="qw-step" data-sf-panel="2" data-step-label="Votre profil" hidden>
+          <section class="qw-step" data-sf-panel="2" data-step-label="Fiche de la société" hidden>
             <p class="qw-kicker">Étape 2</p>
-            <h2>Votre profil comptable</h2>
-            <p class="qw-help">La fiche officielle est déjà remplie. Vérifiez la dénomination, le régime et vos coordonnées, puis ouvrez votre cockpit.</p>
+            <h2>Fiche de la société</h2>
+            <p class="qw-help">Vérifiez la fiche officielle et le cadre comptable. Vous pourrez ajuster la dénomination et la forme.</p>
             <div class="sf-profile" data-sf-profile>
               <p class="qw-muted">Chargement de la fiche…</p>
             </div>
@@ -64,7 +64,8 @@
 
         <footer class="qw-footer">
           <button class="qw-secondary" type="button" data-sf-back hidden>← Retour</button>
-          <span class="qw-muted qw-small sf-foot-note">Fiche officielle de l'annuaire des entreprises.</span>
+          <button class="qw-primary" type="button" data-sf-next hidden>Suivant →</button>
+          <button class="qw-primary" type="submit" data-sf-submit form="sf-profile-form" hidden>{% if verification_enabled %}Continuer{% else %}Créer mon cockpit{% endif %}</button>
         </footer>
       </section>
     </div>

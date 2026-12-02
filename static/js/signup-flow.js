@@ -8,6 +8,8 @@
   var label = root.querySelector("[data-sf-step-label]");
   var bar = root.querySelector("[data-sf-bar]");
   var back = root.querySelector("[data-sf-back]");
+  var next = root.querySelector("[data-sf-next]");
+  var submit = root.querySelector("[data-sf-submit]");
   var search = root.querySelector("[data-sf-search]");
   var results = root.querySelector("[data-sf-results]");
   var status = root.querySelector("[data-sf-search-status]");
@@ -15,20 +17,45 @@
   var profile = root.querySelector("[data-sf-profile]");
   var profileUrl = root.getAttribute("data-sf-profile-url") || "/inscription/";
   var signupUrl = root.getAttribute("data-sf-signup-url") || "/inscription/choisir/";
-  var total = panels.length;
+  var TOTAL_STEPS = 4;
   var current = 1;
+  var profileIndex = 0;
+  var substeps = [];
+
+  function scrollTop() {
+    var left = root.querySelector(".qw-left");
+    if (left) left.scrollTop = 0;
+  }
+
+  function setNav() {
+    var displayStep = current === 1 ? 1 : 2 + profileIndex;
+    label.textContent = String(displayStep);
+    bar.style.width = Math.round((displayStep / TOTAL_STEPS) * 100) + "%";
+    back.hidden = current === 1;
+    next.hidden = current === 1 || !substeps.length || profileIndex >= substeps.length - 1;
+    submit.hidden = current === 1 || !substeps.length || profileIndex < substeps.length - 1;
+    if (headerStatus) {
+      headerStatus.textContent = current === 1 ? "Annuaire officiel" : "Fiche officielle";
+    }
+  }
+
+  function paintProfile() {
+    substeps.forEach(function (step, index) {
+      step.hidden = index !== profileIndex;
+    });
+    setNav();
+    scrollTop();
+  }
 
   function show(step) {
-    current = Math.max(1, Math.min(total, step));
+    current = step === 1 ? 1 : 2;
     panels.forEach(function (panel) {
       panel.hidden = Number(panel.getAttribute("data-sf-panel")) !== current;
     });
-    label.textContent = String(current);
-    bar.style.width = Math.round((current / total) * 100) + "%";
-    back.hidden = current === 1;
-    if (headerStatus) headerStatus.textContent = current === 1 ? "Annuaire officiel" : "Fiche officielle";
-    var left = root.querySelector(".qw-left");
-    if (left) left.scrollTop = 0;
+    if (current === 2) profileIndex = 0;
+    if (current === 1) setNav();
+    else paintProfile();
+    scrollTop();
   }
 
   function setStatus(text, isError) {
@@ -107,6 +134,22 @@
       });
   }
 
+  function fieldNames(node) {
+    return Array.prototype.map.call(
+      node.querySelectorAll("input, select, textarea"),
+      function (field) { return field.name || ""; }
+    );
+  }
+
+  function stepFor(node) {
+    var names = fieldNames(node);
+    if (names.some(function (name) { return name.indexOf("password") >= 0; })) return 2;
+    if (names.some(function (name) {
+      return ["email", "phone", "first_name", "last_name"].indexOf(name) >= 0;
+    })) return 1;
+    return 0;
+  }
+
   function styleProfile() {
     profile.querySelectorAll(".btn-primary, .btn-gradient").forEach(function (button) {
       button.classList.remove("btn", "btn-primary", "btn-gradient");
@@ -118,21 +161,71 @@
     });
     var form = profile.querySelector("form");
     if (form && !form.getAttribute("action")) form.setAttribute("action", profileUrl);
+    var actions = profile.querySelector(".form-actions, .form-actions-bar");
+    if (actions) actions.style.display = "none";
     profile.querySelectorAll("input, select, textarea").forEach(function (field) {
-      field.addEventListener("input", function () {
-        if (status) status.textContent = "Fiche officielle prête.";
-      });
+      field.addEventListener("input", function () { setStatus("Fiche officielle prête."); });
     });
   }
 
-  function profileFromHtml(html) {
+  function buildProfile(html) {
     var doc = new DOMParser().parseFromString(html, "text/html");
+    var sourceForm = doc.querySelector("form[data-signup-wizard-form]");
     var grid = doc.querySelector(".search-page .grid.g2, .page .wizard-grid");
-    if (!grid) return false;
-    var official = grid.children[0] ? grid.children[0].innerHTML : "";
-    var formCard = grid.children[1] ? grid.children[1].innerHTML : "";
-    profile.innerHTML = official + formCard;
+    var officialColumn = grid ? grid.children[0] : null;
+    var cardColumn = grid ? grid.children[1] : null;
+    if (!sourceForm && cardColumn) sourceForm = cardColumn.querySelector("form");
+    if (!sourceForm && !grid) return false;
+
+    clear(profile);
+    substeps = [];
+
+    if (!sourceForm) {
+      profile.innerHTML = (officialColumn ? officialColumn.innerHTML : "")
+        + (cardColumn ? cardColumn.innerHTML : "");
+      setNav();
+      return true;
+    }
+
+    var form = document.importNode(sourceForm, true);
+    form.id = "sf-profile-form";
+    form.setAttribute("action", profileUrl);
+    var existingSteps = Array.prototype.slice.call(form.querySelectorAll("[data-sf-substep]"));
+
+    if (existingSteps.length) {
+      substeps = existingSteps;
+      profile.appendChild(form);
+      styleProfile();
+      setNav();
+      return true;
+    }
+
+    var official = document.createElement("div");
+    official.className = "sf-official";
+    official.innerHTML = officialColumn ? officialColumn.innerHTML : "";
+    var officialCard = official.querySelector(".card") || official;
+
+    var groups = [0, 1, 2].map(function (index) {
+      var step = document.createElement("div");
+      step.className = "sf-substep";
+      step.setAttribute("data-sf-substep", String(index));
+      return step;
+    });
+    groups[0].appendChild(officialCard);
+
+    var children = Array.prototype.slice.call(form.children);
+    children.forEach(function (node) {
+      if (node.matches && node.matches('input[type="hidden"]')) return;
+      if (node.classList && node.classList.contains("form-errors")) return;
+      if (node.classList && node.classList.contains("form-actions")) return;
+      if (node.classList && node.classList.contains("form-actions-bar")) return;
+      groups[stepFor(node)].appendChild(node);
+    });
+    groups.forEach(function (group) { form.appendChild(group); });
+    profile.appendChild(form);
+    substeps = groups;
     styleProfile();
+    setNav();
     return true;
   }
 
@@ -150,7 +243,7 @@
       .then(function (response) {
         if (!response.ok) throw new Error("HTTP " + response.status);
         return response.text().then(function (html) {
-          if (!profileFromHtml(html)) {
+          if (!buildProfile(html)) {
             window.location.href = response.url || profileUrl;
             return;
           }
@@ -166,12 +259,24 @@
       });
   }
 
+  function stepIsValid(step) {
+    var fields = step.querySelectorAll("input, select, textarea");
+    for (var index = 0; index < fields.length; index += 1) {
+      var field = fields[index];
+      if (field.disabled || field.type === "hidden") continue;
+      if (!field.checkValidity()) {
+        field.reportValidity();
+        return false;
+      }
+    }
+    return true;
+  }
+
   if (search) {
     search.addEventListener("submit", function (event) {
       event.preventDefault();
       var input = search.querySelector('input[name="q"]');
-      var query = input ? input.value.trim() : "";
-      runSearch(query);
+      runSearch(input ? input.value.trim() : "");
     });
   }
 
@@ -184,18 +289,38 @@
     });
   }
 
-  if (back) back.addEventListener("click", function () { show(1); });
+  if (back) {
+    back.addEventListener("click", function () {
+      if (current === 1) return;
+      if (profileIndex > 0) {
+        profileIndex -= 1;
+        paintProfile();
+      } else {
+        show(1);
+      }
+    });
+  }
+
+  if (next) {
+    next.addEventListener("click", function () {
+      if (!substeps.length || profileIndex >= substeps.length - 1) return;
+      if (!stepIsValid(substeps[profileIndex])) return;
+      profileIndex += 1;
+      paintProfile();
+    });
+  }
 
   if (profile) {
     profile.addEventListener("submit", function (event) {
       var form = event.target;
       if (!form || form.tagName !== "FORM") return;
       event.preventDefault();
-      var submit = form.querySelector('button[type="submit"], .qw-primary');
-      if (submit) {
-        submit.disabled = true;
-        submit.setAttribute("aria-busy", "true");
-      }
+      var originalSubmit = form.querySelector('button[type="submit"]');
+      [originalSubmit, submit].forEach(function (button) {
+        if (!button) return;
+        button.disabled = true;
+        button.setAttribute("aria-busy", "true");
+      });
       setStatus("Ouverture de votre cockpit…");
       fetch(form.getAttribute("action") || profileUrl, {
         method: "POST",
@@ -210,12 +335,19 @@
             return null;
           }
           return response.text().then(function (html) {
-            if (profileFromHtml(html)) {
-              setStatus("Vérifiez les champs signalés en rouge.", true);
-              var firstError = profile.querySelector(".error, .form-errors");
-              if (firstError) firstError.scrollIntoView({ block: "center", behavior: "smooth" });
-            } else {
+            if (!buildProfile(html)) {
               window.location.href = response.url || profileUrl;
+              return;
+            }
+            setStatus("Vérifiez les champs signalés en rouge.", true);
+            var firstError = profile.querySelector(".error, .form-errors");
+            if (firstError) {
+              var step = firstError.closest("[data-sf-substep]");
+              if (step) profileIndex = Number(step.getAttribute("data-sf-substep")) || 0;
+              paintProfile();
+              firstError.scrollIntoView({ block: "center", behavior: "smooth" });
+            } else {
+              show(2);
             }
           });
         })
@@ -223,10 +355,11 @@
           setStatus("L'enregistrement a échoué. Vérifiez votre connexion et réessayez.", true);
         })
         .then(function () {
-          if (submit) {
-            submit.disabled = false;
-            submit.removeAttribute("aria-busy");
-          }
+          [originalSubmit, submit].forEach(function (button) {
+            if (!button) return;
+            button.disabled = false;
+            button.removeAttribute("aria-busy");
+          });
         });
     });
   }

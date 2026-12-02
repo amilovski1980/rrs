@@ -38,6 +38,11 @@ class User(AbstractBaseUser, PermissionsMixin):
     )
     phone = models.CharField(max_length=20, blank=True)
     phone_verified = models.BooleanField(default=False)
+    email_verified = models.BooleanField(
+        default=True,
+        verbose_name="Email vérifié",
+        help_text="Les comptes créés avant la vérification restent considérés comme vérifiés.",
+    )
     is_staff = models.BooleanField(default=False)
     is_superuser = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)

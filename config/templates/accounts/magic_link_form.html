@@ -6,6 +6,11 @@
     {% include "accounts/_brand.html" %}
     <h1>Connexion</h1>
     <p class="sub">Email et mot de passe du cockpit. Pour une première société, la recherche se fait depuis l'accueil.</p>
+    {% if request.GET.created %}
+    <div class="alert" role="status">
+      <b>Cockpit créé.</b> Connectez-vous avec votre email et le mot de passe que vous venez de choisir.
+    </div>
+    {% endif %}
 
     <form method="post">
       {% csrf_token %}

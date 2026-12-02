@@ -6,6 +6,8 @@ from core.demo import demo_login
 urlpatterns = [
     path("demo/", demo_login, name="demo_login"),
     path("", views.login_view, name="magic_link_request"),
+    path("verifier-email/", views.email_verify_send, name="email_verify_send"),
+    path("verifier-email/<str:token>/", views.email_verify_confirm, name="email_verify_confirm"),
     path("lien/", views.magic_link_email, name="magic_link_email"),
     path("lien/envoye/", views.magic_link_email_done, name="magic_link_email_done"),
     path("magic/<str:token>/", views.magic_link_verify, name="magic_link_verify"),

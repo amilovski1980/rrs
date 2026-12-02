@@ -1,0 +1,38 @@
+{% load static %}
+<div class="qw qw-public" data-signup-wizard data-sw-landing="{% url 'landing' %}#recherche">
+  <header class="qw-head">
+    <a class="qw-close" href="{% url 'landing' %}#recherche" aria-label="Quitter">×</a>
+    <div class="qw-progress">
+      <span>Étape <b data-sw-step>2</b> sur 4</span>
+      <span class="qw-bar" aria-hidden="true"><i data-sw-bar style="width:50%"></i></span>
+    </div>
+    <span class="qw-saved">Fiche officielle</span>
+  </header>
+
+  <div class="qw-form">
+    <div class="qw-split">
+      <section class="qw-left" aria-label="Création de compte">
+        {% if siren_taken %}
+        <div class="qw-step">
+          <p class="qw-kicker">Société déjà ouverte</p>
+          <h2>Cette société est déjà rattachée à un compte</h2>
+          <p class="qw-help">Connectez-vous avec l'adresse email qui détient ce SIREN, ou choisissez une autre société.</p>
+          <div class="qw-final-actions">
+            <a class="qw-primary" href="{% url 'magic_link_request' %}">Se connecter</a>
+            <a class="qw-secondary" href="{% url 'landing' %}#recherche">Choisir une autre société</a>
+          </div>
+        </div>
+        {% else %}
+        <div class="qw-steps">
+          {% include "companies/_signup_wizard_form.html" %}
+        </div>
+        <footer class="qw-footer">
+          <button class="qw-secondary" type="button" data-sw-back>← Retour</button>
+          <button class="qw-primary" type="button" data-sw-next>Suivant →</button>
+          <button class="qw-primary" type="submit" form="signup-form" data-sw-submit hidden>{% if verification_enabled %}Continuer{% else %}Créer mon cockpit{% endif %}</button>
+        </footer>
+        {% endif %}
+      </section>
+    </div>
+  </div>
+</div>
