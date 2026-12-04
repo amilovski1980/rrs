@@ -248,7 +248,8 @@
 
     if (existingSteps.length) {
       var companyStep = form.querySelector("[data-sf-company-step]") || existingSteps[0];
-      substeps = companyStep ? [companyStep] : [];
+      substeps = existingSteps;
+      profileIndex = Math.max(0, existingSteps.indexOf(companyStep));
       syncFormFields(form);
       profile.appendChild(form);
       styleProfile();
