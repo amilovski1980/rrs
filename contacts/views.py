@@ -64,6 +64,12 @@ def contact_create(request):
     if client_id:
         client = get_object_or_404(Client, pk=client_id, company=company)
         initial = {"client": client, "organization": client.name}
+    name = (request.GET.get("name") or "").strip()
+    if name and "@" not in name:
+        parts = name.split()
+        initial.setdefault("organization", name[:200])
+        initial.setdefault("first_name", parts[0][:80] if parts else "")
+        initial.setdefault("last_name", " ".join(parts[1:])[:80] if len(parts) > 1 else "")
     form = ContactForm(request.POST or None, company=company, initial=initial)
     if request.method == "POST" and form.is_valid():
         contact = form.save(commit=False)

@@ -1091,10 +1091,23 @@ def client_list(request):
             | Q(email__icontains=query)
             | Q(phone__contains=query)
         )
+    if request.GET.get("export") == "csv":
+        from core.csv_utils import csv_response
+
+        rows = [
+            [c.name, c.siren, c.tva_intra, c.address, c.email, c.phone]
+            for c in clients
+        ]
+        return csv_response(
+            "clients",
+            ["Nom", "SIREN", "TVA intracommunautaire", "Adresse", "Email", "Téléphone"],
+            rows,
+        )
     return render(request, "documents/client_list.html", {
         "company": company,
         "clients": clients,
         "query": query,
+        "show_create": bool(query) and not clients.exists(),
     })
 
 
@@ -1129,6 +1142,88 @@ def client_create(request):
         messages.success(request, "Client créé.")
         return redirect(reverse("client_detail", args=[client.id]) + _qs(company))
     return render(request, "documents/client_form.html", {"company": company, "form": form})
+
+
+@login_required
+def client_import(request):
+    from core.csv_utils import digits, pick, read_csv
+    from django.db import IntegrityError
+
+    company, bounce = _company_or_redirect(request)
+    if bounce:
+        return bounce
+    if request.method == "POST":
+        upload = request.FILES.get("csv_file")
+        if not upload:
+            messages.error(request, "Choisissez un fichier CSV.")
+        else:
+            try:
+                _header, rows = read_csv(upload)
+            except ValueError as exc:
+                messages.error(request, str(exc))
+            else:
+                created = updated = skipped = 0
+                for row in rows:
+                    name = pick(
+                        row, "nom", "name", "raison sociale", "client", "societe", "société"
+                    )[:200]
+                    if len(name) < 2:
+                        skipped += 1
+                        continue
+                    siren = digits(pick(row, "siren", "siret"), 9)
+                    tva = pick(
+                        row, "tva", "tva intra", "tva intracommunautaire", "vat"
+                    )[:20]
+                    address = pick(row, "adresse", "address")[:255]
+                    email = pick(row, "email", "e-mail", "mail", "courriel")[:254]
+                    phone = pick(
+                        row, "telephone", "téléphone", "tel", "phone", "mobile"
+                    )[:30]
+                    existing = None
+                    if siren:
+                        existing = Client.objects.filter(company=company, siren=siren).first()
+                    if existing is None:
+                        existing = Client.objects.filter(company=company, name__iexact=name).first()
+                    try:
+                        if existing is None:
+                            Client.objects.create(
+                                company=company,
+                                name=name,
+                                siren=siren,
+                                tva_intra=tva,
+                                address=address,
+                                email=email,
+                                phone=phone,
+                            )
+                            created += 1
+                        else:
+                            existing.name = name
+                            if siren:
+                                existing.siren = siren
+                            if tva:
+                                existing.tva_intra = tva
+                            if address:
+                                existing.address = address
+                            if email:
+                                existing.email = email
+                            if phone:
+                                existing.phone = phone
+                            existing.save()
+                            updated += 1
+                    except IntegrityError:
+                        skipped += 1
+                messages.success(
+                    request,
+                    f"Import clients : {created} créé(s), {updated} mis à jour, {skipped} ignoré(s).",
+                )
+                return redirect(reverse("clients") + _qs(company))
+    return render(request, "documents/csv_import.html", {
+        "company": company,
+        "title": "Importer des clients",
+        "subtitle": "Un client par ligne. Les doublons sont reconnus par SIREN ou par nom.",
+        "columns": "Nom, SIREN, TVA, Adresse, Email, Téléphone",
+        "cancel_url": reverse("clients") + _qs(company),
+    })
 
 
 @login_required
@@ -1184,9 +1279,22 @@ def product_list(request):
     company, bounce = _company_or_redirect(request)
     if bounce:
         return bounce
+    products = company.products.all()
+    if request.GET.get("export") == "csv":
+        from core.csv_utils import csv_response
+
+        rows = [
+            [p.label, p.description, p.unit_price, p.vat_rate, p.unit, "Oui" if p.active else "Non"]
+            for p in products
+        ]
+        return csv_response(
+            "produits",
+            ["Libellé", "Description", "Prix HT", "TVA", "Unité", "Actif"],
+            rows,
+        )
     return render(request, "documents/product_list.html", {
         "company": company,
-        "products": company.products.all(),
+        "products": products,
     })
 
 
@@ -1206,6 +1314,87 @@ def product_create(request):
         "company": company,
         "form": form,
         "product_suggestions": product_suggestions(company),
+    })
+
+
+@login_required
+def product_import(request):
+    from decimal import Decimal
+
+    from core.csv_utils import parse_bool, parse_decimal, pick, read_csv
+    from django.db import IntegrityError
+
+    company, bounce = _company_or_redirect(request)
+    if bounce:
+        return bounce
+    if request.method == "POST":
+        upload = request.FILES.get("csv_file")
+        if not upload:
+            messages.error(request, "Choisissez un fichier CSV.")
+        else:
+            try:
+                _header, rows = read_csv(upload)
+            except ValueError as exc:
+                messages.error(request, str(exc))
+            else:
+                created = updated = skipped = 0
+                for row in rows:
+                    label = pick(
+                        row, "libelle", "libellé", "label", "nom", "produit", "designation", "désignation"
+                    )[:200]
+                    if len(label) < 2:
+                        skipped += 1
+                        continue
+                    price = parse_decimal(
+                        pick(row, "prix ht", "prix", "price", "tarif", "unit price", "montant ht")
+                    )
+                    vat = parse_decimal(
+                        pick(row, "tva", "tva %", "vat", "tax rate", "taux tva"),
+                        Decimal("20.00"),
+                    )
+                    unit = pick(row, "unite", "unité", "unit")[:30]
+                    description = pick(row, "description", "desc")[:2000]
+                    active = parse_bool(pick(row, "actif", "active", "statut"), True)
+                    existing = Product.objects.filter(
+                        company=company, label__iexact=label
+                    ).first()
+                    try:
+                        if existing is None:
+                            Product.objects.create(
+                                company=company,
+                                label=label,
+                                unit_price=price if price is not None else Decimal("0.00"),
+                                vat_rate=vat if vat is not None else Decimal("20.00"),
+                                unit=unit,
+                                description=description,
+                                active=active,
+                            )
+                            created += 1
+                        else:
+                            if price is not None:
+                                existing.unit_price = price
+                            if vat is not None:
+                                existing.vat_rate = vat
+                            if unit:
+                                existing.unit = unit
+                            if description:
+                                existing.description = description
+                            existing.active = active
+                            existing.save()
+                            updated += 1
+                    except IntegrityError:
+                        skipped += 1
+                messages.success(
+                    request,
+                    f"Import produits : {created} créé(s), {updated} mis à jour, {skipped} ignoré(s).",
+                )
+                return redirect(reverse("products") + _qs(company))
+    return render(request, "documents/csv_import.html", {
+        "company": company,
+        "title": "Importer des produits / services",
+        "subtitle": "Un produit par ligne. Les doublons sont reconnus par libellé.",
+        "columns": "Libellé, Description, Prix HT, TVA, Unité, Actif",
+        "cancel_url": reverse("products") + _qs(company),
     })
 
 

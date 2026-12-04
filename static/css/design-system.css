@@ -392,6 +392,17 @@ body { overflow-x: clip; }
   font-size: 12.5px;
 }
 
+/* Import CSV : dépôt de fichier lisible. */
+.csv-file-input {
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px dashed var(--ds-line-strong) !important;
+  border-radius: 16px;
+  background: var(--surface, #fff);
+  color: var(--ink, #111827);
+  font: inherit;
+}
+
 /* Synthèse factures : 3 colonnes alignées, même sur mobile. */
 .inv-dash-kpis,
 .inv-dash-cards {

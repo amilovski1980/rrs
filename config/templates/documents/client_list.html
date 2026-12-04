@@ -8,9 +8,13 @@
     <h1>Clients</h1>
     <p class="sub">{{ company.denomination }} — {{ clients|length }} fiche{{ clients|length|pluralize }} client{{ clients|length|pluralize }}.</p>
   </div>
-  <a class="btn btn-primary page-actions" href="{% url 'client_create' %}?societe={{ company.id }}">
-    {% include "partials/icon.html" with name="plus" %} Nouveau client
-  </a>
+  <div class="page-actions">
+    <a class="btn btn-ghost" href="{% url 'client_import' %}?societe={{ company.id }}">Importer CSV</a>
+    <a class="btn btn-ghost" href="{% url 'clients' %}?societe={{ company.id }}&export=csv">Exporter CSV</a>
+    <a class="btn btn-primary" href="{% url 'client_create' %}?societe={{ company.id }}">
+      {% include "partials/icon.html" with name="plus" %} Nouveau client
+    </a>
+  </div>
 </div>
 
 <form class="client-search card" method="get" action="{% url 'clients' %}">
@@ -49,7 +53,12 @@
       {% empty %}
       <tr>
         <td colspan="4" class="empty">
-          {% if query %}Aucun client ne correspond à « {{ query }} ».{% else %}Aucun client. Créez le premier.{% endif %}
+          {% if query %}
+            Aucun client ne correspond à « {{ query }} ».
+            {% if show_create %}
+            <a class="btn btn-primary btn-sm" href="{% url 'client_create' %}?societe={{ company.id }}&name={{ query|urlencode }}">Créer « {{ query }} »</a>
+            {% endif %}
+          {% else %}Aucun client. Créez le premier.{% endif %}
         </td>
       </tr>
       {% endfor %}

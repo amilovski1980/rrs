@@ -2,6 +2,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import Prefetch
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.views.decorators.http import require_POST
 
 from core.context import resolve_company
@@ -71,6 +72,31 @@ def supplier_list(request):
         queryset = queryset.filter(is_active=True)
     elif active == "0":
         queryset = queryset.filter(is_active=False)
+    if request.GET.get("export") == "csv":
+        from core.csv_utils import csv_response
+
+        rows = [
+            [
+                supplier.name,
+                supplier.siret,
+                supplier.tva_intra,
+                supplier.email,
+                supplier.phone,
+                supplier.address,
+                supplier.contact_name,
+                supplier.payment_terms_days,
+                "Oui" if supplier.is_active else "Non",
+            ]
+            for supplier in queryset
+        ]
+        return csv_response(
+            "fournisseurs",
+            [
+                "Nom", "SIRET", "TVA intracommunautaire", "Email", "Téléphone",
+                "Adresse", "Contact", "Délai de paiement", "Actif",
+            ],
+            rows,
+        )
     suppliers = _with_unpaid(queryset, company)
     return render(
         request,
@@ -80,6 +106,7 @@ def supplier_list(request):
             "suppliers": suppliers,
             "query": query,
             "active": active,
+            "show_create": bool(query) and not suppliers,
         },
     )
 
@@ -118,6 +145,109 @@ def supplier_lookup(request):
             "search_message": search_message,
         },
     )
+
+
+@login_required
+def supplier_import(request):
+    from core.csv_utils import digits, parse_bool, pick, read_csv
+    from django.db import IntegrityError
+
+    company, bounce = _company_or_redirect(request)
+    if bounce:
+        return bounce
+    if request.method == "POST":
+        upload = request.FILES.get("csv_file")
+        if not upload:
+            messages.error(request, "Choisissez un fichier CSV.")
+        else:
+            try:
+                _header, rows = read_csv(upload)
+            except ValueError as exc:
+                messages.error(request, str(exc))
+            else:
+                created = updated = skipped = 0
+                for row in rows:
+                    name = pick(
+                        row, "nom", "name", "raison sociale", "fournisseur", "supplier"
+                    )[:200]
+                    if len(name) < 2:
+                        skipped += 1
+                        continue
+                    siret = digits(pick(row, "siret", "siren"), 14)
+                    tva = pick(
+                        row, "tva", "tva intra", "tva intracommunautaire", "vat"
+                    )[:20]
+                    email = pick(row, "email", "e-mail", "mail", "courriel")[:254]
+                    phone = pick(
+                        row, "telephone", "téléphone", "tel", "phone", "mobile"
+                    )[:30]
+                    address = pick(row, "adresse", "address")[:255]
+                    contact_name = pick(
+                        row, "contact", "contact name", "nom du contact"
+                    )[:120]
+                    terms_raw = pick(
+                        row, "delai de paiement", "délai de paiement", "delai", "terms"
+                    )
+                    try:
+                        terms = int("".join(ch for ch in terms_raw if ch.isdigit()) or 30)
+                    except ValueError:
+                        terms = 30
+                    active = parse_bool(pick(row, "actif", "active", "statut"), True)
+                    existing = None
+                    if siret:
+                        existing = Supplier.objects.filter(company=company, siret=siret).first()
+                    if existing is None and tva:
+                        existing = Supplier.objects.filter(company=company, tva_intra=tva).first()
+                    if existing is None:
+                        existing = Supplier.objects.filter(company=company, name__iexact=name).first()
+                    try:
+                        if existing is None:
+                            Supplier.objects.create(
+                                company=company,
+                                name=name,
+                                siret=siret,
+                                tva_intra=tva,
+                                email=email,
+                                phone=phone,
+                                address=address,
+                                contact_name=contact_name,
+                                payment_terms_days=max(0, terms),
+                                is_active=active,
+                                created_from="historical_import",
+                            )
+                            created += 1
+                        else:
+                            existing.name = name
+                            if siret:
+                                existing.siret = siret
+                            if tva:
+                                existing.tva_intra = tva
+                            if email:
+                                existing.email = email
+                            if phone:
+                                existing.phone = phone
+                            if address:
+                                existing.address = address
+                            if contact_name:
+                                existing.contact_name = contact_name
+                            existing.payment_terms_days = max(0, terms)
+                            existing.is_active = active
+                            existing.save()
+                            updated += 1
+                    except IntegrityError:
+                        skipped += 1
+                messages.success(
+                    request,
+                    f"Import fournisseurs : {created} créé(s), {updated} mis à jour, {skipped} ignoré(s).",
+                )
+                return redirect("suppliers:list")
+    return render(request, "documents/csv_import.html", {
+        "company": company,
+        "title": "Importer des fournisseurs",
+        "subtitle": "Un fournisseur par ligne. Les doublons sont reconnus par SIRET, TVA ou nom.",
+        "columns": "Nom, SIRET, TVA, Email, Téléphone, Adresse, Contact, Délai de paiement, Actif",
+        "cancel_url": reverse("suppliers:list") + f"?societe={company.id}",
+    })
 
 
 @login_required

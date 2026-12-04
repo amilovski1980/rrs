@@ -8,9 +8,13 @@
     <h1>Produits / services</h1>
     <p class="sub">{{ company.denomination }} — catalogue réutilisable sur les lignes.</p>
   </div>
-  <a class="btn btn-primary page-actions" href="{% url 'product_create' %}?societe={{ company.id }}">
-    {% include "partials/icon.html" with name="plus" %} Nouveau
-  </a>
+  <div class="page-actions">
+    <a class="btn btn-ghost" href="{% url 'product_import' %}?societe={{ company.id }}">Importer CSV</a>
+    <a class="btn btn-ghost" href="{% url 'products' %}?societe={{ company.id }}&export=csv">Exporter CSV</a>
+    <a class="btn btn-primary" href="{% url 'product_create' %}?societe={{ company.id }}">
+      {% include "partials/icon.html" with name="plus" %} Nouveau
+    </a>
+  </div>
 </div>
 <div class="card card-tight">
   <table>

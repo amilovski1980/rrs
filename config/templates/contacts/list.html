@@ -57,7 +57,16 @@
         <td><a class="btn btn-ghost btn-sm" href="{% url 'contact_edit' contact.id %}?societe={{ company.id }}">Modifier</a></td>
       </tr>
       {% empty %}
-      <tr><td colspan="6" class="empty">Aucun contact. Créez le premier contact de votre société.</td></tr>
+      <tr>
+        <td colspan="6" class="empty">
+          {% if query %}
+            Aucun contact ne correspond à « {{ query }} ».
+            <a class="btn btn-primary btn-sm" href="{% url 'contact_create' %}?societe={{ company.id }}&name={{ query|urlencode }}">Créer « {{ query }} »</a>
+          {% else %}
+            Aucun contact. Créez le premier contact de votre société.
+          {% endif %}
+        </td>
+      </tr>
       {% endfor %}
     </tbody>
   </table>

@@ -10,6 +10,8 @@
   </div>
   <div class="page-actions" style="display:flex;gap:10px;flex-wrap:wrap">
     <a class="btn btn-ghost" href="{% url 'purchases:dashboard' %}?societe={{ company.id }}">Achats</a>
+    <a class="btn btn-ghost" href="{% url 'suppliers:import' %}?societe={{ company.id }}">Importer CSV</a>
+    <a class="btn btn-ghost" href="{% url 'suppliers:list' %}?societe={{ company.id }}&export=csv">Exporter CSV</a>
     <a class="btn btn-primary" href="{% url 'suppliers:create' %}?societe={{ company.id }}">
       {% include "partials/icon.html" with name="plus" %} Nouveau fournisseur
     </a>
@@ -64,7 +66,18 @@
           <td><a class="btn btn-ghost btn-sm" href="{% url 'suppliers:detail' supplier.pk %}?societe={{ company.id }}">Ouvrir</a></td>
         </tr>
         {% empty %}
-        <tr><td colspan="7" class="empty">Aucun fournisseur. Le connecteur e-mail en crée automatiquement à la validation.</td></tr>
+        <tr>
+          <td colspan="7" class="empty">
+            {% if query %}
+              Aucun fournisseur ne correspond à « {{ query }} ».
+              {% if show_create %}
+              <a class="btn btn-primary btn-sm" href="{% url 'suppliers:create' %}?societe={{ company.id }}&name={{ query|urlencode }}">Créer « {{ query }} »</a>
+              {% endif %}
+            {% else %}
+              Aucun fournisseur. Le connecteur e-mail en crée automatiquement à la validation.
+            {% endif %}
+          </td>
+        </tr>
         {% endfor %}
       </tbody>
     </table>

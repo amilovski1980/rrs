@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block crumbs %}Import CSV{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ title }}</h1>
+    <p class="sub">{{ subtitle }}</p>
+  </div>
+  <a class="btn btn-ghost page-actions" href="{{ cancel_url }}">Retour</a>
+</div>
+
+<div class="card">
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <label class="qw-label" for="csv-file">Fichier CSV</label>
+    <input id="csv-file" class="csv-file-input" type="file" name="csv_file" accept=".csv,text/csv" required>
+    <p class="micro">
+      Colonnes attendues : {{ columns }}.
+      Séparateur virgule ou point-virgule, encodage UTF-8 ou Excel.
+      Les lignes déjà présentes sont mises à jour au lieu d'être dupliquées.
+    </p>
+    <div class="form-actions-bar">
+      <button class="btn btn-primary" type="submit">Importer le fichier</button>
+      <a class="btn btn-ghost" href="{{ cancel_url }}">Annuler</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
