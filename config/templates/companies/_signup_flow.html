@@ -5,25 +5,79 @@
   <header class="qw-head">
     <a class="qw-close" href="{% url 'landing' %}#recherche" aria-label="Quitter">×</a>
     <div class="qw-progress">
-      <span>Étape <b data-sf-step-label>1</b> sur 2</span>
+      <span>Étape <b data-sf-step-label>1</b> sur 4</span>
       <span class="qw-bar" aria-hidden="true"><i data-sf-bar></i></span>
     </div>
-    <span class="qw-saved" data-sf-status>Annuaire officiel</span>
+    <span class="qw-saved" data-sf-status>Création du compte</span>
   </header>
 
   <div class="qw-form">
     <div class="qw-split">
       <section class="qw-left" aria-label="Création de compte">
         <div class="qw-steps">
-          <section class="qw-step" data-sf-panel="1" data-step-label="Commencer ici">
-            <h2>Commencer ici</h2>
-            <p class="qw-help">Recherchez votre société par nom, SIREN ou SIRET. La fiche officielle préremplit votre cockpit, sans ressaisie.</p>
+          <section class="qw-step" data-sf-panel="1" data-step-label="Votre compte">
+            <h2>Votre compte</h2>
+            <p class="qw-help">Votre email et votre mot de passe. Ils servent à retrouver votre cockpit.</p>
+
+            <label class="qw-label" for="sf-email">Email</label>
+            <input id="sf-email" type="email" autocomplete="email" placeholder="vous@exemple.fr" required>
+
+            <div class="qw-grid2">
+              <div>
+                <label class="qw-label" for="sf-password1">Mot de passe</label>
+                <input id="sf-password1" type="password" autocomplete="new-password" minlength="8" required>
+              </div>
+              <div>
+                <label class="qw-label" for="sf-password2">Confirmation</label>
+                <input id="sf-password2" type="password" autocomplete="new-password" minlength="8" required>
+              </div>
+            </div>
+
+            <label class="qw-check qw-check--card">
+              <input id="sf-terms" type="checkbox" required>
+              <span><b>J'accepte les conditions</b><small>Conditions générales et politique de confidentialité de Road Runner Solutions.</small></span>
+            </label>
+
+            <div class="sf-inline-submit">
+              <button class="qw-primary sf-inline-next" type="button" data-sf-inline-next>Suivant →</button>
+            </div>
+          </section>
+
+          <section class="qw-step" data-sf-panel="2" data-step-label="Votre identité" hidden>
+            <h2>Votre identité</h2>
+            <p class="qw-help">Vos nom et prénom pour identifier le compte. Le téléphone sert aux alertes importantes.</p>
+
+            <div class="qw-grid2">
+              <div>
+                <label class="qw-label" for="sf-last-name">Nom</label>
+                <input id="sf-last-name" type="text" autocomplete="family-name" required>
+              </div>
+              <div>
+                <label class="qw-label" for="sf-first-name">Prénom</label>
+                <input id="sf-first-name" type="text" autocomplete="given-name" required>
+              </div>
+            </div>
+
+            <label class="qw-label" for="sf-phone">Téléphone</label>
+            <input id="sf-phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="06 12 34 56 78" required>
+
+            <label class="qw-label" for="sf-address">Adresse</label>
+            <input id="sf-address" type="text" autocomplete="street-address" placeholder="1 rue de Paris, 75001 Paris" required>
+
+            <div class="sf-inline-submit">
+              <button class="qw-primary sf-inline-next" type="button" data-sf-inline-next>Suivant →</button>
+            </div>
+          </section>
+
+          <section class="qw-step" data-sf-panel="3" data-step-label="Votre société" hidden>
+            <h2>Votre société</h2>
+            <p class="qw-help">Recherchez votre société par nom, SIREN ou SIRET. La fiche officielle préremplit le cockpit.</p>
 
             <form class="sf-search" method="get" action="{% url 'company_search' %}" data-sf-search>
               <label class="qw-label" for="sf-query">Rechercher ma société</label>
               <div class="sf-search-row">
-                <input id="sf-query" name="q" value="{{ query }}" maxlength="80" placeholder="Ex. Menuiserie Dupont, 812345678" autocomplete="organization" autofocus>
-                <button class="qw-primary" type="submit">Commencer ici</button>
+                <input id="sf-query" name="q" value="{{ query }}" maxlength="80" placeholder="Ex. Menuiserie Dupont, 812345678" autocomplete="organization">
+                <button class="qw-primary" type="submit">Rechercher</button>
               </div>
             </form>
 
@@ -51,8 +105,8 @@
             </div>
           </section>
 
-          <section class="qw-step" data-sf-panel="2" data-step-label="Fiche de la société" hidden>
-            <h2>Fiche de la société</h2>
+          <section class="qw-step" data-sf-panel="4" data-step-label="La société" hidden>
+            <h2>Confirmez votre société</h2>
             <p class="qw-help">Vérifiez la fiche officielle et le cadre comptable. Vous pourrez ajuster la dénomination et la forme.</p>
             <div class="sf-profile" data-sf-profile>
               <p class="qw-muted">Chargement de la fiche…</p>
@@ -63,7 +117,7 @@
 
         <footer class="qw-footer">
           <button class="qw-secondary" type="button" data-sf-back hidden>← Retour</button>
-          <button class="qw-primary" type="button" data-sf-next hidden>Suivant →</button>
+          <button class="qw-primary" type="button" data-sf-next>Suivant →</button>
           <button class="qw-primary" type="submit" data-sf-submit form="sf-profile-form" hidden>{% if verification_enabled %}Continuer{% else %}Créer mon cockpit{% endif %}</button>
         </footer>
       </section>

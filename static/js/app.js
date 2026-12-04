@@ -1543,10 +1543,17 @@
        requête ~4,5 Mo) les refuse avant même le contrôle serveur. On
        redimensionne côté navigateur (2000 px max, JPEG 0.82). */
     return new Promise(function (resolve) {
+      var settled = false;
+      function finish(value) {
+        if (settled) return;
+        settled = true;
+        resolve(value);
+      }
+      window.setTimeout(function () { finish(file); }, 8000);
       try {
-        if (!file || file.type === "application/pdf") { resolve(file); return; }
-        if (!/^image\//i.test(file.type)) { resolve(file); return; }
-        if (file.size <= 1150 * 1024) { resolve(file); return; }
+        if (!file || file.type === "application/pdf") { finish(file); return; }
+        if (!/^image\//i.test(file.type)) { finish(file); return; }
+        if (file.size <= 1150 * 1024) { finish(file); return; }
         var url = URL.createObjectURL(file);
         var img = new Image();
         img.onload = function () {
@@ -1561,20 +1568,20 @@
               URL.revokeObjectURL(url);
               if (blob && blob.size < file.size) {
                 var name = String(file.name || "ticket").replace(/\.[^.]+$/i, "") + ".jpg";
-                resolve(new File([blob], name, { type: "image/jpeg", lastModified: Date.now() }));
+                finish(new File([blob], name, { type: "image/jpeg", lastModified: Date.now() }));
               } else {
-                resolve(file);
+                finish(file);
               }
             }, "image/jpeg", 0.82);
           } catch (e) {
             URL.revokeObjectURL(url);
-            resolve(file);
+            finish(file);
           }
         };
-        img.onerror = function () { URL.revokeObjectURL(url); resolve(file); };
+        img.onerror = function () { URL.revokeObjectURL(url); finish(file); };
         img.src = url;
       } catch (e) {
-        resolve(file);
+        finish(file);
       }
     });
   }
@@ -1608,6 +1615,7 @@
       scanning = true;
       var run = scanRun + 1;
       scanRun = run;
+      var finished = false;
       scanUi(true);
       var box = scanPopupOf();
       var fill = box.querySelector("[data-scan-fill]");
@@ -1617,7 +1625,12 @@
       if (fill) fill.style.width = "6%";
       if (label) label.textContent = "Optimisation de la photo…";
       if (pct) pct.textContent = "6 %";
-      if (closeBtn) closeBtn.hidden = true;
+      if (closeBtn) closeBtn.hidden = false;
+      window.setTimeout(function () {
+        if (run !== scanRun || !scanning) return;
+        if (label) label.textContent = "La lecture prend du temps… Vous pouvez fermer et réessayer.";
+        if (closeBtn) closeBtn.hidden = false;
+      }, 15000);
       compressImage(file).then(function (prepared) {
         if (run !== scanRun) return;
         var body = new FormData();
@@ -1633,6 +1646,7 @@
           credentials: "same-origin",
           body: body
         }).then(function (response) {
+          if (!response.ok) throw new Error("scan-http-" + response.status);
           var reader = response.body && response.body.getReader ? response.body.getReader() : null;
           if (!reader) throw new Error("stream-indisponible");
           var decoder = new TextDecoder();
@@ -1652,6 +1666,7 @@
                   paint(payload);
                   if (payload.stage === "fin" && payload.redirect) {
                     /* Le brouillon est pret : la popup reste un instant a l'ecran. */
+                    finished = true;
                     if (run === scanRun) {
                       window.setTimeout(function () {
                         if (run === scanRun) window.location.href = payload.redirect;
@@ -1660,6 +1675,7 @@
                   }
                   if (payload.stage === "erreur") {
                     scanning = false;
+                    finished = true;
                     if (closeBtn) closeBtn.hidden = false;
                   }
                 });
@@ -1667,7 +1683,14 @@
               return read();
             });
           }
-          return read().catch(function () {
+          return read().then(function () {
+            if (run !== scanRun) return;
+            if (scanning && !finished) {
+              scanning = false;
+              if (label) label.textContent = "La lecture n'a pas abouti. Réessayez.";
+              if (closeBtn) closeBtn.hidden = false;
+            }
+          }).catch(function () {
             scanning = false;
             scanUi(false);
             if (typeof form.requestSubmit === "function") form.requestSubmit();
@@ -1733,6 +1756,7 @@
     field._clientSuggest = true;
     var box = document.createElement("div");
     box.className = "client-suggest";
+    box.hidden = true;
     field.parentNode.appendChild(box);
     var mobileQuery = window.matchMedia("(max-width: 767px)");
     box.classList.toggle("is-mobile", mobileQuery.matches);
@@ -1782,6 +1806,7 @@
         row.setAttribute("data-siren", item.siren || "");
         row.setAttribute("data-id", item.id || "");
         row.setAttribute("data-tva", item.tva || "");
+        row.setAttribute("data-address", item.address || "");
         var title = document.createElement("strong");
         title.textContent = item.label;
         var meta = document.createElement("small");
@@ -1808,6 +1833,12 @@
           if (tvaValue && tvaField) {
             tvaField.value = tvaValue;
             notify(tvaField);
+          }
+          var addressValue = row.getAttribute("data-address");
+          var addressField = document.getElementById("id_client_address");
+          if (addressValue && addressField) {
+            addressField.value = addressValue;
+            notify(addressField);
           }
           box.hidden = true;
         });
@@ -1842,6 +1873,7 @@
               siren: client.siren || "",
               id: client.id || "",
               tva: client.tva_intra || "",
+              address: client.address || "",
               source: "client",
             };
           });
@@ -1859,6 +1891,7 @@
               label: hit.denomination,
               meta: ["SIREN " + hit.siren, hit.adresse].filter(Boolean).join(" · "),
               siren: hit.siren || "",
+              address: hit.adresse || "",
               source: "annuaire",
             };
           });

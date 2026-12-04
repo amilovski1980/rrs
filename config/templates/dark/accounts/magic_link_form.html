@@ -3,7 +3,6 @@
 {% block content %}
 <div class="auth-wrap">
   <div class="auth-card">
-    {% include "dark/accounts/_brand.html" %}
     <h1>Content de vous revoir</h1>
     <p class="sub">Email et mot de passe. Première société ? On commence par la recherche, depuis l'accueil.</p>
     {% if request.GET.created %}
@@ -25,14 +24,10 @@
       {% if form.password.errors %}<p class="error">{{ form.password.errors.0 }}</p>{% endif %}
       <button class="btn btn-auth" type="submit">Entrer</button>
     </form>
+    <a class="btn btn-ghost auth-secondary" href="{% url 'signup_wizard' %}">S'inscrire</a>
     <p class="micro auth-links">
       <a href="{% url 'password_reset' %}">Mot de passe oublié</a>
-      · <a href="{% url 'magic_link_email' %}">Recevoir un lien</a>
-    </p>
-    <p class="micro auth-links">
-      <a href="{% url 'landing' %}#recherche">Rechercher ma société</a>
       · <a href="{% url 'demo_login' %}">Essayer la démo</a>
-      · <a href="{% url 'devspace:home' %}" title="Espace développeurs">ProDev</a>
     </p>
   </div>
 </div>

@@ -38,6 +38,7 @@ class User(AbstractBaseUser, PermissionsMixin):
     )
     phone = models.CharField(max_length=20, blank=True)
     phone_verified = models.BooleanField(default=False)
+    address = models.CharField(max_length=255, blank=True, verbose_name="Adresse")
     email_verified = models.BooleanField(
         default=True,
         verbose_name="Email vérifié",

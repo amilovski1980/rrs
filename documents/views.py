@@ -8,6 +8,7 @@ from django.core.cache import cache
 from django.core.exceptions import PermissionDenied
 from django.core.files.base import ContentFile
 from django.db import transaction
+from django.db.models import Q
 from django.template.loader import render_to_string
 from django.utils import timezone
 from django.utils.html import escape
@@ -402,10 +403,11 @@ def invoice_preview_form(request):
     except AttributeError:
         number = f"BR-{uuid.uuid4().hex[:10]}"
 
-    client_address = ""
+    client_address = (getattr(preview, "client_address", "") or "").strip()
     client_tva_intra = (getattr(preview, "client_tva_intra", "") or "").strip()
     if getattr(preview, "client_id", None):
-        client_address = (preview.client.address or "").strip()
+        if not client_address:
+            client_address = (preview.client.address or "").strip()
         if not client_tva_intra:
             client_tva_intra = (preview.client.tva_intra or "").strip()
 
@@ -627,6 +629,8 @@ def invoice_wizard(request):
         next_action = (request.POST.get("next_action") or "save").strip()
         if next_action == "pdf":
             return redirect(reverse("invoice_pdf", args=[invoice.id]) + _qs(company))
+        if next_action == "share":
+            return redirect(reverse("invoice_detail", args=[invoice.id]) + _qs(company) + "&share=1")
         if next_action == "email":
             return redirect(reverse("invoice_email", args=[invoice.id]) + _qs(company))
         return redirect(reverse("invoice_detail", args=[invoice.id]) + _qs(company))
@@ -1072,9 +1076,19 @@ def client_list(request):
     company, bounce = _company_or_redirect(request)
     if bounce:
         return bounce
+    query = (request.GET.get("q") or "").strip()
+    clients = company.clients.all()
+    if query:
+        clients = clients.filter(
+            Q(name__icontains=query)
+            | Q(siren__contains=query)
+            | Q(email__icontains=query)
+            | Q(phone__contains=query)
+        )
     return render(request, "documents/client_list.html", {
         "company": company,
-        "clients": company.clients.all(),
+        "clients": clients,
+        "query": query,
     })
 
 
@@ -1390,11 +1404,13 @@ def quote_preview_form(request):
     if ht_total > 0 and vat_total <= 0:
         vat_rate_main = Decimal("0.00")
 
-    client_address = ""
-    client_tva_intra = ""
+    client_address = (getattr(preview, "client_address", "") or "").strip()
+    client_tva_intra = (getattr(preview, "client_tva_intra", "") or "").strip()
     if getattr(preview, "client_id", None):
-        client_address = (preview.client.address or "").strip()
-        client_tva_intra = (preview.client.tva_intra or "").strip()
+        if not client_address:
+            client_address = (preview.client.address or "").strip()
+        if not client_tva_intra:
+            client_tva_intra = (preview.client.tva_intra or "").strip()
 
     try:
         html = render_to_string(

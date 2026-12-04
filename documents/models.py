@@ -210,6 +210,7 @@ class Invoice(models.Model):
     client_tva_intra = models.CharField(
         max_length=20, blank=True, verbose_name="TVA intracommunautaire du client"
     )
+    client_address = models.CharField(max_length=255, blank=True, verbose_name="Adresse du client")
     project = models.ForeignKey(
         Project,
         on_delete=models.SET_NULL,
@@ -286,6 +287,14 @@ class Invoice(models.Model):
         if rem < 0:
             return Decimal("0.00")
         return rem.quantize(Decimal("0.01"))
+
+    @property
+    def display_client_address(self):
+        return self.client_address or (self.client.address if self.client else "")
+
+    @property
+    def display_client_tva_intra(self):
+        return self.client_tva_intra or (self.client.tva_intra if self.client else "")
 
     @property
     def effective_due_date(self):
@@ -388,6 +397,8 @@ class Quote(models.Model):
     )
     client_name = models.CharField(max_length=200)
     client_siren = models.CharField(max_length=9, blank=True)
+    client_tva_intra = models.CharField(max_length=20, blank=True, verbose_name="TVA intracommunautaire du client")
+    client_address = models.CharField(max_length=255, blank=True, verbose_name="Adresse du client")
     project = models.ForeignKey(
         Project, on_delete=models.SET_NULL, null=True, blank=True, related_name="quotes"
     )
@@ -414,6 +425,14 @@ class Quote(models.Model):
 
     def __str__(self):
         return self.number
+
+    @property
+    def display_client_address(self):
+        return self.client_address or (self.client.address if self.client else "")
+
+    @property
+    def display_client_tva_intra(self):
+        return self.client_tva_intra or (self.client.tva_intra if self.client else "")
 
     @property
     def vat_amount(self):

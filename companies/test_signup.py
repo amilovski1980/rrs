@@ -30,6 +30,8 @@ WIZARD = {
     "phone": "06 12 34 56 78",
     "first_name": "Camille",
     "last_name": "Martin",
+    "address": "12 rue des Artisans, 75011 Paris",
+    "terms": "on",
     "password1": "Cockpit-Lyonnais-2026",
     "password2": "Cockpit-Lyonnais-2026",
     "siren": "123456789",
@@ -51,7 +53,8 @@ class SignupFlowTests(TestCase):
         self.assertContains(response, 'action="/recherche/"')
         self.assertContains(response, "Essayer la démo")
         self.assertContains(response, "/compte/demo/")
-        self.assertContains(response, "J'ai déjà un compte")
+        self.assertContains(response, "Inscription")
+        self.assertContains(response, "Connexion")
         self.assertNotContains(response, "data-siren-search")
 
     def test_short_query_explains_what_to_type(self):

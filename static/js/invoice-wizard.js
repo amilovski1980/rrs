@@ -326,8 +326,10 @@
       var select = root.querySelector("#id_client");
       var id = card.getAttribute("data-fill-id");
       if (select && id) select.value = id;
-      ["name", "siren", "tva"].forEach(function (key) {
-        var input = root.querySelector("#id_client_" + (key === "tva" ? "tva_intra" : key));
+      ["name", "siren", "tva", "address"].forEach(function (key) {
+        var input = root.querySelector(
+          "#id_client_" + (key === "tva" ? "tva_intra" : key)
+        );
         var value = card.getAttribute("data-fill-" + key) || "";
         if (input && value) input.value = value;
       });

@@ -54,13 +54,16 @@
   }
   paint();
 
-  if (next) {
-    next.addEventListener("click", function () {
-      if (!validStep(steps[index]) || index >= steps.length - 1) return;
-      index += 1;
-      paint();
-    });
+  function advance() {
+    if (!validStep(steps[index]) || index >= steps.length - 1) return;
+    index += 1;
+    paint();
   }
+
+  if (next) next.addEventListener("click", advance);
+  root.querySelectorAll("[data-sw-inline-next]").forEach(function (button) {
+    button.addEventListener("click", advance);
+  });
 
   if (back) {
     back.addEventListener("click", function () {

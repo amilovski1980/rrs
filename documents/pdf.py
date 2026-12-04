@@ -287,7 +287,9 @@ def _client_fields(document):
     client = getattr(document, "client", None)
     name = getattr(document, "client_name", None) or getattr(client, "name", "")
     siren = getattr(document, "client_siren", "") or getattr(client, "siren", "")
-    address = getattr(client, "address", "") if client else ""
+    address = (getattr(document, "client_address", "") or "").strip()
+    if not address and client:
+        address = getattr(client, "address", "") or ""
     return name or "Client", siren or "", address or ""
 
 

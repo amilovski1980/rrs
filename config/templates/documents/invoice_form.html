@@ -13,6 +13,7 @@
 <div class="card invoice-form-card">
   <form class="form-stack invoice-form" method="post" data-invoice-form data-mobile-wizard data-wizard-mode="always" data-wizard-desktop="1" data-wizard-title="Nouvelle facture">
     {% csrf_token %}
+    {{ form.client_address }}
     {% if form.non_field_errors %}
     <ul class="form-errors">{% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}</ul>
     {% endif %}
@@ -29,7 +30,9 @@
         <div class="client-card" data-client-card
              data-fill-id="{{ client.id }}"
              data-fill-name="{{ client.name }}"
-             data-fill-siren="{{ client.siren }}">
+             data-fill-siren="{{ client.siren }}"
+             data-fill-tva="{{ client.tva_intra }}"
+             data-fill-address="{{ client.address }}">
           <div class="client-card-body">
             <strong>{{ client.name }}</strong>
             <span>{% if client.siren %}SIREN {{ client.siren }}{% endif %}
@@ -233,6 +236,18 @@
     if (sirenInput && siren) {
       sirenInput.value = siren;
       sirenInput.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    var tva = card.getAttribute("data-fill-tva") || "";
+    var tvaInput = document.getElementById("id_client_tva_intra");
+    if (tvaInput && tva) {
+      tvaInput.value = tva;
+      tvaInput.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    var address = card.getAttribute("data-fill-address") || "";
+    var addressInput = document.getElementById("id_client_address");
+    if (addressInput && address) {
+      addressInput.value = address;
+      addressInput.dispatchEvent(new Event("input", { bubbles: true }));
     }
     document.querySelectorAll("[data-client-card]").forEach(function (other) {
       other.classList.remove("selected");

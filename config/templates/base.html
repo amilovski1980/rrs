@@ -14,12 +14,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   {% if request.dark_ui %}
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" href="{% static 'img/dark/favicon-48.png' %}">
   <link rel="apple-touch-icon" href="{% static 'img/dark/mark-192.png' %}">
   {% include "partials/ios_splash_links.html" with theme="dark" %}
   {% else %}
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" href="{% static 'img/logo-48.png' %}">
   <link rel="apple-touch-icon" href="{% static 'img/logo-192.png' %}">
   {% include "partials/ios_splash_links.html" %}
@@ -34,7 +34,7 @@
   <link rel="stylesheet" href="{% static 'css/liquid-glass.css' %}?v=2026.11.28.1">
   {% if not request.dark_ui %}<link rel="stylesheet" href="{% static 'css/light-app.css' %}?v=2026.11.28.1">{% endif %}
   {% block extra_head %}{% endblock %}
-  <link rel="stylesheet" href="{% static 'css/design-system.css' %}?v=2026.12.5">
+  <link rel="stylesheet" href="{% static 'css/design-system.css' %}?v=2026.12.9">
 </head>
 <body>
 {% block body_open %}{% endblock %}
@@ -425,7 +425,8 @@
 
   {% include "partials/agent.html" %}
 </div>
-  <script src="{% static 'js/app.js' %}?v=2026.12.2" defer></script>
+  <script src="{% static 'js/app.js' %}?v=2026.12.4" defer></script>
+<script src="{% static 'js/share-pdf.js' %}?v=2026.12.1" defer></script>
 <script src="{% static 'js/mobile-keyboard.js' %}?v=2026.12.2" defer></script>
 <script src="{% static 'js/deadline-strip.js' %}?v=2026.12.1" defer></script>
   <script src="{% static 'js/mobile-tables.js' %}?v=2026.11.16.4" defer></script>

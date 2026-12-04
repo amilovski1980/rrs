@@ -175,6 +175,7 @@ class InvoiceForm(forms.ModelForm):
             "client_name",
             "client_siren",
             "client_tva_intra",
+            "client_address",
             "project",
             "reverse_charge",
             "vat_exemption_reason",
@@ -182,6 +183,7 @@ class InvoiceForm(forms.ModelForm):
         )
         widgets = {
             "client": ClientSelect,
+            "client_address": forms.HiddenInput(),
             "due_date": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
         }
 
@@ -398,12 +400,16 @@ class QuoteForm(forms.ModelForm):
             "client",
             "client_name",
             "client_siren",
+            "client_tva_intra",
+            "client_address",
             "project",
             "valid_until",
             "notes",
         )
         widgets = {
             "client": ClientSelect,
+            "client_address": forms.HiddenInput(),
+            "client_tva_intra": forms.HiddenInput(),
             "valid_until": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
         }
 

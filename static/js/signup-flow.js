@@ -29,14 +29,16 @@
   }
 
   function setNav() {
-    var displayStep = current === 1 ? 1 : 2 + profileIndex;
-    label.textContent = String(displayStep);
-    bar.style.width = Math.round((displayStep / TOTAL_STEPS) * 100) + "%";
+    label.textContent = String(current);
+    bar.style.width = Math.round((current / TOTAL_STEPS) * 100) + "%";
     back.hidden = current === 1;
-    next.hidden = current === 1 || !substeps.length || profileIndex >= substeps.length - 1;
-    submit.hidden = current === 1 || !substeps.length || profileIndex < substeps.length - 1;
+    next.hidden = current >= 3;
+    submit.hidden = current !== 4 || !substeps.length;
     if (headerStatus) {
-      headerStatus.textContent = current === 1 ? "Annuaire officiel" : "Fiche officielle";
+      headerStatus.textContent =
+        current === 1 ? "Votre compte" :
+        current === 2 ? "Votre identité" :
+        current === 3 ? "Votre société" : "Fiche officielle";
     }
   }
 
@@ -44,20 +46,61 @@
     substeps.forEach(function (step, index) {
       step.hidden = index !== profileIndex;
     });
-    setSubmitStatus("", false);
     setNav();
     scrollTop();
   }
 
   function show(step) {
-    current = step === 1 ? 1 : 2;
+    current = Math.max(1, Math.min(TOTAL_STEPS, step));
     panels.forEach(function (panel) {
       panel.hidden = Number(panel.getAttribute("data-sf-panel")) !== current;
     });
-    if (current === 2) profileIndex = 0;
-    if (current === 1) setNav();
-    else paintProfile();
+    if (current === 4 && substeps.length) paintProfile();
+    else setNav();
     scrollTop();
+  }
+
+  function panelValid(step) {
+    if (!step) return false;
+    var fields = step.querySelectorAll("input, select, textarea");
+    for (var index = 0; index < fields.length; index += 1) {
+      var field = fields[index];
+      if (field.disabled || field.type === "hidden") continue;
+      if (!field.checkValidity()) {
+        field.reportValidity();
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function accountValid(step) {
+    if (step === 3) return true;
+    return panelValid(panels[step - 1]);
+  }
+
+  function fieldValue(selector) {
+    var field = root.querySelector(selector);
+    return field ? String(field.value || "").trim() : "";
+  }
+
+  function syncFormFields(form) {
+    if (!form) return;
+    [
+      ["email", "#sf-email"],
+      ["password1", "#sf-password1"],
+      ["password2", "#sf-password2"],
+      ["last_name", "#sf-last-name"],
+      ["first_name", "#sf-first-name"],
+      ["phone", "#sf-phone"],
+      ["address", "#sf-address"],
+    ].forEach(function (pair) {
+      var target = form.querySelector('[name="' + pair[0] + '"]');
+      if (target) target.value = fieldValue(pair[1]);
+    });
+    var terms = form.querySelector('[name="terms"]');
+    var termsSource = root.querySelector("#sf-terms");
+    if (terms && termsSource) terms.checked = !!termsSource.checked;
   }
 
   function setStatus(text, isError) {
@@ -204,7 +247,9 @@
     var existingSteps = Array.prototype.slice.call(form.querySelectorAll("[data-sf-substep]"));
 
     if (existingSteps.length) {
-      substeps = existingSteps;
+      var companyStep = form.querySelector("[data-sf-company-step]") || existingSteps[0];
+      substeps = companyStep ? [companyStep] : [];
+      syncFormFields(form);
       profile.appendChild(form);
       styleProfile();
       setNav();
@@ -260,7 +305,7 @@
             window.location.href = response.url || profileUrl;
             return;
           }
-          show(2);
+          show(4);
           setStatus("Fiche officielle chargée.");
         });
       })
@@ -305,23 +350,37 @@
   if (back) {
     back.addEventListener("click", function () {
       if (current === 1) return;
-      if (profileIndex > 0) {
-        profileIndex -= 1;
-        paintProfile();
-      } else {
-        show(1);
-      }
+      show(current - 1);
     });
   }
 
   if (next) {
     next.addEventListener("click", function () {
-      if (!substeps.length || profileIndex >= substeps.length - 1) return;
-      if (!stepIsValid(substeps[profileIndex])) return;
-      profileIndex += 1;
-      paintProfile();
+      if (current === 3) return;
+      if (current === 1 || current === 2) {
+        if (!panelValid(panels[current - 1])) return;
+        if (current === 1) {
+          var password1 = root.querySelector("#sf-password1");
+          var password2 = root.querySelector("#sf-password2");
+          if (password1 && password2 && password1.value !== password2.value) {
+            password2.setCustomValidity("Les mots de passe ne correspondent pas.");
+            password2.reportValidity();
+            password2.addEventListener("input", function () {
+              password2.setCustomValidity("");
+            }, { once: true });
+            return;
+          }
+        }
+        show(current + 1);
+      }
     });
   }
+
+  root.querySelectorAll("[data-sf-inline-next]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      if (next) next.click();
+    });
+  });
 
   if (profile) {
     profile.addEventListener("submit", function (event) {
@@ -339,6 +398,7 @@
       var progress = profile.querySelector("[data-sf-create-progress]");
       if (progress) progress.hidden = false;
       setSubmitStatus("Ouverture de votre cockpit…", false);
+      syncFormFields(form);
       fetch(form.getAttribute("action") || profileUrl, {
         method: "POST",
         body: new FormData(form),

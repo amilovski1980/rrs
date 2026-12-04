@@ -7,7 +7,77 @@
   {% endif %}
 
   <section class="sf-substep" data-sf-substep="0">
-    <h2>Fiche de la société</h2>
+    <h2>Votre compte</h2>
+    <p class="qw-help">Votre email et votre mot de passe. Ils servent à retrouver votre cockpit.</p>
+
+    <div class="form-grid">
+      <div>
+        <label class="qw-label" for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
+        {{ form.email }}
+        {% if form.email.errors %}<p class="error">{{ form.email.errors.0 }}</p>{% endif %}
+      </div>
+    </div>
+
+    <div class="form-grid">
+      <div>
+        <label class="qw-label" for="{{ form.password1.id_for_label }}">{{ form.password1.label }}</label>
+        {{ form.password1 }}
+        {% if form.password1.help_text %}<p class="helptext">{{ form.password1.help_text }}</p>{% endif %}
+        {% if form.password1.errors %}<p class="error">{{ form.password1.errors.0 }}</p>{% endif %}
+      </div>
+      <div>
+        <label class="qw-label" for="{{ form.password2.id_for_label }}">{{ form.password2.label }}</label>
+        {{ form.password2 }}
+        {% if form.password2.errors %}<p class="error">{{ form.password2.errors.0 }}</p>{% endif %}
+      </div>
+    </div>
+
+    <label class="qw-check qw-check--card">
+      {{ form.terms }}
+      <span>
+        <b>J'accepte les conditions</b>
+        <small>{{ form.terms.label }}</small>
+      </span>
+    </label>
+    {% if form.terms.errors %}<p class="error">{{ form.terms.errors.0 }}</p>{% endif %}
+
+    <div class="sf-inline-submit">
+      <button class="qw-primary sf-inline-next" type="button" data-sw-inline-next>Suivant →</button>
+    </div>
+  </section>
+
+  <section class="sf-substep" data-sf-substep="1" hidden>
+    <h2>Votre identité</h2>
+    <p class="qw-help">Vos nom et prénom pour identifier le compte. L'adresse et le téléphone servent aux documents.</p>
+
+    <div class="form-grid">
+      <div>
+        <label class="qw-label" for="{{ form.last_name.id_for_label }}">{{ form.last_name.label }}</label>
+        {{ form.last_name }}
+        {% if form.last_name.errors %}<p class="error">{{ form.last_name.errors.0 }}</p>{% endif %}
+      </div>
+      <div>
+        <label class="qw-label" for="{{ form.first_name.id_for_label }}">{{ form.first_name.label }}</label>
+        {{ form.first_name }}
+        {% if form.first_name.errors %}<p class="error">{{ form.first_name.errors.0 }}</p>{% endif %}
+      </div>
+    </div>
+
+    <label class="qw-label" for="{{ form.address.id_for_label }}">{{ form.address.label }}</label>
+    {{ form.address }}
+    {% if form.address.errors %}<p class="error">{{ form.address.errors.0 }}</p>{% endif %}
+
+    <label class="qw-label" for="{{ form.phone.id_for_label }}">{{ form.phone.label }}</label>
+    {{ form.phone }}
+    {% if form.phone.errors %}<p class="error">{{ form.phone.errors.0 }}</p>{% endif %}
+
+    <div class="sf-inline-submit">
+      <button class="qw-primary sf-inline-next" type="button" data-sw-inline-next>Suivant →</button>
+    </div>
+  </section>
+
+  <section class="sf-substep" data-sf-substep="2" data-sf-company-step hidden>
+    <h2>Votre société</h2>
     <p class="qw-help">La fiche officielle est déjà remplie. Vérifiez la dénomination, le régime et la TVA.</p>
 
     <div class="sf-official">{% include "companies/_official_card.html" %}</div>
@@ -45,56 +115,16 @@
         {% if form.tva.errors %}<p class="error">{{ form.tva.errors.0 }}</p>{% endif %}
       </div>
     </div>
-  </section>
 
-  <section class="sf-substep" data-sf-substep="1" hidden>
-    <h2>Vos coordonnées</h2>
-    <p class="qw-help">Votre nom, votre email et votre téléphone. Ils servent au cockpit et aux documents.</p>
-
-    <div class="form-grid">
-      <div>
-        <label class="qw-label" for="{{ form.last_name.id_for_label }}">{{ form.last_name.label }}</label>
-        {{ form.last_name }}
-        {% if form.last_name.errors %}<p class="error">{{ form.last_name.errors.0 }}</p>{% endif %}
-      </div>
-      <div>
-        <label class="qw-label" for="{{ form.first_name.id_for_label }}">{{ form.first_name.label }}</label>
-        {{ form.first_name }}
-        {% if form.first_name.errors %}<p class="error">{{ form.first_name.errors.0 }}</p>{% endif %}
-      </div>
-    </div>
-
-    <div class="form-grid">
-      <div>
-        <label class="qw-label" for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
-        {{ form.email }}
-        {% if form.email.errors %}<p class="error">{{ form.email.errors.0 }}</p>{% endif %}
-      </div>
-      <div>
-        <label class="qw-label" for="{{ form.phone.id_for_label }}">{{ form.phone.label }}</label>
-        {{ form.phone }}
-        {% if form.phone.errors %}<p class="error">{{ form.phone.errors.0 }}</p>{% endif %}
-      </div>
+    <div class="sf-inline-submit">
+      <button class="qw-primary sf-inline-next" type="button" data-sw-inline-next>Suivant →</button>
     </div>
   </section>
 
-  {% if form.password1 %}
-  <section class="sf-substep" data-sf-substep="2" hidden>
-    <h2>Votre mot de passe</h2>
-    <p class="qw-help">Choisissez un mot de passe pour retrouver votre cockpit. 8 caractères minimum.</p>
-
-    <div class="form-grid">
-      <div>
-        <label class="qw-label" for="{{ form.password1.id_for_label }}">{{ form.password1.label }}</label>
-        {{ form.password1 }}
-        {% if form.password1.errors %}<p class="error">{{ form.password1.errors.0 }}</p>{% endif %}
-      </div>
-      <div>
-        <label class="qw-label" for="{{ form.password2.id_for_label }}">{{ form.password2.label }}</label>
-        {{ form.password2 }}
-        {% if form.password2.errors %}<p class="error">{{ form.password2.errors.0 }}</p>{% endif %}
-      </div>
-    </div>
+  <section class="sf-substep" data-sf-substep="3" hidden>
+    <h2>Confirmation</h2>
+    <p class="qw-help">Vérifiez les informations, puis ouvrez votre cockpit.</p>
+    <div class="qw-recap" data-signup-recap></div>
 
     <div class="sf-inline-submit">
       <button class="qw-primary" type="submit">
@@ -107,5 +137,4 @@
       <p>Création de votre cockpit… Cela peut prendre quelques instants.</p>
     </div>
   </section>
-  {% endif %}
 </form>

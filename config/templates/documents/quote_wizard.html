@@ -26,39 +26,20 @@
         <div class="qw-steps">
           <section class="qw-step" data-qw-panel="1" data-wizard-step data-step-label="Le client">
             <h2>Le client</h2>
-            <p class="qw-help">Choisissez une fiche existante ou saisissez un nom. La fiche sera créée à l'enregistrement si besoin.</p>
+            <p class="qw-help">Saisissez le nom du client. La fiche sera créée à l'enregistrement si besoin.</p>
 
-            <label class="qw-label" for="{{ form.client.id_for_label }}">Client enregistré</label>
-            {{ form.client }}
+            <div hidden>
+              {{ form.client }}
+              {{ form.project }}
+              {{ form.client_siren }}
+              {{ form.client_address }}
+              {{ form.client_tva_intra }}
+            </div>
 
             <label class="qw-label" for="{{ form.client_name.id_for_label }}">Nom du client *</label>
             {{ form.client_name }}
             <input type="hidden" name="client_autocreate" value="1">
             {% if form.client_name.errors %}<p class="error">{{ form.client_name.errors.0 }}</p>{% endif %}
-
-            {% if company.clients.all %}
-            <p class="qw-label qw-label--small">Clients récents</p>
-            <div class="qw-client-list">
-              {% for client in company.clients.all|slice:":6" %}
-              <button class="qw-client" type="button" data-client-card
-                      data-fill-id="{{ client.id }}"
-                      data-fill-name="{{ client.name }}"
-                      data-fill-siren="{{ client.siren }}"
-                      data-fill-tva="{{ client.tva_intra }}">
-                <b>{{ client.name }}</b>
-                <span>{% if client.siren %}SIREN {{ client.siren }}{% endif %}</span>
-              </button>
-              {% endfor %}
-            </div>
-            {% endif %}
-
-            <details class="qw-advanced" data-invoice-advanced>
-              <summary>Options du devis</summary>
-              <div class="qw-grid2">
-                <div><label class="qw-label" for="{{ form.project.id_for_label }}">{{ form.project.label }}</label>{{ form.project }}</div>
-                <div><label class="qw-label" for="{{ form.client_siren.id_for_label }}">{{ form.client_siren.label }}</label>{{ form.client_siren }}</div>
-              </div>
-            </details>
           </section>
 
           <section class="qw-step" data-qw-panel="2" data-wizard-step data-step-label="Validité" hidden>
@@ -166,5 +147,5 @@
 {% endblock %}
 {% block scripts %}
 <script src="{% static 'js/invoice-lines.js' %}?v=2026.11.16.7" defer></script>
-<script src="{% static 'js/invoice-wizard.js' %}?v=2026.12.5" defer></script>
+<script src="{% static 'js/invoice-wizard.js' %}?v=2026.12.6" defer></script>
 {% endblock %}

@@ -81,6 +81,15 @@ class SignupProfileForm(CompanyProfileForm):
         max_length=80,
         error_messages={"required": "Indiquez votre prénom."},
     )
+    address = forms.CharField(
+        label="Adresse",
+        max_length=255,
+        error_messages={"required": "Indiquez votre adresse."},
+    )
+    terms = forms.BooleanField(
+        label="J'accepte les conditions générales et la politique de confidentialité",
+        error_messages={"required": "Vous devez accepter les conditions pour continuer."},
+    )
     password1 = forms.CharField(
         label="Mot de passe",
         widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}),
@@ -233,12 +242,14 @@ def _wizard_initial(data: dict, user) -> dict:
         "phone": "",
         "first_name": "",
         "last_name": "",
+        "address": "",
     }
     if user is not None and user.is_authenticated:
         initial["email"] = user.email
         initial["phone"] = user.phone or ""
         initial["first_name"] = user.first_name or ""
         initial["last_name"] = user.last_name or ""
+        initial["address"] = getattr(user, "address", "") or ""
     return initial
 
 
@@ -257,6 +268,7 @@ def _build_payload(data: dict, cleaned: dict, fetched_at: str) -> dict:
         "exercice_debut": cleaned["exercice_debut"].isoformat(),
         "first_name": (cleaned.get("first_name") or "").strip()[:80],
         "last_name": (cleaned.get("last_name") or "").strip()[:80],
+        "user_address": (cleaned.get("address") or "").strip()[:255],
         "date_creation": data.get("date_creation") or "",
         "etat": data.get("etat") or "",
         "tranche_effectifs": data.get("tranche_effectifs") or "",
@@ -281,12 +293,16 @@ def _apply_names(user, payload: dict):
     updates = []
     first_name = (payload.get("first_name") or "").strip()[:80]
     last_name = (payload.get("last_name") or "").strip()[:80]
+    address = (payload.get("user_address") or "").strip()[:255]
     if first_name and not (user.first_name or "").strip():
         user.first_name = first_name
         updates.append("first_name")
     if last_name and not (user.last_name or "").strip():
         user.last_name = last_name
         updates.append("last_name")
+    if address and not (getattr(user, "address", "") or "").strip():
+        user.address = address
+        updates.append("address")
     if updates:
         user.save(update_fields=updates)
 
@@ -423,6 +439,17 @@ def signup_wizard(request):
     """Confirme la fiche officielle, l'email, le téléphone et le régime."""
     lookup = request.session.get(SIGNUP_SESSION_KEY)
     if not lookup or not lookup.get("siren"):
+        if request.method == "GET":
+            return render(
+                request,
+                themed_template(request, "companies/signup_flow.html"),
+                {
+                    "query": "",
+                    "results": [],
+                    "error_message": "",
+                    "verification_enabled": settings.SIGNUP_VERIFICATION_ENABLED,
+                },
+            )
         return themed_redirect(request, "landing")
     data = lookup.get("data") or {}
     siren = lookup["siren"]

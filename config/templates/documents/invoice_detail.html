@@ -12,7 +12,10 @@
   <details class="page-actions">
     <summary class="btn btn-primary actions-summary">Actions</summary>
     <div class="actions-list">
-      <a class="btn btn-primary" href="{% url 'invoice_pdf' invoice.id %}?societe={{ company.id }}">Télécharger le PDF</a>
+      <button class="btn btn-primary" type="button" data-share-pdf
+              data-pdf-url="{% url 'invoice_pdf' invoice.id %}?societe={{ company.id }}"
+              data-pdf-name="facture-{{ invoice.number }}.pdf">Partager la facture</button>
+      <a class="btn btn-ghost" href="{% url 'invoice_pdf' invoice.id %}?societe={{ company.id }}">Télécharger le PDF</a>
       <a class="btn btn-ghost" href="{% url 'invoice_einvoicing' invoice.id %}?societe={{ company.id }}">Facture électronique (Factur-X)</a>
       <form method="post" action="{% url 'invoice_email' invoice.id %}?societe={{ company.id }}">
         {% csrf_token %}
@@ -27,6 +30,15 @@
     </div>
   </details>
 </div>
+
+{% if request.GET.share %}
+<div class="share-banner" role="status">
+  <span><b>Facture prête.</b> Partagez le PDF avec le client ou enregistrez-le sur votre téléphone.</span>
+  <button class="btn btn-primary" type="button" data-share-pdf
+          data-pdf-url="{% url 'invoice_pdf' invoice.id %}?societe={{ company.id }}"
+          data-pdf-name="facture-{{ invoice.number }}.pdf">Partager la facture</button>
+</div>
+{% endif %}
 
 {% if company.invoice_layout or company.invoice_theme %}
 <p class="micro" data-style-status style="margin:0 0 12px">

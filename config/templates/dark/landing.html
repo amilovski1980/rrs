@@ -30,8 +30,9 @@
         </form>
         <p class="help">Annuaire public des entreprises. Rien n'est enregistré tant que vous n'avez pas confirmé la fiche.</p>
         <p class="hero-links">
+          <a class="btn btn-ghost btn-sm" href="{{ public_dark_prefix }}{% url 'magic_link_request' %}">Connexion</a>
+          <a class="btn btn-primary btn-sm" href="{{ public_dark_prefix }}{% url 'signup_wizard' %}">Inscription</a>
           <a class="btn btn-white btn-sm" href="{{ public_dark_prefix }}{% url 'demo_login' %}">Essayer la démo</a>
-          <a class="btn btn-ghost btn-sm" href="{{ public_dark_prefix }}{% url 'magic_link_request' %}">J'ai déjà un compte</a>
         </p>
       </div>
       <p class="micro">{{ pricing_trial_line }}</p>

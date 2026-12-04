@@ -13,6 +13,8 @@
 <div class="card">
   <form class="form-stack" method="post" data-invoice-form data-mobile-wizard data-wizard-mode="always" data-wizard-desktop="1" data-wizard-title="Nouveau devis">
     {% csrf_token %}
+    {{ form.client_address }}
+    {{ form.client_tva_intra }}
     {% if form.non_field_errors %}<ul class="form-errors">{% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
 
     <!-- ÉTAPE 1 : CLIENT -->
