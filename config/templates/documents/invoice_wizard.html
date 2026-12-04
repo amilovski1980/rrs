@@ -34,19 +34,6 @@
             {{ form.client_address }}
             <input type="hidden" name="client_autocreate" value="1">
             {% if form.client_name.errors %}<p class="error">{{ form.client_name.errors.0 }}</p>{% endif %}
-
-            <details class="qw-advanced" data-invoice-advanced>
-              <summary>Options de facturation</summary>
-              <div class="qw-grid2">
-                <div><label class="qw-label" for="{{ form.project.id_for_label }}">{{ form.project.label }}</label>{{ form.project }}</div>
-                <div><label class="qw-label" for="{{ form.client_siren.id_for_label }}">{{ form.client_siren.label }}</label>{{ form.client_siren }}</div>
-              </div>
-              <label class="qw-label" for="{{ form.client_tva_intra.id_for_label }}">{{ form.client_tva_intra.label }}</label>
-              {{ form.client_tva_intra }}
-              <label class="qw-check">{{ form.reverse_charge }} <span>{{ form.reverse_charge.label }}</span></label>
-              <label class="qw-label" for="{{ form.vat_exemption_reason.id_for_label }}">{{ form.vat_exemption_reason.label }}</label>
-              {{ form.vat_exemption_reason }}
-            </details>
           </section>
 
           <section class="qw-step" data-qw-panel="2" data-wizard-step data-step-label="Dates et numéro" hidden>
@@ -73,6 +60,19 @@
               <button type="button" class="qw-chip" data-qw-due="eom">Fin de mois</button>
             </div>
             {% if form.due_date.errors %}<p class="error">{{ form.due_date.errors.0 }}</p>{% endif %}
+
+            <details class="qw-advanced" data-invoice-advanced>
+              <summary>Options de facturation</summary>
+              <div class="qw-grid2">
+                <div><label class="qw-label" for="{{ form.project.id_for_label }}">{{ form.project.label }}</label>{{ form.project }}</div>
+                <div><label class="qw-label" for="{{ form.client_siren.id_for_label }}">{{ form.client_siren.label }}</label>{{ form.client_siren }}</div>
+              </div>
+              <label class="qw-label" for="{{ form.client_tva_intra.id_for_label }}">{{ form.client_tva_intra.label }}</label>
+              {{ form.client_tva_intra }}
+              <label class="qw-check">{{ form.reverse_charge }} <span>{{ form.reverse_charge.label }}</span></label>
+              <label class="qw-label" for="{{ form.vat_exemption_reason.id_for_label }}">{{ form.vat_exemption_reason.label }}</label>
+              {{ form.vat_exemption_reason }}
+            </details>
           </section>
 
           <section class="qw-step" data-qw-panel="3" data-wizard-step data-step-label="Les prestations" hidden>
