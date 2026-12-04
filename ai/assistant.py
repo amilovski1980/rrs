@@ -119,7 +119,8 @@ def instructions_for(user, company):
         "Pour une facture, appelle draft_invoice dès que tu as le client et le montant : "
         "l'écran affiche la saisie en direct, champ par champ. "
         "Dis les valeurs à voix haute pendant qu'elles s'écrivent. "
-        "Une facture rédigée reste un brouillon : ne l'émets pas toi-même. "
+        "Une facture rédigée est préparée pendant la dictée ; l'utilisateur la crée "
+  "avec le bouton « Créer la facture ». Ne l'émets pas toi-même."
         "Pour un nouveau client, appelle draft_client : cela crée seulement un brouillon "
         "à valider par un humain, jamais une fiche client définitive. "
         "Tu ne valides jamais une écriture ni un client sans un oui clair : "
@@ -257,9 +258,9 @@ TOOLS = [
         "type": "function",
         "name": "draft_invoice",
         "description": (
-            "Rédige un brouillon de facture avec une ou plusieurs lignes. À appeler dès "
+            "Rédige une facture avec une ou plusieurs lignes. À appeler dès "
             "que le client et les montants sont connus. Utilise de préférence un produit "
-            "du catalogue via lines[].product_id. N'émet pas la facture."
+            "du catalogue via lines[].product_id. La facture est créée quand l'utilisateur valide."
         ),
         "parameters": {
             "type": "object",
@@ -362,7 +363,7 @@ TOOLS = [
         "type": "function",
         "name": "update_draft_invoice",
         "description": (
-            "Modifie un brouillon de facture déjà créé : client, SIREN, montant HT, "
+            "Modifie la facture en cours de rédaction : client, SIREN, montant HT, "
             "taux de TVA ou désignation de la prestation. Relis ensuite les valeurs "
             "modifiées à voix haute, champs par champs."
         ),

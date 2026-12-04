@@ -616,12 +616,12 @@
           liveBox.setAttribute("data-live-draft-id", String(invoice.id || ""));
           liveTimer = window.setInterval(paintLive, 48);
         }
-        /* Le brouillon existe : la relecture plein écran est prête à être
-           validée. Valider ouvre le brouillon (et termine l'appel). */
+        /* La facture rédigée est prête : le bouton la crée et l'émet. */
         var validate = document.querySelector("[data-live-validate]");
         if (validate) {
           validate.removeAttribute("hidden");
           validate.href = themePath(invoice.url);
+          validate.setAttribute("data-invoice-id", String(invoice.id || ""));
         }
       }
       if (!invoice || !link) return;
@@ -1383,6 +1383,31 @@
           window.clearInterval(liveTimer);
           liveTimer = null;
         }
+      });
+    }
+    var validate = document.querySelector("[data-live-validate]");
+    if (validate && validate.dataset.issueWired !== "1") {
+      validate.dataset.issueWired = "1";
+      validate.addEventListener("click", function (event) {
+        var invoiceId = validate.getAttribute("data-invoice-id");
+        if (!invoiceId) return;
+        event.preventDefault();
+        var csrf = document.querySelector("[name=csrfmiddlewaretoken]");
+        var issueUrl = themePath("/factures/" + invoiceId + "/emettre/");
+        validate.textContent = "Création…";
+        fetch(issueUrl, {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "X-CSRFToken": csrf ? csrf.value : "" },
+        })
+          .then(function (response) {
+            window.location.href = response.redirected
+              ? response.url
+              : themePath("/factures/" + invoiceId + "/");
+          })
+          .catch(function () {
+            window.location.href = themePath("/factures/" + invoiceId + "/");
+          });
       });
     }
     var timer = null;
