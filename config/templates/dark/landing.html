@@ -26,7 +26,10 @@
         <form class="siren-box" action="{{ public_dark_prefix }}{% url 'company_search' %}" method="get" role="search">
           <label class="sr-only" for="company-query">Nom, SIREN ou SIRET</label>
           <input id="company-query" name="q" maxlength="80" placeholder="Nom, SIREN ou SIRET" aria-label="Nom de société, SIREN ou SIRET" autocomplete="organization">
-          <button class="btn btn-gradient" type="submit">Rechercher</button>
+          <button class="btn btn-gradient siren-submit" type="submit" aria-label="Rechercher">
+          {% include "partials/icon.html" with name="search" %}
+          <span class="search-btn-label">Rechercher</span>
+        </button>
         </form>
         <p class="help">Annuaire public des entreprises. Rien n'est enregistré tant que vous n'avez pas confirmé la fiche.</p>
         <p class="hero-links">
