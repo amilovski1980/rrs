@@ -624,11 +624,22 @@ def invoice_wizard(request):
                     day_of_month=day,
                     next_run=next_monthly_run(day),
                 )
-        messages.success(request, "Brouillon enregistré. Émettez la facture pour la numéroter.")
+        if invoice.status == "draft":
+            try:
+                issue_invoice(invoice)
+            except Exception:
+                logger.exception("Émission automatique impossible pour la facture %s", invoice.pk)
+                messages.warning(
+                    request,
+                    "La facture a été créée mais n'a pas pu être numérotée. "
+                    "Vérifiez la période comptable puis émettez-la depuis sa fiche.",
+                )
+            else:
+                messages.success(request, f"Facture {invoice.number} créée et numérotée.")
         if recurring_enabled:
             messages.success(
                 request,
-                "Facturation mensuelle activée : un brouillon sera généré chaque mois.",
+                "Facturation mensuelle activée : une facture sera préparée chaque mois.",
             )
         next_action = (request.POST.get("next_action") or "save").strip()
         if next_action == "pdf":

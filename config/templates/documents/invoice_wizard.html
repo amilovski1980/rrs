@@ -12,7 +12,7 @@
       <span>Étape <b data-qw-step-label>1</b> sur 5</span>
       <span class="qw-bar" aria-hidden="true"><i data-qw-bar></i></span>
     </div>
-    <span class="qw-saved" data-qw-saved>Brouillon local</span>
+    <span class="qw-saved" data-qw-saved>Facture en cours</span>
   </header>
 
   <form method="post" class="qw-form invoice-form" data-invoice-form data-qw-form data-mobile-wizard data-wizard-mode="always" data-wizard-title="Nouvelle facture" data-preview-url="{% url 'invoice_preview_form' %}?societe={{ company.id }}">
@@ -147,14 +147,14 @@
 
           <section class="qw-step" data-qw-panel="5" data-wizard-step data-step-label="Validation" hidden>
             <h2>Validation</h2>
-            <p class="qw-help">Vérifiez le récapitulatif, puis enregistrez le brouillon. Vous pourrez ensuite l'envoyer ou télécharger le PDF depuis la fiche.</p>
+            <p class="qw-help">Vérifiez le récapitulatif. La facture sera créée et numérotée immédiatement, puis vous pourrez l'envoyer ou la partager.</p>
             <div class="qw-recap" data-qw-recap></div>
             <div class="qw-final-actions">
-              <button class="qw-primary" type="submit" name="next_action" value="save">Enregistrer le brouillon</button>
+              <button class="qw-primary" type="submit" name="next_action" value="save">Créer la facture</button>
               <button class="qw-secondary" type="submit" name="next_action" value="email">Envoyer par e-mail</button>
               <button class="qw-secondary" type="submit" name="next_action" value="share">Partager la facture</button>
             </div>
-            <p class="qw-muted qw-small">L'envoi et le PDF utilisent les workflows existants, après création du brouillon.</p>
+            <p class="qw-muted qw-small">La facture est enregistrée et numérotée dès sa création.</p>
           </section>
         </div>
 
