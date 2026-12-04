@@ -19,8 +19,10 @@ html[data-theme="dark"] {
   --ds-primary-ink: #09090b;
   --ds-secondary: #141416;
   --ds-secondary-ink: #f5f5f6;
-  --ds-line: rgba(255, 255, 255, 0.14);
-  --ds-line-strong: rgba(255, 255, 255, 0.24);
+  --ds-line: #000000;
+  --ds-line-strong: #08080a;
+  --line: #000000;
+  --line-2: #08080a;
 }
 
 :root,
@@ -678,6 +680,38 @@ form[method="get"] .btn {
   .qw-final-actions { grid-template-columns: 1fr; }
 }
 
+/* Cockpit : deux KPI (CA et bénéfice) + tableau récapitulatif. */
+.cockpit-kpis {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.cockpit-stats-table th {
+  width: 55%;
+  padding: 10px 18px;
+  background: transparent;
+  color: var(--ink-2, #d4d4d8);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  text-align: left;
+}
+.cockpit-stats-table td {
+  padding: 10px 18px;
+  font-weight: 650;
+  text-align: right;
+  white-space: nowrap;
+}
+.cockpit-stats-table tr:last-child th,
+.cockpit-stats-table tr:last-child td { border-bottom: 0; }
+
+@media (max-width: 767px) {
+  .cockpit-kpis { gap: 10px; }
+  .cockpit-stats-table th,
+  .cockpit-stats-table td { padding: 9px 12px; font-size: 12.5px; }
+}
+
 /* Cockpit et trésorerie : KPI sur 2 colonnes en mobile. */
 @media (max-width: 767px) {
   .cockpit-kpis,
@@ -741,10 +775,10 @@ form[method="get"] .btn {
 /* Mobile : contours plus discrets et fond plus profond, proche du rendu PC. */
 @media (max-width: 767px) {
   html[data-theme="dark"] {
-    --line: rgba(255, 255, 255, 0.07);
-    --line-2: rgba(255, 255, 255, 0.13);
-    --ds-line: rgba(255, 255, 255, 0.07);
-    --ds-line-strong: rgba(255, 255, 255, 0.13);
+    --line: #000000;
+    --line-2: #08080a;
+    --ds-line: #000000;
+    --ds-line-strong: #08080a;
     --bg: #000000;
     --surface: #0a0a0b;
     --card: #0c0c0e;
@@ -762,15 +796,15 @@ form[method="get"] .btn {
   html[data-theme="dark"] .client-search,
   html[data-theme="dark"] .ticket-filters,
   html[data-theme="dark"] .auth-card {
-    border-color: rgba(255, 255, 255, 0.06) !important;
+    border-color: #000000 !important;
   }
   html[data-theme="dark"] .btn-ghost,
   html[data-theme="dark"] .qw-secondary {
-    border-color: rgba(255, 255, 255, 0.12) !important;
+    border-color: #08080a !important;
   }
   html[data-theme="dark"] table th,
   html[data-theme="dark"] table td {
-    border-color: rgba(255, 255, 255, 0.06);
+    border-color: #000000;
   }
 }
 

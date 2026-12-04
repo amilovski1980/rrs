@@ -34,7 +34,7 @@
   <link rel="stylesheet" href="{% static 'css/liquid-glass.css' %}?v=2026.11.28.1">
   {% if not request.dark_ui %}<link rel="stylesheet" href="{% static 'css/light-app.css' %}?v=2026.11.28.1">{% endif %}
   {% block extra_head %}{% endblock %}
-  <link rel="stylesheet" href="{% static 'css/design-system.css' %}?v=2026.12.51">
+  <link rel="stylesheet" href="{% static 'css/design-system.css' %}?v=2026.12.54">
 </head>
 <body>
 {% block body_open %}{% endblock %}
@@ -173,9 +173,6 @@
     <a class="side-link {% block nav_invoices %}{% endblock %}{% if forfait.locks.invoices %} is-locked{% endif %}" href="{% if forfait.locks.invoices %}{% url 'plan_upgrade' %}{% else %}{% url 'invoices' %}{% endif %}" {% if forfait.locks.invoices %}title="Mettre à jour le forfait"{% endif %}>
       <span class="side-ico">{% include "partials/icon.html" with name="receipt" %}</span> Factures
       {% if forfait.locks.invoices %}<span class="lock-pill">Mettre à jour le forfait</span>{% endif %}
-    </a>
-    <a class="side-link" href="{% url 'invoice_wizard' %}{% if top_company %}?societe={{ top_company.id }}{% endif %}">
-      <span class="side-ico">{% include "partials/icon.html" with name="ai" %}</span> Facture wizard
     </a>
     <a class="side-link {% block nav_recurrences %}{% endblock %}" href="{% url 'invoice_recurrences' %}{% if top_company %}?societe={{ top_company.id }}{% endif %}">
       <span class="side-ico">{% include "partials/icon.html" with name="arrow" %}</span> Factures récurrentes

@@ -68,7 +68,7 @@
 {% endif %}
 
 {% if selected and figures %}
-<div class="grid g3 cockpit-kpis" style="margin-bottom:22px">
+<div class="grid cockpit-kpis" style="margin-bottom:22px">
   <div class="kpi">
     <div class="l">Chiffre d'affaires</div>
     <div class="v">{{ figures.revenue|floatformat:2 }} €</div>
@@ -78,21 +78,32 @@
     </div>
   </div>
   <div class="kpi">
-    <div class="l">Clients</div>
-    <div class="v">{{ figures.clients|floatformat:2 }} €</div>
-    <div class="d">Solde du compte 411</div>
-    <div class="kpi-spark kpi-spark-clients" role="img" aria-label="Tendance du solde clients sur 6 mois">
-      {% for h in figures.trend.clients_spark %}<i style="height: {{ h }}%"></i>{% endfor %}
+    <div class="l">Bénéfice</div>
+    <div class="v">{{ figures.profit|floatformat:2 }} €</div>
+    <div class="d">Produits moins charges</div>
+    <div class="kpi-spark kpi-spark-profit" role="img" aria-label="Tendance du bénéfice sur 6 mois">
+      {% for h in figures.trend.profit_spark %}<i style="height: {{ h }}%"></i>{% endfor %}
     </div>
   </div>
-  <div class="kpi">
-    <div class="l">TVA nette</div>
-    <div class="v">{{ figures.vat_net|floatformat:2 }} €</div>
-    <div class="d">{% if figures.balanced %}Balance équilibrée{% else %}Écart de balance{% endif %} · {{ figures.entries_count }} écriture{{ figures.entries_count|pluralize }}</div>
-    <div class="kpi-spark kpi-spark-vat" role="img" aria-label="Tendance de la TVA nette sur 6 mois">
-      {% for h in figures.trend.vat_spark %}<i style="height: {{ h }}%"></i>{% endfor %}
-    </div>
+</div>
+
+<div class="card card-tight cockpit-stats" style="margin-bottom:22px">
+  <div class="card-head">
+    <h3>Toutes les statistiques</h3>
+    <span class="badge">Temps réel</span>
   </div>
+  <table class="cockpit-stats-table">
+    <tbody>
+      <tr><th scope="row">Chiffre d'affaires</th><td class="num">{{ figures.revenue|floatformat:2 }} €</td></tr>
+      <tr><th scope="row">Bénéfice</th><td class="num">{{ figures.profit|floatformat:2 }} €</td></tr>
+      <tr><th scope="row">Charges</th><td class="num">{{ figures.expenses|floatformat:2 }} €</td></tr>
+      <tr><th scope="row">Clients (compte 411)</th><td class="num">{{ figures.clients|floatformat:2 }} €</td></tr>
+      <tr><th scope="row">TVA nette</th><td class="num">{{ figures.vat_net|floatformat:2 }} €</td></tr>
+      <tr><th scope="row">Écritures validées</th><td class="num">{{ figures.entries_count }}</td></tr>
+      <tr><th scope="row">Brouillons</th><td class="num">{{ figures.drafts }}</td></tr>
+      <tr><th scope="row">Balance</th><td class="num">{% if figures.balanced %}Équilibrée{% else %}Écart de balance{% endif %}</td></tr>
+    </tbody>
+  </table>
 </div>
 
 <div class="grid g2" style="align-items:start">

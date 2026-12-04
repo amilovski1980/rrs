@@ -51,7 +51,7 @@ def _monthly_trends(company):
     )
 
     buckets = {
-        key: {"revenue": ZERO, "vat_collected": ZERO, "vat_deductible": ZERO, "clients": ZERO}
+        key: {"revenue": ZERO, "vat_collected": ZERO, "vat_deductible": ZERO, "clients": ZERO, "expenses": ZERO}
         for key in months
     }
     aggregates = (
@@ -75,6 +75,8 @@ def _monthly_trends(company):
         credit = _money(row["credit"])
         if code.startswith("7"):
             bucket["revenue"] += credit - debit
+        elif code.startswith("6"):
+            bucket["expenses"] += debit - credit
         elif code.startswith("44571"):
             bucket["vat_collected"] += credit - debit
         elif code.startswith("44566"):
@@ -83,6 +85,9 @@ def _monthly_trends(company):
             bucket["clients"] += debit - credit
 
     revenue = [buckets[key]["revenue"] for key in months]
+    profit = [
+        buckets[key]["revenue"] - buckets[key]["expenses"] for key in months
+    ]
     vat_net = [
         buckets[key]["vat_collected"] - buckets[key]["vat_deductible"] for key in months
     ]
@@ -94,9 +99,11 @@ def _monthly_trends(company):
     return {
         "labels": [date(year, month, 1).strftime("%b") for year, month in months],
         "revenue": revenue,
+        "profit": profit,
         "vat_net": vat_net,
         "clients": clients,
         "revenue_spark": _spark_heights(revenue),
+        "profit_spark": _spark_heights(profit),
         "vat_spark": _spark_heights(vat_net),
         "clients_spark": _spark_heights(clients),
     }
@@ -135,6 +142,7 @@ def balance_rows(company):
 def cockpit_figures(company):
     rows, total_debit, total_credit = balance_rows(company)
     revenue = ZERO
+    expenses = ZERO
     vat_collected = ZERO
     vat_deductible = ZERO
     clients = ZERO
@@ -142,6 +150,8 @@ def cockpit_figures(company):
         code = row["code"]
         if code.startswith("7"):
             revenue += row["credit"] - row["debit"]
+        elif code.startswith("6"):
+            expenses += row["debit"] - row["credit"]
         elif code.startswith("44571"):
             vat_collected += row["credit"] - row["debit"]
         elif code.startswith("44566"):
@@ -156,6 +166,8 @@ def cockpit_figures(company):
     drafts = JournalEntry.objects.filter(company=company, validated=False).count()
     return {
         "revenue": revenue,
+        "expenses": expenses,
+        "profit": revenue - expenses,
         "vat_net": vat_collected - vat_deductible,
         "clients": clients,
         "entries_count": JournalEntry.objects.filter(company=company, validated=True).count(),
