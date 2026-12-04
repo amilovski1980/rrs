@@ -506,6 +506,18 @@ form[method="get"] .btn {
   }
 }
 
+/* Icônes SVG : même rendu sur les pages publiques et dans l'app. */
+.icon {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: 0 0 auto;
+}
+
 /* Barre de recherche du landing : bouton compact à côté du champ, loupe sur téléphone. */
 .siren-box { align-items: center; flex-direction: row !important; }
 .siren-box .btn {
