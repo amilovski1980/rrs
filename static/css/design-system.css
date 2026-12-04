@@ -363,6 +363,35 @@ body { overflow-x: clip; }
 }
 .client-suggest .client-suggest-row { padding: 10px 12px; }
 
+/* Fiche sélectionnée : le user vérifie la société avant de continuer. */
+.client-selected {
+  margin: 10px 0 0;
+  padding: 12px 14px;
+  border: 1px solid var(--ds-line) !important;
+  border-radius: 14px;
+  background: var(--surface, #fff);
+  color: var(--ink, #111827);
+  font-size: 13px;
+}
+.client-selected-kicker {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--muted, #6b7280);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.client-selected strong { display: block; font-size: 14.5px; font-weight: 650; }
+.client-selected-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-top: 5px;
+  color: var(--muted, #6b7280);
+  font-size: 12.5px;
+}
+
 /* Synthèse factures : 3 colonnes alignées, même sur mobile. */
 .inv-dash-kpis,
 .inv-dash-cards {
@@ -378,8 +407,7 @@ body { overflow-x: clip; }
 
 /* Toutes les barres d'actions : boutons de même largeur, bords alignés. */
 @media (max-width: 900px) {
-  .page-head > div.page-actions,
-  .page-head > a.page-actions {
+  .page-head > div.page-actions {
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     gap: 8px !important;
@@ -387,8 +415,7 @@ body { overflow-x: clip; }
     margin: 8px 0 0 !important;
     padding: 0 !important;
   }
-  .page-head > div.page-actions > *,
-  .page-head > a.page-actions {
+  .page-head > div.page-actions > * {
     width: 100% !important;
     min-width: 0;
     justify-content: center;
@@ -396,6 +423,17 @@ body { overflow-x: clip; }
   }
   .page-head > div.page-actions > :last-child:nth-child(odd) {
     grid-column: 1 / -1;
+  }
+  .page-head > a.page-actions {
+    display: flex !important;
+    width: 100% !important;
+    min-height: var(--ds-btn-h);
+    margin: 8px 0 0 !important;
+    padding: 0 18px !important;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-align: center;
   }
   .page-head details.page-actions {
     position: static !important;

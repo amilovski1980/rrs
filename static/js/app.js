@@ -1754,6 +1754,11 @@
     var field = document.getElementById("id_client_name");
     if (!field || field._clientSuggest) return;
     field._clientSuggest = true;
+    var notifyField = function (element) {
+      if (!element) return;
+      element.dispatchEvent(new Event("input", { bubbles: true }));
+      element.dispatchEvent(new Event("change", { bubbles: true }));
+    };
     var box = document.createElement("div");
     box.className = "client-suggest";
     box.hidden = true;
@@ -1766,6 +1771,57 @@
     }
     var timer = null;
     var lastQuery = "";
+    var selectedCard = null;
+
+    function ensureSelectedCard() {
+      if (selectedCard && document.body.contains(selectedCard)) return selectedCard;
+      selectedCard = document.createElement("div");
+      selectedCard.className = "client-selected";
+      selectedCard.hidden = true;
+      box.insertAdjacentElement("afterend", selectedCard);
+      return selectedCard;
+    }
+
+    function clearSelected() {
+      if (selectedCard) selectedCard.hidden = true;
+    }
+
+    function renderSelected(data) {
+      var card = ensureSelectedCard();
+      card.textContent = "";
+      var kicker = document.createElement("span");
+      kicker.className = "client-selected-kicker";
+      kicker.textContent = "Fiche sélectionnée";
+      var title = document.createElement("strong");
+      title.textContent = data.name || "";
+      card.appendChild(kicker);
+      card.appendChild(title);
+      var meta = document.createElement("div");
+      meta.className = "client-selected-meta";
+      [
+        data.siren ? "SIREN " + data.siren : "",
+        data.tva ? "TVA " + data.tva : "",
+        data.address || "",
+      ].filter(Boolean).forEach(function (value) {
+        var item = document.createElement("span");
+        item.textContent = value;
+        meta.appendChild(item);
+      });
+      if (meta.children.length) card.appendChild(meta);
+      card.hidden = false;
+    }
+
+    function resetSelection() {
+      field.removeAttribute("data-selected-label");
+      ["id_client", "id_client_siren", "id_client_tva_intra", "id_client_address"].forEach(function (id) {
+        var input = document.getElementById(id);
+        if (input && input.value) {
+          input.value = "";
+          notifyField(input);
+        }
+      });
+      clearSelected();
+    }
 
     var positionBox = function () {
       if (!box.classList.contains("is-mobile") || box.hidden) return;
@@ -1815,32 +1871,39 @@
         if (meta.textContent) row.appendChild(meta);
         row.addEventListener("click", function () {
           field.value = row.getAttribute("data-label");
-          notify(field);
+          notifyField(field);
           var sirenValue = row.getAttribute("data-siren");
           var sirenField = document.getElementById("id_client_siren");
           if (sirenValue && sirenField) {
             sirenField.value = sirenValue.slice(0, 9);
-            notify(sirenField);
+            notifyField(sirenField);
           }
           var clientId = row.getAttribute("data-id");
           var clientSelect = document.getElementById("id_client");
           if (clientId && clientSelect) {
             clientSelect.value = clientId;
-            notify(clientSelect);
+            notifyField(clientSelect);
           }
           var tvaValue = row.getAttribute("data-tva");
           var tvaField = document.getElementById("id_client_tva_intra");
           if (tvaValue && tvaField) {
             tvaField.value = tvaValue;
-            notify(tvaField);
+            notifyField(tvaField);
           }
           var addressValue = row.getAttribute("data-address");
           var addressField = document.getElementById("id_client_address");
           if (addressValue && addressField) {
             addressField.value = addressValue;
-            notify(addressField);
+            notifyField(addressField);
           }
           box.hidden = true;
+          field.setAttribute("data-selected-label", field.value.trim());
+          renderSelected({
+            name: row.getAttribute("data-label") || field.value.trim(),
+            siren: row.getAttribute("data-siren") || "",
+            tva: row.getAttribute("data-tva") || "",
+            address: row.getAttribute("data-address") || "",
+          });
         });
         box.appendChild(row);
       });
@@ -1911,6 +1974,8 @@
     };
 
     field.addEventListener("input", function () {
+      var chosen = field.getAttribute("data-selected-label") || "";
+      if (chosen && field.value.trim() !== chosen) resetSelection();
       window.clearTimeout(timer);
       timer = window.setTimeout(run, 280);
     });
