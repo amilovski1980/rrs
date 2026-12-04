@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Nouveau devis — assistant{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/invoice-wizard.css' %}?v=2026.12.17">
+{% endblock %}
+{% block content %}
+<div class="qw" data-qw data-date-label="Validité" data-draft-key="rrs-quote-wizard-draft">
+  <header class="qw-head">
+    <a class="qw-close" href="{% url 'quotes' %}?societe={{ company.id }}" aria-label="Quitter l'assistant">×</a>
+    <div class="qw-progress">
+      <span>Étape <b data-qw-step-label>1</b> sur 4</span>
+      <span class="qw-bar" aria-hidden="true"><i data-qw-bar></i></span>
+    </div>
+    <span class="qw-saved" data-qw-saved>Brouillon local</span>
+  </header>
+
+  <form method="post" class="qw-form invoice-form" data-invoice-form data-qw-form data-mobile-wizard data-wizard-mode="always" data-wizard-title="Nouveau devis" data-preview-url="{% url 'quote_preview_form' %}?societe={{ company.id }}">
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+    <ul class="form-errors">{% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}</ul>
+    {% endif %}
+
+    <div class="qw-split">
+      <section class="qw-left" aria-label="Saisie du devis">
+        <div class="qw-steps">
+          <section class="qw-step" data-qw-panel="1" data-wizard-step data-step-label="Le client">
+            <h2>Le client</h2>
+            <p class="qw-help">Choisissez une fiche existante ou saisissez un nom. La fiche sera créée à l'enregistrement si besoin.</p>
+
+            <label class="qw-label" for="{{ form.client.id_for_label }}">Client enregistré</label>
+            {{ form.client }}
+
+            <label class="qw-label" for="{{ form.client_name.id_for_label }}">Nom du client *</label>
+            {{ form.client_name }}
+            <input type="hidden" name="client_autocreate" value="1">
+            {% if form.client_name.errors %}<p class="error">{{ form.client_name.errors.0 }}</p>{% endif %}
+
+            {% if company.clients.all %}
+            <p class="qw-label qw-label--small">Clients récents</p>
+            <div class="qw-client-list">
+              {% for client in company.clients.all|slice:":6" %}
+              <button class="qw-client" type="button" data-client-card
+                      data-fill-id="{{ client.id }}"
+                      data-fill-name="{{ client.name }}"
+                      data-fill-siren="{{ client.siren }}"
+                      data-fill-tva="{{ client.tva_intra }}">
+                <b>{{ client.name }}</b>
+                <span>{% if client.siren %}SIREN {{ client.siren }}{% endif %}</span>
+              </button>
+              {% endfor %}
+            </div>
+            {% endif %}
+
+            <details class="qw-advanced" data-invoice-advanced>
+              <summary>Options du devis</summary>
+              <div class="qw-grid2">
+                <div><label class="qw-label" for="{{ form.project.id_for_label }}">{{ form.project.label }}</label>{{ form.project }}</div>
+                <div><label class="qw-label" for="{{ form.client_siren.id_for_label }}">{{ form.client_siren.label }}</label>{{ form.client_siren }}</div>
+              </div>
+            </details>
+          </section>
+
+          <section class="qw-step" data-qw-panel="2" data-wizard-step data-step-label="Validité" hidden>
+            <h2>Validité du devis</h2>
+            <p class="qw-help">Le devis est valable jusqu'à la date indiquée. Aucun engagement comptable avant la conversion en facture.</p>
+
+            <div class="qw-grid2">
+              <div>
+                <label class="qw-label">Numéro de devis</label>
+                <input type="text" value="Attribué à l'émission" readonly>
+              </div>
+              <div>
+                <label class="qw-label">Date d'émission</label>
+                <input type="date" value="{{ issue_date|date:'Y-m-d' }}" readonly>
+              </div>
+            </div>
+
+            <label class="qw-label" for="{{ form.valid_until.id_for_label }}">{{ form.valid_until.label }}</label>
+            {{ form.valid_until }}
+            <div class="qw-presets" role="group" aria-label="Validité rapide">
+              <button type="button" class="qw-chip" data-qw-due="15">15 jours</button>
+              <button type="button" class="qw-chip" data-qw-due="30">30 jours</button>
+              <button type="button" class="qw-chip" data-qw-due="45">45 jours</button>
+              <button type="button" class="qw-chip" data-qw-due="eom">Fin de mois</button>
+            </div>
+            {% if form.valid_until.errors %}<p class="error">{{ form.valid_until.errors.0 }}</p>{% endif %}
+          </section>
+
+          <section class="qw-step" data-qw-panel="3" data-wizard-step data-step-label="Les prestations" hidden>
+            <h2>Les prestations</h2>
+            <p class="qw-help">Ajoutez vos lignes. Les totaux se calculent en direct.</p>
+            <h3>Lignes du devis</h3>
+
+            {{ formset.management_form }}
+            {% if formset.non_form_errors %}
+            <ul class="form-errors">{% for e in formset.non_form_errors %}<li>{{ e }}</li>{% endfor %}</ul>
+            {% endif %}
+            <div class="qw-lines-scroll">
+              <table class="invoice-lines-table qw-lines">
+                <thead>
+                  <tr>
+                    <th>Produit</th>
+                    <th>Désignation</th>
+                    <th>Qté</th>
+                    <th>PU HT</th>
+                    <th>TVA %</th>
+                    <th>Total</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody data-line-rows>
+                  {% for line_form in formset %}
+                  {% if forloop.first %}{% include "documents/_invoice_line_row.html" with line_form=line_form %}{% else %}{% include "documents/_invoice_line_row.html" with line_form=line_form line_hidden=1 %}{% endif %}
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+            <template data-empty-form>
+              {% include "documents/_invoice_line_row.html" with line_form=formset.empty_form %}
+            </template>
+            <div class="qw-lines-foot">
+              <button class="qw-add" type="button" data-add-line>+ Ajouter une ligne</button>
+              <div class="qw-totals" aria-live="polite">
+                <span>Total HT <b data-preview-ht>0,00 €</b></span>
+                <span>TVA <b data-preview-vat>0,00 €</b></span>
+                <strong>Total TTC <b data-preview-ttc>0,00 €</b></strong>
+              </div>
+            </div>
+          </section>
+
+          <section class="qw-step" data-qw-panel="4" data-wizard-step data-step-label="Validation" hidden>
+            <h2>Validation</h2>
+            <p class="qw-help">Vérifiez le récapitulatif, ajoutez vos notes, puis enregistrez le brouillon.</p>
+
+            <label class="qw-label" for="{{ form.notes.id_for_label }}">{{ form.notes.label }}</label>
+            {{ form.notes }}
+            {% if form.notes.errors %}<p class="error">{{ form.notes.errors.0 }}</p>{% endif %}
+
+            <div class="qw-recap" data-qw-recap></div>
+            <div class="qw-final-actions">
+              <button class="qw-primary" type="submit">Enregistrer le devis</button>
+              <a class="qw-secondary" href="{% url 'quotes' %}?societe={{ company.id }}">Annuler</a>
+            </div>
+            <p class="qw-muted qw-small">Le devis sera enregistré en brouillon. Vous pourrez ensuite l'envoyer ou le convertir en facture.</p>
+          </section>
+        </div>
+
+        <footer class="qw-footer">
+          <button class="qw-secondary" type="button" data-qw-back hidden>← Retour</button>
+          <button class="qw-preview-inline" type="button" data-qw-preview>👁 Aperçu</button>
+          <button class="qw-primary" type="button" data-qw-next>Suivant →</button>
+        </footer>
+      </section>
+
+      <aside class="qw-right" aria-label="Aperçu du devis">
+        <button class="qw-preview-close" type="button" data-qw-preview-close aria-label="Fermer l'aperçu">×</button>
+        <div class="qw-a4" data-qw-preview-target aria-live="polite">
+          <div class="qw-a4-loading">Aperçu du modèle en cours…</div>
+        </div>
+      </aside>
+    </div>
+
+  </form>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'js/invoice-lines.js' %}?v=2026.11.16.7" defer></script>
+<script src="{% static 'js/invoice-wizard.js' %}?v=2026.12.5" defer></script>
+{% endblock %}

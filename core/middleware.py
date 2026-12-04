@@ -17,6 +17,7 @@ ALLOWED_PATHS = {
     "/compte/logout/",
     # Aperçu facture / devis : lecture pure, aucune écriture en base.
     "/factures/apercu/",
+    "/factures/devis/apercu/",
     "/devis/apercu/",
 }
 

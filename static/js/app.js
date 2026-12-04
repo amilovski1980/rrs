@@ -1780,6 +1780,8 @@
           + (item.source === "client" ? " is-internal" : "");
         row.setAttribute("data-label", item.label);
         row.setAttribute("data-siren", item.siren || "");
+        row.setAttribute("data-id", item.id || "");
+        row.setAttribute("data-tva", item.tva || "");
         var title = document.createElement("strong");
         title.textContent = item.label;
         var meta = document.createElement("small");
@@ -1794,6 +1796,18 @@
           if (sirenValue && sirenField) {
             sirenField.value = sirenValue.slice(0, 9);
             notify(sirenField);
+          }
+          var clientId = row.getAttribute("data-id");
+          var clientSelect = document.getElementById("id_client");
+          if (clientId && clientSelect) {
+            clientSelect.value = clientId;
+            notify(clientSelect);
+          }
+          var tvaValue = row.getAttribute("data-tva");
+          var tvaField = document.getElementById("id_client_tva_intra");
+          if (tvaValue && tvaField) {
+            tvaField.value = tvaValue;
+            notify(tvaField);
           }
           box.hidden = true;
         });
@@ -1826,6 +1840,8 @@
               meta: (client.siren ? "SIREN " + client.siren : "")
                 + (client.address ? " · " + client.address : ""),
               siren: client.siren || "",
+              id: client.id || "",
+              tva: client.tva_intra || "",
               source: "client",
             };
           });

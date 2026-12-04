@@ -30,7 +30,11 @@ amount_ht, vat_rate, vat_amount, amount_ttc, lines (iterable optionnel), client_
   <section class="sheet-client">
     <p class="sheet-kicker">{{ client_kicker|default:"Facturé à" }}</p>
     <h3>{{ client_name }}</h3>
-    <p>{% if client_siren %}SIREN {{ client_siren }}{% else %}Client{% endif %}</p>
+    <p>
+      {% if client_siren %}SIREN {{ client_siren }}{% else %}Client{% endif %}
+      {% if client_tva_intra %} · TVA {{ client_tva_intra }}{% endif %}
+    </p>
+    {% if client_address %}<p>{{ client_address }}</p>{% endif %}
   </section>
   <div class="sheet-table-wrap">
   <table class="sheet-table">

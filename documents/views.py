@@ -402,6 +402,13 @@ def invoice_preview_form(request):
     except AttributeError:
         number = f"BR-{uuid.uuid4().hex[:10]}"
 
+    client_address = ""
+    client_tva_intra = (getattr(preview, "client_tva_intra", "") or "").strip()
+    if getattr(preview, "client_id", None):
+        client_address = (preview.client.address or "").strip()
+        if not client_tva_intra:
+            client_tva_intra = (preview.client.tva_intra or "").strip()
+
     try:
         html = render_to_string(
             "documents/document_sheet.html",
@@ -414,6 +421,8 @@ def invoice_preview_form(request):
                 "created_at": timezone.now(),
                 "client_name": client_name or "Client à préciser",
                 "client_siren": client_siren,
+                "client_tva_intra": client_tva_intra,
+                "client_address": client_address,
                 "amount_ht": ht_total.quantize(Decimal("0.01")),
                 "vat_rate": vat_rate_main,
                 "vat_amount": vat_total.quantize(Decimal("0.01")),
@@ -1053,7 +1062,7 @@ def client_suggest(request):
         return JsonResponse({"clients": []})
     clients = list(
         company.clients.filter(name__icontains=query).order_by("name")[:6]
-        .values("id", "name", "siren", "address")
+        .values("id", "name", "siren", "address", "tva_intra")
     )
     return JsonResponse({"clients": clients})
 
@@ -1381,6 +1390,12 @@ def quote_preview_form(request):
     if ht_total > 0 and vat_total <= 0:
         vat_rate_main = Decimal("0.00")
 
+    client_address = ""
+    client_tva_intra = ""
+    if getattr(preview, "client_id", None):
+        client_address = (preview.client.address or "").strip()
+        client_tva_intra = (preview.client.tva_intra or "").strip()
+
     try:
         html = render_to_string(
             "documents/document_sheet.html",
@@ -1393,6 +1408,8 @@ def quote_preview_form(request):
                 "created_at": timezone.now(),
                 "client_name": client_name or "Client à préciser",
                 "client_siren": client_siren,
+                "client_tva_intra": client_tva_intra,
+                "client_address": client_address,
                 "amount_ht": ht_total.quantize(Decimal("0.01")),
                 "vat_rate": vat_rate_main,
                 "vat_amount": vat_total.quantize(Decimal("0.01")),
@@ -1441,8 +1458,8 @@ def quote_create(request):
             for key in ("client_name", "client_siren")
             if request.GET.get(key)
         }
-        if initial:
-            form = QuoteForm(initial=initial, instance=quote, company=company)
+        initial["valid_until"] = date.today() + timedelta(days=30)
+        form = QuoteForm(initial=initial, instance=quote, company=company)
     formset = QuoteLineFormSet(
         request.POST or None,
         instance=quote,
@@ -1464,11 +1481,12 @@ def quote_create(request):
             recompute_quote_totals_from_lines(quote)
         messages.success(request, "Devis enregistré en brouillon.")
         return redirect(reverse("quote_detail", args=[quote.id]) + _qs(company))
-    return render(request, "documents/quote_form.html", {
+    return render(request, "documents/quote_wizard.html", {
         "company": company,
         "form": form,
         "formset": formset,
         "quote": None,
+        "issue_date": date.today(),
     })
 
 

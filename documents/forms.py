@@ -404,7 +404,7 @@ class QuoteForm(forms.ModelForm):
         )
         widgets = {
             "client": ClientSelect,
-            "valid_until": forms.DateInput(attrs={"type": "date"}),
+            "valid_until": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
         }
 
     def __init__(self, *args, company=None, **kwargs):

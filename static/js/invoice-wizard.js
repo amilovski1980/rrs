@@ -16,7 +16,7 @@
   var previewController = null;
   var current = 1;
   var total = panels.length;
-  var DRAFT_KEY = "rrs-invoice-wizard-draft";
+  var DRAFT_KEY = root.getAttribute("data-draft-key") || "rrs-invoice-wizard-draft";
 
   function money(value) {
     var number = Number(value) || 0;
@@ -65,14 +65,18 @@
     return { ht: ht, vat: vat, ttc: ht + vat };
   }
 
+  function dateField() {
+    return root.querySelector("#id_due_date") || root.querySelector("#id_valid_until");
+  }
+
   function stepValid(step) {
     if (step === 1) {
       var name = root.querySelector("#id_client_name");
       return !!(name && name.value.trim());
     }
     if (step === 2) {
-      var due = root.querySelector("#id_due_date");
-      return !!(due && due.value);
+      var date = dateField();
+      return !!(date && date.value);
     }
     if (step === 3) {
       return visibleRows().some(function (row) {
@@ -154,7 +158,7 @@
       }
     }
 
-    var due = root.querySelector("#id_due_date");
+    var due = dateField();
     var pvDue = root.querySelector("[data-pv-due]");
     if (pvDue) {
       if (due && due.value) {
@@ -226,12 +230,13 @@
     var recap = root.querySelector("[data-qw-recap]");
     if (!recap) return;
     var clientName = root.querySelector("#id_client_name");
-    var due = root.querySelector("#id_due_date");
+    var due = dateField();
     var sum = totals();
     recap.innerHTML = "";
+    var dateLabel = root.getAttribute("data-date-label") || "Échéance";
     var pairs = [
       ["Client", clientName && clientName.value.trim() || "À renseigner"],
-      ["Échéance", due && due.value || "À renseigner"],
+      [dateLabel, due && due.value || "À renseigner"],
       ["Total HT", money(sum.ht)],
       ["TVA", money(sum.vat)],
       ["Total TTC", money(sum.ttc)]
@@ -254,14 +259,14 @@
   }
 
   function setDue(kind) {
-    var field = root.querySelector("#id_due_date");
+    var field = dateField();
     if (!field) return;
     var date = new Date();
     date.setHours(12, 0, 0, 0);
-    if (kind === "30" || kind === "45") {
-      date.setDate(date.getDate() + Number(kind));
-    } else if (kind === "eom") {
+    if (kind === "eom") {
       date = new Date(date.getFullYear(), date.getMonth() + 1, 0, 12);
+    } else if (!isNaN(Number(kind))) {
+      date.setDate(date.getDate() + Number(kind));
     }
     var pad = function (value) { return (value < 10 ? "0" : "") + value; };
     field.value = date.getFullYear() + "-" + pad(date.getMonth() + 1) + "-" + pad(date.getDate());
@@ -275,7 +280,7 @@
   function autosave() {
     try {
       var fields = {};
-      ["client_name", "client_siren", "client_tva_intra", "due_date"].forEach(function (name) {
+      ["client_name", "client_siren", "client_tva_intra", "due_date", "valid_until"].forEach(function (name) {
         var el = root.querySelector('[name="' + name + '"]');
         if (el) fields[name] = el.value;
       });

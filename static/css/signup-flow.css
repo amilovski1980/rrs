@@ -131,4 +131,11 @@ html.keyboard-open .sf-inline-submit { display: flex; }
   .sf-profile .form-grid { grid-template-columns: 1fr; }
   .sf-profile .form-actions { flex-direction: column; align-items: stretch; }
   .sf-profile .form-actions > * { width: 100%; text-align: center; }
+
+  .qw-public .form-grid { grid-template-columns: 1fr !important; gap: 12px; }
+  .qw-public .form-grid > div { min-width: 0; }
+  .qw-public .sf-substep { width: 100%; }
+  .qw-public .sf-substep .qw-label { margin-top: 14px; }
+  .qw-public .signup-activities ul { gap: 8px; }
+  .qw-public .signup-activities li label { min-height: 32px; }
 }

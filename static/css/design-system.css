@@ -1,0 +1,288 @@
+/* Design system global — sobre, aligné, inspiration SumUp / Uber.
+   Le verre liquide et les fonds existants sont conservés. */
+
+:root {
+  --ds-primary: #0b0b0f;
+  --ds-primary-ink: #ffffff;
+  --ds-secondary: #ffffff;
+  --ds-secondary-ink: #0b0b0f;
+  --ds-line: #e4e6ea;
+  --ds-line-strong: #cfd3da;
+  --ds-radius: 12px;
+  --ds-radius-sm: 9px;
+  --ds-btn-h: 44px;
+  --ds-font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+html[data-theme="dark"] {
+  --ds-primary: #f5f5f6;
+  --ds-primary-ink: #09090b;
+  --ds-secondary: #141416;
+  --ds-secondary-ink: #f5f5f6;
+  --ds-line: rgba(255, 255, 255, 0.14);
+  --ds-line-strong: rgba(255, 255, 255, 0.24);
+}
+
+:root,
+html[data-theme="dark"] {
+  --font: var(--ds-font);
+  --font-head: var(--ds-font);
+  --font-body: var(--ds-font);
+}
+
+html { -webkit-text-size-adjust: 100%; }
+body {
+  font-family: var(--ds-font);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+h1, h2, h3, h4, h5, h6,
+.brand, .brand-text, .m-header-brand, .auth-card h1 {
+  font-family: var(--ds-font);
+  letter-spacing: -0.025em;
+}
+
+/* Boutons : une seule famille, même hauteur, même rayon, mêmes alignements. */
+.btn,
+.qw-primary,
+.qw-secondary,
+.wizard-nav .btn,
+.form-actions .btn,
+.form-actions-bar .btn,
+.sf-inline-submit .qw-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--ds-btn-h);
+  padding: 10px 18px;
+  border: 1px solid transparent;
+  border-radius: var(--ds-radius);
+  font-family: var(--ds-font);
+  font-size: 13.5px;
+  font-weight: 650;
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+  vertical-align: middle;
+  text-decoration: none;
+  background-image: none !important;
+  box-shadow: none !important;
+  transform: none;
+  transition: background-color .15s ease, color .15s ease, border-color .15s ease, opacity .15s ease;
+}
+.btn:hover,
+.qw-primary:hover,
+.qw-secondary:hover {
+  text-decoration: none;
+  transform: none;
+  box-shadow: none;
+}
+
+.btn-primary,
+.qw-primary,
+.btn-gradient,
+.btn-accent,
+.btn-green,
+.btn-auth {
+  background: var(--ds-primary) !important;
+  border-color: var(--ds-primary) !important;
+  color: var(--ds-primary-ink) !important;
+}
+.btn-primary:hover,
+.qw-primary:hover,
+.btn-gradient:hover,
+.btn-accent:hover,
+.btn-green:hover,
+.btn-auth:hover {
+  background: var(--ds-primary) !important;
+  border-color: var(--ds-primary) !important;
+  color: var(--ds-primary-ink) !important;
+  opacity: .88;
+}
+
+.btn-ghost,
+.qw-secondary {
+  background: var(--ds-secondary) !important;
+  border-color: var(--ds-line) !important;
+  color: var(--ds-secondary-ink) !important;
+}
+.btn-ghost:hover,
+.qw-secondary:hover {
+  background: var(--ds-secondary) !important;
+  border-color: var(--ds-line-strong) !important;
+  color: var(--ds-secondary-ink) !important;
+}
+
+.btn-white {
+  background: #ffffff !important;
+  border-color: #ffffff !important;
+  color: #0b0b0f !important;
+}
+.btn-white:hover {
+  background: #f4f4f5 !important;
+  border-color: #f4f4f5 !important;
+  color: #0b0b0f !important;
+}
+
+.btn-danger {
+  background: transparent !important;
+  border-color: rgba(190, 30, 45, .35) !important;
+  color: #b42318 !important;
+}
+.btn-danger:hover {
+  background: rgba(190, 30, 45, .08) !important;
+  border-color: #b42318 !important;
+  color: #b42318 !important;
+}
+
+.btn-sm {
+  min-height: 36px;
+  padding: 7px 12px;
+  border-radius: var(--ds-radius-sm);
+  font-size: 12.5px;
+}
+.btn-lg {
+  min-height: 52px;
+  padding: 13px 22px;
+  border-radius: 14px;
+  font-size: 15px;
+}
+.btn:disabled,
+.btn[aria-busy="true"],
+.qw-primary:disabled,
+.qw-secondary:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* Actions alignées dans les en-têtes, cartes et barres. */
+.page-head,
+.card-head,
+.form-actions,
+.form-actions-bar,
+.actions-list,
+.top-actions,
+.invoice-lines-toolbar {
+  align-items: center;
+  gap: 10px;
+}
+.page-head { flex-wrap: wrap; }
+.page-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+.actions-list { display: flex; flex-direction: column; gap: 8px; }
+.actions-list .btn { width: 100%; }
+table .btn { min-height: 34px; padding: 6px 11px; border-radius: 9px; font-size: 12px; }
+table td .btn + .btn { margin-left: 4px; }
+
+/* Moins de dégradés : boutons, barres et alertes restent sobres. */
+.qw-bar i,
+.wizard-track i,
+.progressbar i,
+.sf-create-bar i {
+  background: var(--ds-primary) !important;
+  background-image: none !important;
+}
+.deadline-strip,
+.email-verify-strip {
+  background: var(--surface) !important;
+  background-image: none !important;
+  border-color: var(--ds-line) !important;
+  box-shadow: none !important;
+}
+html[data-theme="dark"] .qw-left {
+  background: #0b0b0d !important;
+  background-image: none !important;
+}
+.qw-chip.is-on,
+.badge {
+  background-image: none !important;
+}
+
+/* Cartes : bordure neutre, pas d'accent coloré. */
+.card,
+.kpi,
+.siren-card,
+.search-hit,
+.auth-card,
+.company,
+.feature,
+.quick-card,
+.mock .kpi {
+  border-color: var(--ds-line) !important;
+}
+.card[style*="border-top"],
+.card[style*="border-left"] {
+  border-top-width: 1px !important;
+  border-left-width: 1px !important;
+  border-top-color: var(--ds-line) !important;
+  border-left-color: var(--ds-line) !important;
+}
+.kpi { border-top-width: 1px !important; border-top-color: var(--ds-line) !important; }
+.auth-card { border-top-width: 1px !important; border-top-color: var(--ds-line) !important; }
+.siren-card,
+.search-hit { border-left-width: 1px !important; border-left-color: var(--ds-line) !important; }
+.company::before { display: none !important; }
+.company:hover,
+.company.sel { border-color: var(--ds-line-strong) !important; }
+
+/* Barre de navigation de formulaire : uniquement les boutons, sans fond. */
+.ios-glass-bar,
+.form-nav.ios-glass-bar {
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* Alignement global et largeur mobile. */
+.main,
+.content,
+.page-head,
+.card,
+.grid,
+.company,
+.form-grid,
+.form-stack {
+  min-width: 0;
+  max-width: 100%;
+}
+html,
+body { overflow-x: clip; }
+.content h1 { margin-top: 2px; }
+
+@media (max-width: 767px) {
+  .main .content {
+    padding-top: max(18px, var(--space-4));
+    padding-left: max(22px, var(--space-4));
+    padding-right: max(22px, var(--space-4));
+  }
+  .page-head h1,
+  .content > h1 { margin-top: 0; }
+  .page-head,
+  .card-head,
+  .form-actions,
+  .form-actions-bar { align-items: stretch; }
+  .page-actions,
+  .actions-list { max-width: 100%; }
+  .company { width: 100%; }
+}
+.line-remove-btn,
+.agent-fab,
+.m-nav-toggle,
+.deadline-strip-close,
+.actions-summary {
+  box-shadow: none;
+}
+
+@media (max-width: 767px) {
+  .page-head { align-items: flex-start; }
+  .page-actions { justify-content: flex-start; width: 100%; }
+  .page-actions .btn { flex: 1 1 auto; }
+  .form-actions,
+  .form-actions-bar { flex-wrap: wrap; }
+  .form-actions .btn,
+  .form-actions-bar .btn { flex: 1 1 auto; }
+}
