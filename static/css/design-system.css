@@ -714,6 +714,58 @@ form[method="get"] .btn {
   .sheet-table .num { white-space: nowrap; }
 }
 
+/* Mobile : contours plus discrets et fond plus profond, proche du rendu PC. */
+@media (max-width: 767px) {
+  html[data-theme="dark"] {
+    --line: rgba(255, 255, 255, 0.07);
+    --line-2: rgba(255, 255, 255, 0.13);
+    --ds-line: rgba(255, 255, 255, 0.07);
+    --ds-line-strong: rgba(255, 255, 255, 0.13);
+    background: #050506;
+  }
+  html[data-theme="dark"] body { background: #050506; }
+  html[data-theme="dark"] .card,
+  html[data-theme="dark"] .kpi,
+  html[data-theme="dark"] .company,
+  html[data-theme="dark"] .client-search,
+  html[data-theme="dark"] .ticket-filters,
+  html[data-theme="dark"] .auth-card {
+    border-color: rgba(255, 255, 255, 0.06) !important;
+  }
+  html[data-theme="dark"] .btn-ghost,
+  html[data-theme="dark"] .qw-secondary {
+    border-color: rgba(255, 255, 255, 0.12) !important;
+  }
+  html[data-theme="dark"] table th,
+  html[data-theme="dark"] table td {
+    border-color: rgba(255, 255, 255, 0.06);
+  }
+}
+
+/* Chiffres et montants : jamais plus larges que leur carte sur mobile. */
+@media (max-width: 767px) {
+  .kpi .v,
+  .global-kpi .v,
+  .socie-stat .v,
+  .v {
+    font-size: clamp(14px, 4.8vw, 22px) !important;
+    line-height: 1.08;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+  }
+  .kpi .l,
+  .kpi .d,
+  .global-kpi .l,
+  .global-kpi .d {
+    text-align: left;
+  }
+  main table .num,
+  .invoice-status-item b {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
 /* Boutons d'action : le libellé passe à la ligne au lieu de déborder. */
 .page-head .btn,
 .form-actions .btn,

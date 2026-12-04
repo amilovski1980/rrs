@@ -7,6 +7,8 @@
   var KEY = "rrs-theme";
   var META_COLORS = { dark: "#070708", light: "#f8f5f0" };
   var root = document.documentElement;
+  var mobile = window.matchMedia("(max-width: 767px)");
+  var forceDark = function () { return mobile.matches; };
 
   function current() {
     return root.dataset.theme === "light" ? "light" : "dark";
@@ -41,6 +43,10 @@
   document.addEventListener("click", function (event) {
     var button = event.target.closest("[data-theme-toggle]");
     if (!button) return;
+    if (forceDark()) {
+      apply("dark");
+      return;
+    }
     var next = current() === "light" ? "dark" : "light";
     apply(next);
     store(next);
@@ -52,5 +58,5 @@
     }
   });
 
-  apply(current());
+  apply(forceDark() ? "dark" : current());
 })();

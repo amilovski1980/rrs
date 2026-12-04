@@ -29,7 +29,7 @@
   <link rel="stylesheet" href="{% static 'css/dark.css' %}?v=2026.12.12">
   <link rel="stylesheet" href="{% static 'css/liquid-glass.css' %}?v=2026.11.19.3">
   {% block extra_head %}{% endblock %}
-  <link rel="stylesheet" href="{% static 'css/design-system.css' %}?v=2026.12.35">
+  <link rel="stylesheet" href="{% static 'css/design-system.css' %}?v=2026.12.37">
 </head>
 <body>
   {% include "partials/splash_entry.html" with theme="dark" %}
@@ -167,7 +167,7 @@
     </div>
   </footer>
   {% endblock %}
-  {% if allow_light_theme %}<script src="{% static 'js/public-theme.js' %}?v=2026.11.28.1" defer></script>{% endif %}
+  {% if allow_light_theme %}<script src="{% static 'js/public-theme.js' %}?v=2026.12.1" defer></script>{% endif %}
   {% block scripts %}{% endblock %}
 </body>
 </html>
