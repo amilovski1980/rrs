@@ -1145,7 +1145,7 @@ class InvoiceDashboardTests(TestCase):
         self.assertContains(r, "CA facturé TTC")
         self.assertContains(r, "120,00")  # 100 HT + 20%
         self.assertContains(r, "À encaisser")
-        self.assertContains(r, "Toutes les factures")
+        self.assertContains(r, "Vue liste")
 
     def test_list_still_available(self):
         self.client.force_login(self.user)

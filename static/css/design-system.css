@@ -678,40 +678,23 @@ form[method="get"] .btn {
   .qw-final-actions { grid-template-columns: 1fr; }
 }
 
-/* Facture affichée sur mobile : la feuille tient dans la largeur de l'écran. */
+/* Bandeau démo : texte normal, pas de colonnes mots coupés. */
+.demo-readonly-banner {
+  display: block !important;
+  line-height: 1.5;
+}
+
+/* Facture sur mobile : aperçu A4 mis à l'échelle, comme dans le wizard. */
 @media (max-width: 767px) {
-  .sheet-stage { margin: 0; }
-  .sheet,
-  .sheet-azur,
-  .settings-sheet-preview .sheet {
-    width: 100% !important;
-    max-width: 100% !important;
-    padding: 14px !important;
-    border-radius: 12px !important;
+  .sheet-stage.is-sheet-fit {
+    margin: 0;
+    overflow: hidden;
+    border-radius: 12px;
   }
-  .sheet-azur { padding: 0 !important; }
-  .sheet-azur .sheet-head,
-  .sheet-graphite .sheet-head { padding: 14px !important; }
-  .sheet-azur .sheet-client,
-  .sheet-azur .sheet-table,
-  .sheet-azur .sheet-foot,
-  .sheet-graphite .sheet-client,
-  .sheet-graphite .sheet-table,
-  .sheet-graphite .sheet-foot,
-  .sheet-terra .sheet-client,
-  .sheet-terra .sheet-table,
-  .sheet-terra .sheet-foot {
-    margin-left: 14px !important;
-    margin-right: 14px !important;
+  .sheet-stage.is-sheet-fit .sheet {
+    width: 794px !important;
+    max-width: none !important;
   }
-  .sheet-head, .sheet-foot { gap: 8px; }
-  .sheet-kind { font-size: 22px !important; }
-  .sheet-logo { width: 44px !important; height: 44px !important; }
-  .sheet p, .sheet td, .sheet th { overflow-wrap: anywhere; }
-  .sheet-table-wrap { overflow-x: visible !important; }
-  .sheet-table { min-width: 0 !important; width: 100% !important; font-size: 10px !important; }
-  .sheet-table th, .sheet-table td { padding: 5px 4px !important; }
-  .sheet-table .num { white-space: nowrap; }
 }
 
 /* Mobile : contours plus discrets et fond plus profond, proche du rendu PC. */
@@ -721,9 +704,17 @@ form[method="get"] .btn {
     --line-2: rgba(255, 255, 255, 0.13);
     --ds-line: rgba(255, 255, 255, 0.07);
     --ds-line-strong: rgba(255, 255, 255, 0.13);
-    background: #050506;
+    --bg: #000000;
+    --surface: #0a0a0b;
+    --card: #0c0c0e;
+    background: #000000;
   }
-  html[data-theme="dark"] body { background: #050506; }
+  html[data-theme="dark"] body { background: #000000; }
+  html[data-theme="dark"] .sidebar,
+  html[data-theme="dark"] .m-header,
+  html[data-theme="dark"] .m-footer {
+    background: #000000 !important;
+  }
   html[data-theme="dark"] .card,
   html[data-theme="dark"] .kpi,
   html[data-theme="dark"] .company,
@@ -779,6 +770,54 @@ form[method="get"] .btn {
   line-height: 1.15;
   padding-top: 8px;
   padding-bottom: 8px;
+}
+
+/* Menu ⋯ Actions : un seul jeu de points, menu vertical sous le bouton. */
+details.page-actions { position: relative !important; }
+details.page-actions > summary.actions-summary { display: inline-flex !important; }
+details.page-actions > summary.actions-summary::before {
+  content: "⋯" !important;
+  font-size: 20px;
+  line-height: 1;
+  margin-right: 4px;
+}
+details.page-actions > .actions-list {
+  position: absolute !important;
+  top: calc(100% + 8px) !important;
+  bottom: auto !important;
+  right: 0 !important;
+  left: auto !important;
+  display: none;
+  flex-direction: column !important;
+  gap: 6px !important;
+  width: max-content;
+  min-width: 220px;
+  max-width: min(320px, calc(100vw - 24px));
+  padding: 8px !important;
+  border: 1px solid var(--line-2) !important;
+  border-radius: 14px;
+  background: var(--surface) !important;
+  box-shadow: 0 18px 40px -20px rgba(0, 0, 0, .65);
+  z-index: 100;
+}
+details.page-actions[open] > .actions-list { display: flex !important; }
+details.page-actions > .actions-list .btn { width: 100% !important; justify-content: flex-start; }
+@media (max-width: 900px) {
+  .page-head > div.page-actions > details.page-actions[open],
+  details.page-actions[open] {
+    flex: 1 0 100% !important;
+    grid-column: 1 / -1 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  details.page-actions > .actions-list {
+    position: static !important;
+    width: 100% !important;
+    min-width: 0;
+    max-width: 100%;
+    margin-top: 8px;
+    box-shadow: none;
+  }
 }
 
 /* Landing sombre : les trois accès hero sont des boutons noirs bordés. */

@@ -223,6 +223,32 @@ def invoice_list(request):
         (inv.amount_remaining for inv in invoices if inv.status in ("issued", "late", "received")),
         Decimal("0.00"),
     )
+    if request.GET.get("export") == "csv":
+        from core.csv_utils import csv_response
+
+        rows = [
+            [
+                invoice.number,
+                invoice.client_name,
+                invoice.created_at.date() if invoice.created_at else "",
+                invoice.due_date or "",
+                invoice.amount_ht,
+                invoice.vat_amount,
+                invoice.amount_ttc,
+                invoice.amount_paid,
+                invoice.amount_remaining,
+                invoice.get_status_display(),
+            ]
+            for invoice in invoices
+        ]
+        return csv_response(
+            "factures",
+            [
+                "Numéro", "Client", "Date", "Échéance", "HT", "TVA", "TTC",
+                "Payé", "Restant", "État",
+            ],
+            rows,
+        )
     return render(request, "documents/invoice_list.html", {
         "company": company,
         "invoices": invoices,
