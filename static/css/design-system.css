@@ -680,6 +680,36 @@ form[method="get"] .btn {
   .qw-final-actions { grid-template-columns: 1fr; }
 }
 
+/* Aperçu landing : camembert à côté des chiffres. */
+.preview-metrics {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.preview-metrics .kpis { flex: 1 1 auto; min-width: 0; }
+.preview-donut {
+  flex: 0 0 76px;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 9px;
+  text-align: center;
+}
+.preview-donut .donut {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at center, var(--card, #141416) 0 43%, transparent 44%),
+    conic-gradient(#ff9a1a 0 58%, #7a3cff 58% 82%, #2dd4bf 82% 100%);
+}
+@media (max-width: 480px) {
+  .preview-metrics { gap: 8px; }
+  .preview-donut { flex-basis: 66px; }
+  .preview-donut .donut { width: 56px; height: 56px; }
+}
+
 /* Inscription : forme juridique et date d'exercice côte à côte sur mobile. */
 @media (max-width: 767px) {
   .form-grid.form-grid--pair {
