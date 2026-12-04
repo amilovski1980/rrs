@@ -647,7 +647,7 @@ def invoice_wizard(request):
         if next_action == "share":
             return redirect(reverse("invoice_detail", args=[invoice.id]) + _qs(company) + "&share=1")
         if next_action == "email":
-            return redirect(reverse("invoice_email", args=[invoice.id]) + _qs(company))
+            return _email_document(request, company, invoice, "invoice", "invoice_detail")
         return redirect(reverse("invoice_detail", args=[invoice.id]) + _qs(company))
     return render(request, "documents/invoice_wizard.html", {
         "company": company,

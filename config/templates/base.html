@@ -34,7 +34,7 @@
   <link rel="stylesheet" href="{% static 'css/liquid-glass.css' %}?v=2026.11.28.1">
   {% if not request.dark_ui %}<link rel="stylesheet" href="{% static 'css/light-app.css' %}?v=2026.11.28.1">{% endif %}
   {% block extra_head %}{% endblock %}
-  <link rel="stylesheet" href="{% static 'css/design-system.css' %}?v=2026.12.31">
+  <link rel="stylesheet" href="{% static 'css/design-system.css' %}?v=2026.12.34">
 </head>
 <body>
 {% block body_open %}{% endblock %}
@@ -358,7 +358,7 @@
         <b>{{ deadline_alert.label }}</b>
         — {{ deadline_alert.date|date:"d/m/Y" }} (dans {{ deadline_alert.days }} j)
       </span>
-      <a class="deadline-strip-link" href="{% url 'cockpit' %}?societe={{ top_company.id }}">Voir</a>
+      <a class="deadline-strip-link" href="{% url 'cockpit' %}?societe={{ top_company.id }}#echeances">Voir</a>
       <button class="deadline-strip-close" type="button" data-deadline-close aria-label="Masquer cette échéance" title="Masquer">×</button>
     </div>
     <div class="deadline-pref" data-deadline-pref hidden role="dialog" aria-modal="true" aria-labelledby="deadline-pref-title">

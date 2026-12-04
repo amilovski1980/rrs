@@ -29,7 +29,7 @@
   <link rel="stylesheet" href="{% static 'css/dark.css' %}?v=2026.12.12">
   <link rel="stylesheet" href="{% static 'css/liquid-glass.css' %}?v=2026.11.19.3">
   {% block extra_head %}{% endblock %}
-  <link rel="stylesheet" href="{% static 'css/design-system.css' %}?v=2026.12.31">
+  <link rel="stylesheet" href="{% static 'css/design-system.css' %}?v=2026.12.34">
 </head>
 <body>
   {% include "partials/splash_entry.html" with theme="dark" %}
@@ -51,6 +51,7 @@
         {% else %}
         <img class="brand-mark theme-light-only" src="{% static 'img/mark-light.png' %}?v=2026.11.28.2" alt="" width="42" height="42">
         {% endif %}
+        {% block header_wordmark %}{% endblock %}
       </a>
       <nav class="nav-inline" aria-label="Navigation">
         <a class="nav-text" href="{% url 'landing' %}#produit">Produit</a>
@@ -71,8 +72,12 @@
         {% if request.user.is_authenticated %}
           <a class="btn btn-white" href="{{ public_dark_prefix }}{% url 'cockpit' %}">Mon cockpit</a>
         {% else %}
-          <a class="btn btn-ghost" href="{{ public_dark_prefix }}{% url 'magic_link_request' %}">Connexion</a>
-          <a class="btn btn-white" href="{% url 'landing' %}#recherche">Trouver ma boîte</a>
+          <a class="btn btn-ghost" href="{{ public_dark_prefix }}{% url 'magic_link_request' %}">
+            {% include "partials/icon.html" with name="user" %} Connexion
+          </a>
+          <a class="btn btn-white" href="{% url 'landing' %}#recherche">
+            {% include "partials/icon.html" with name="search" %} Trouver ma boîte
+          </a>
         {% endif %}
       </nav>
       {% if allow_light_theme %}
