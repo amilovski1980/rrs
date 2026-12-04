@@ -435,6 +435,12 @@ body { overflow-x: clip; }
   .page-head > div.page-actions > :last-child:nth-child(odd) {
     grid-column: 1 / -1;
   }
+  .page-head > div.page-actions:has(> :nth-child(3):last-child) {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+  .page-head > div.page-actions:has(> :nth-child(3):last-child) > :last-child {
+    grid-column: auto !important;
+  }
   .page-head > a.page-actions {
     display: flex !important;
     width: 100% !important;
@@ -466,6 +472,22 @@ body { overflow-x: clip; }
   }
   .ticket-filter-actions .btn { width: 100% !important; }
 }
+
+@media (max-width: 520px) {
+  .page-head > div.page-actions {
+    grid-template-columns: 1fr !important;
+  }
+  .page-head > div.page-actions > * {
+    grid-column: 1 / -1 !important;
+  }
+}
+
+/* Les boutons des barres de recherche ont la hauteur du champ (52 px). */
+form[method="get"] .btn {
+  min-height: 52px !important;
+  height: 52px;
+}
+.client-search-row { align-items: stretch; }
 
 /* Groupes de boutons publics : alignés sur deux colonnes, dernier pleine largeur. */
 @media (max-width: 767px) {
