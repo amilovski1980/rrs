@@ -392,6 +392,44 @@ body { overflow-x: clip; }
   font-size: 12.5px;
 }
 
+/* Connexion / inscription : plein écran fixe, sans footer ni défilement de page. */
+body:has(.auth-wrap) {
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+}
+body:has(.auth-wrap) footer { display: none !important; }
+body:has(.auth-wrap) .auth-wrap {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  height: calc(100vh - 56px);
+  height: calc(100svh - 56px);
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+body:has(.auth-wrap) .auth-card {
+  width: min(480px, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+}
+
+body:has([data-signup-flow]),
+body:has([data-signup-wizard]) {
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+}
+body:has([data-signup-flow]) > header,
+body:has([data-signup-wizard]) > header,
+body:has([data-signup-flow]) > footer,
+body:has([data-signup-wizard]) > footer {
+  display: none !important;
+}
+
 /* Import CSV : dépôt de fichier lisible. */
 .csv-file-input {
   width: 100%;
