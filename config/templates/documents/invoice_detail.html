@@ -6,6 +6,7 @@
 {% block content %}
 <div class="page-head">
   <div>
+    <a class="btn btn-ghost btn-sm invoice-back" style="margin-bottom:10px" href="{% url 'invoices' %}?societe={{ company.id }}">← Factures</a>
     <h1>{{ invoice.number }}</h1>
     <p class="sub">{{ invoice.get_status_display }} · {{ invoice.created_at|date:"d/m/Y" }}{% if invoice.source == "historical_import" %} · <span class="badge">Import d'historique</span>{% endif %}</p>
   </div>

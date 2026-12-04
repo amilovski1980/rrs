@@ -57,18 +57,9 @@
 
     <div class="wizard-step" data-wizard-step data-step-label="Le lot">
       <h2 class="wizard-step-title">Nommer et analyser</h2>
-      <p class="micro">Choisissez le type de documents, puis donnez un nom au lot si vous le souhaitez.</p>
-      <div class="form-grid">
-        <div>
-          <label for="{{ form.kind_hint.id_for_label }}">{{ form.kind_hint.label }}</label>
-          {{ form.kind_hint }}
-          <p class="micro">Sélectionnez le type correspondant à vos fichiers.</p>
-        </div>
-        <div>
-          <label for="{{ form.label.id_for_label }}">{{ form.label.label }}</label>
-          {{ form.label }}
-        </div>
-      </div>
+      <p class="micro">Aminia détecte automatiquement le type de chaque fichier. Donnez un nom au lot si vous le souhaitez.</p>
+      <label for="{{ form.label.id_for_label }}">{{ form.label.label }}</label>
+      {{ form.label }}
 
       <div class="import-progress" data-upload-progress hidden>
         <div class="progressbar" role="progressbar" aria-label="Analyse du lot en cours"><i></i></div>

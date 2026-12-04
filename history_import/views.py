@@ -103,11 +103,6 @@ def upload(request):
     if batch_id:
         batch = ImportBatch.objects.filter(company=company, pk=batch_id).first()
     initial = {}
-    type_param = (request.GET.get("type") or "").strip()
-    if type_param == "sales":
-        initial["kind_hint"] = "sale_invoice"
-    elif type_param == "purchases":
-        initial["kind_hint"] = "purchase_invoice"
     form = ImportUploadForm(
         request.POST or None, request.FILES or None, initial=initial
     )
@@ -117,7 +112,6 @@ def upload(request):
                 company,
                 request.user,
                 label=form.cleaned_data.get("label") or "",
-                kind_hint=form.cleaned_data.get("kind_hint") or "",
             )
         uploads = form.cleaned_data.get("files") or []
         total = 0

@@ -39,15 +39,6 @@ class ImportUploadForm(forms.Form):
         label="Documents à importer",
         help_text="PDF, XML, CSV, JPG, PNG, WEBP ou archive ZIP. Sélection multiple.",
     )
-    kind_hint = forms.ChoiceField(
-        label="Type de documents",
-        required=True,
-        choices=(
-            ("", "Choisir le type…"),
-            ("sale_invoice", "Factures de vente"),
-            ("purchase_invoice", "Factures fournisseurs"),
-        ),
-    )
     label = forms.CharField(
         label="Nom du lot (facultatif)",
         max_length=120,
