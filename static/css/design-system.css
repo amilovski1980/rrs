@@ -390,6 +390,17 @@ body { overflow-x: clip; }
     grid-column: 1 / -1;
   }
 }
+
+/* Landing sombre : les trois accès hero sont des boutons noirs bordés. */
+html[data-theme="dark"] .hero-links .btn {
+  background: #0b0b0f !important;
+  border-color: rgba(255, 255, 255, .3) !important;
+  color: #f6f6f4 !important;
+}
+html[data-theme="dark"] .hero-links .btn:hover {
+  background: #17171a !important;
+  border-color: rgba(255, 255, 255, .5) !important;
+}
 .client-search-row { display: flex; align-items: center; gap: 10px; }
 .client-search-row input[type="search"] {
   flex: 1 1 auto;
