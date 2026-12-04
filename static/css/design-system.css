@@ -73,7 +73,8 @@ body { font-weight: 400; }
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: var(--ds-btn-h);
+  min-height: var(--ds-btn-h) !important;
+  height: var(--ds-btn-h);
   padding: 10px 18px;
   border: 1px solid transparent;
   border-radius: 999px !important;
@@ -158,13 +159,15 @@ body { font-weight: 400; }
 }
 
 .btn-sm {
-  min-height: 36px;
+  min-height: 36px !important;
+  height: 36px;
   padding: 7px 12px;
   border-radius: 999px !important;
   font-size: 12.5px;
 }
 .btn-lg {
-  min-height: 52px;
+  min-height: 52px !important;
+  height: 52px;
   padding: 13px 22px;
   border-radius: 999px !important;
   font-size: 15px;
@@ -193,7 +196,7 @@ body { font-weight: 400; }
 .page-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
 .actions-list { display: flex; flex-direction: column; gap: 8px; }
 .actions-list .btn { width: 100%; }
-table .btn { min-height: 36px; padding: 6px 12px; border-radius: 999px !important; font-size: 12.5px; }
+table .btn { min-height: 36px !important; height: 36px; padding: 6px 12px; border-radius: 999px !important; font-size: 12.5px; }
 table td .btn + .btn { margin-left: 4px; }
 
 /* Filtres compacts : mêmes champs que le reste de l'app. */
@@ -372,6 +375,48 @@ body { overflow-x: clip; }
 .inv-dash-cards .company { min-width: 0; height: 100%; }
 .inv-dash-kpis .kpi .v { font-size: clamp(15px, 3.2vw, 26px) !important; }
 .inv-dash-kpis .kpi .l { font-size: 10px; letter-spacing: .04em; }
+
+/* Toutes les barres d'actions : boutons de même largeur, bords alignés. */
+@media (max-width: 900px) {
+  .page-head > div.page-actions,
+  .page-head > a.page-actions {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    width: 100% !important;
+    margin: 8px 0 0 !important;
+    padding: 0 !important;
+  }
+  .page-head > div.page-actions > *,
+  .page-head > a.page-actions {
+    width: 100% !important;
+    min-width: 0;
+    justify-content: center;
+    text-align: center;
+  }
+  .page-head > div.page-actions > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .page-head details.page-actions {
+    position: static !important;
+    left: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    width: 100% !important;
+    margin: 0 !important;
+  }
+  .page-head details.page-actions > summary.actions-summary {
+    width: 100% !important;
+    justify-content: center;
+    box-shadow: none !important;
+  }
+  .ticket-filter-actions {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+  .ticket-filter-actions .btn { width: 100% !important; }
+}
 
 /* Groupes de boutons publics : alignés sur deux colonnes, dernier pleine largeur. */
 @media (max-width: 767px) {
