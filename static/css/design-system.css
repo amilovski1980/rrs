@@ -372,6 +372,24 @@ body { overflow-x: clip; }
 .inv-dash-cards .company { min-width: 0; height: 100%; }
 .inv-dash-kpis .kpi .v { font-size: clamp(15px, 3.2vw, 26px) !important; }
 .inv-dash-kpis .kpi .l { font-size: 10px; letter-spacing: .04em; }
+
+/* Groupes de boutons publics : alignés sur deux colonnes, dernier pleine largeur. */
+@media (max-width: 767px) {
+  .hero-links {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px !important;
+    width: 100%;
+    margin-top: 14px;
+  }
+  .hero-links .btn {
+    width: 100%;
+    justify-content: center;
+  }
+  .hero-links > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
 .client-search-row { display: flex; align-items: center; gap: 10px; }
 .client-search-row input[type="search"] {
   flex: 1 1 auto;
