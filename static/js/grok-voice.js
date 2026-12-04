@@ -176,6 +176,11 @@
         hangup();
         setMinimized(false);
         if (panel) panel.hidden = true;
+        if (sheet) sheet.hidden = true;
+        if (liveTimer) {
+          window.clearInterval(liveTimer);
+          liveTimer = null;
+        }
         document.body.classList.remove("agent-open");
         if (openBtn) openBtn.setAttribute("aria-expanded", "false");
         if (window.AminiaShell && window.AminiaShell.active) {
@@ -1191,6 +1196,11 @@
         setStatus("Appuyez pour parler");
         setMinimized(false);
         if (panel) panel.hidden = true;
+        if (sheet) sheet.hidden = true;
+        if (liveTimer) {
+          window.clearInterval(liveTimer);
+          liveTimer = null;
+        }
         document.body.classList.remove("agent-open");
         if (openBtn) openBtn.setAttribute("aria-expanded", "false");
         if (window.AminiaShell && window.AminiaShell.active) {
@@ -1365,6 +1375,16 @@
     var box = document.querySelector("[data-live-invoice]");
     if (!box || box.dataset.liveWired === "1") return;
     box.dataset.liveWired = "1";
+    var close = box.querySelector("[data-live-close]");
+    if (close) {
+      close.addEventListener("click", function () {
+        box.hidden = true;
+        if (liveTimer) {
+          window.clearInterval(liveTimer);
+          liveTimer = null;
+        }
+      });
+    }
     var timer = null;
     box.addEventListener("input", function () {
       if (box.hidden) return;
