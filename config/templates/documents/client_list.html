@@ -12,7 +12,7 @@
     <a class="btn btn-ghost" href="{% url 'client_import' %}?societe={{ company.id }}">Importer CSV</a>
     <a class="btn btn-ghost" href="{% url 'clients' %}?societe={{ company.id }}&export=csv">Exporter CSV</a>
     <a class="btn btn-primary" href="{% url 'client_create' %}?societe={{ company.id }}">
-      {% include "partials/icon.html" with name="plus" %} Nouveau client
+      {% include "partials/icon.html" with name="plus" %} Nouveau
     </a>
   </div>
 </div>

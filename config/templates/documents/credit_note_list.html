@@ -5,7 +5,7 @@
 {% block content %}
 <div class="page-head">
   <div><h1>Avoirs</h1><p class="sub">{{ company.denomination }}</p></div>
-  <a class="btn btn-primary page-actions" href="{% url 'credit_note_create' %}?societe={{ company.id }}">{% include "partials/icon.html" with name="plus" %} Nouvel avoir</a>
+  <a class="btn btn-primary page-actions" href="{% url 'credit_note_create' %}?societe={{ company.id }}">{% include "partials/icon.html" with name="plus" %} Nouveau</a>
 </div>
 <div class="card card-tight">
   <table>

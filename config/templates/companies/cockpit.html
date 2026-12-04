@@ -35,19 +35,19 @@
   </div>
   {% if selected %}
   <div class="page-actions">
-    <a class="btn btn-ghost" href="{% url 'company_settings' %}?societe={{ selected.id }}">{% include "partials/icon.html" with name="building" %} Configuration</a>
+    <a class="btn btn-ghost" href="{% url 'company_settings' %}?societe={{ selected.id }}">{% include "partials/icon.html" with name="building" %} Réglages</a>
     <a class="btn btn-ghost" href="{% if forfait.locks.history_import %}{% url 'plan_upgrade' %}{% else %}{% url 'history_import:upload' %}{% endif %}">
-      {% include "partials/icon.html" with name="inbox" %} Importer mon historique
+      {% include "partials/icon.html" with name="inbox" %} Importer
     </a>
     {% if forfait.can_invoice %}
-    <a class="btn btn-ghost" href="{% url 'invoice_create' %}?societe={{ selected.id }}">{% include "partials/icon.html" with name="receipt" %} Nouvelle facture</a>
+    <a class="btn btn-ghost" href="{% url 'invoice_create' %}?societe={{ selected.id }}">{% include "partials/icon.html" with name="receipt" %} Facture</a>
     {% else %}
-    <a class="btn btn-ghost is-locked" href="{% url 'plan_upgrade' %}" title="Mettre à jour le forfait">{% include "partials/icon.html" with name="receipt" %} Nouvelle facture</a>
+    <a class="btn btn-ghost is-locked" href="{% url 'plan_upgrade' %}" title="Mettre à jour le forfait">{% include "partials/icon.html" with name="receipt" %} Facture</a>
     {% endif %}
     <a class="btn btn-primary" href="{% url 'entry_create' %}?societe={{ selected.id }}">{% include "partials/icon.html" with name="pencil" %} Écriture</a>
   </div>
   {% else %}
-  <a class="btn btn-primary page-actions" href="{% url 'onboarding' %}">{% include "partials/icon.html" with name="plus" %} Ajouter une société</a>
+  <a class="btn btn-primary page-actions" href="{% url 'onboarding' %}">{% include "partials/icon.html" with name="plus" %} Ajouter</a>
   {% endif %}
 </div>
 

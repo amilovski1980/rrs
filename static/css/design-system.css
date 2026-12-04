@@ -714,6 +714,21 @@ form[method="get"] .btn {
   .sheet-table .num { white-space: nowrap; }
 }
 
+/* Boutons d'action : le libellé passe à la ligne au lieu de déborder. */
+.page-head .btn,
+.form-actions .btn,
+.form-actions-bar .btn,
+.qw-final-actions .btn,
+.deadline-pref-actions .btn,
+.hero-links .btn {
+  white-space: normal;
+  height: auto !important;
+  min-height: var(--ds-btn-h) !important;
+  line-height: 1.15;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
 /* Landing sombre : les trois accès hero sont des boutons noirs bordés. */
 html[data-theme="dark"] .hero-links .btn {
   background: #0b0b0f !important;

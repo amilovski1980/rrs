@@ -9,8 +9,8 @@
     <p class="sub">{{ company.denomination }} — registre des achats et échéances.</p>
   </div>
   <div class="page-actions" style="display:flex;gap:10px;flex-wrap:wrap">
-    <a class="btn btn-ghost" href="{% url 'purchases:import_pdf' %}?societe={{ company.id }}">Importer un PDF</a>
-    <a class="btn btn-ghost" href="{% if forfait.locks.history_import %}{% url 'plan_upgrade' %}{% else %}{% url 'history_import:upload' %}?type=purchases&societe={{ company.id }}{% endif %}">Importer des factures fournisseurs</a>
+    <a class="btn btn-ghost" href="{% url 'purchases:import_pdf' %}?societe={{ company.id }}">PDF</a>
+    <a class="btn btn-ghost" href="{% if forfait.locks.history_import %}{% url 'plan_upgrade' %}{% else %}{% url 'history_import:upload' %}?type=purchases&societe={{ company.id }}{% endif %}">Historique</a>
     <a class="btn btn-primary" href="{% url 'purchases:create' %}?societe={{ company.id }}">
       {% include "partials/icon.html" with name="plus" %} Nouvelle facture
     </a>
