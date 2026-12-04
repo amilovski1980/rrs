@@ -630,11 +630,11 @@ def _find_col(header: list[str], *names: str) -> int:
     return -1
 
 
-def detect_tabular(text: str) -> dict | None:
-    """Détecte SumUp (encaissements), catalogue produits ou relevé CSV.
+def detect_tabular(text: str, filename: str = "") -> dict | None:
+    """Détecte SumUp, catalogue, fiches clients/fournisseurs ou relevé CSV.
 
-    Renvoie ``{kind, columns, rows}`` ou None. Les trois formats couvrent
-    les exports SumUp, les catalogues Square/SumUp et les relevés CSV.
+    Renvoie ``{kind, columns, rows}`` ou None. ``filename`` aide seulement à
+    distinguer un fichier clients d'un fichier fournisseurs.
     """
     if not text or len(text) < 20:
         return None
@@ -742,6 +742,92 @@ def detect_tabular(text: str) -> dict | None:
         return {"kind": "catalogue", "columns": rows[0], "rows": parsed}
 
     lower = text.lower()
+    has_date_or_amount = any(
+        key in header_blob
+        for key in (
+            "date", "montant", "amount", "débit", "debit", "crédit", "credit",
+            "total", " ht", "ttc", "prix", "price",
+        )
+    )
+    has_identity = any(
+        key in header_blob
+        for key in (
+            "nom", "name", "raison sociale", "denomination", "dénomination",
+            "client", "fournisseur", "societe", "société",
+        )
+    )
+    has_contact = any(
+        key in header_blob
+        for key in (
+            "email", "e-mail", "mail", "courriel", "telephone", "téléphone",
+            "tel", "phone", "mobile", "siren", "siret", "adresse", "address",
+            "ville", "code postal", "tva", "vat",
+        )
+    )
+    if has_identity and has_contact and not has_date_or_amount:
+        idx_name = _find_col(
+            header, "nom", "name", "raison sociale", "denomination",
+            "dénomination", "client", "fournisseur", "societe", "société",
+        )
+        if idx_name == -1:
+            idx_name = 0
+        idx_siren = _find_col(header, "siren", "siren ", "n° siren")
+        idx_siret = _find_col(header, "siret", "siret ", "n° siret")
+        idx_vat = _find_col(
+            header, "tva", "tva intra", "tva intracommunautaire", "vat",
+            "numero tva", "numéro tva",
+        )
+        idx_email = _find_col(header, "email", "e-mail", "mail", "courriel")
+        idx_phone = _find_col(
+            header, "telephone", "téléphone", "tel", "téléphone fixe",
+            "phone", "mobile", "portable",
+        )
+        idx_address = _find_col(
+            header, "adresse", "address", "adresse postale",
+        )
+        idx_street = _find_col(header, "rue", "street", "adresse 1", "address 1")
+        idx_zip = _find_col(header, "code postal", "cp", "postal code", "zip")
+        idx_city = _find_col(header, "ville", "city", "commune")
+        supplier_hint = (
+            "fournisseur" in (filename or "").lower()
+            or "supplier" in (filename or "").lower()
+            or "fournisseur" in header_blob
+        )
+        parsed = []
+
+        def grab(cells, index):
+            return cells[index].strip() if 0 <= index < len(cells) else ""
+
+        for row in data_rows[:1000]:
+            cells = [cell.strip() for cell in row]
+            name = grab(cells, idx_name)[:200]
+            if len(name) < 2:
+                continue
+            address = grab(cells, idx_address)
+            if not address:
+                address = " ".join(
+                    part for part in (
+                        grab(cells, idx_street),
+                        grab(cells, idx_zip),
+                        grab(cells, idx_city),
+                    ) if part
+                )
+            parsed.append({
+                "name": name,
+                "siren": "".join(ch for ch in grab(cells, idx_siren) if ch.isdigit())[:9],
+                "siret": "".join(ch for ch in grab(cells, idx_siret) if ch.isdigit())[:14],
+                "tva": grab(cells, idx_vat)[:20],
+                "email": grab(cells, idx_email)[:254],
+                "phone": grab(cells, idx_phone)[:30],
+                "address": address[:255],
+            })
+        if parsed:
+            return {
+                "kind": "suppliers" if supplier_hint else "clients",
+                "columns": ["Nom", "SIREN", "SIRET", "TVA", "Email", "Téléphone", "Adresse"],
+                "rows": parsed,
+            }
+
     if (
         ("libellé" in lower or "libelle" in lower or "descript" in lower)
         and (
@@ -820,7 +906,7 @@ def _analyse_tabular(document: ImportDocument) -> ImportDocument | None:
     """
     data = bytes(document.file_data) if document.file_data else (document.file.read() if document.file else b"")
     text = _decode_text(data)
-    detected = detect_tabular(text)
+    detected = detect_tabular(text, document.original_name)
     if detected is None:
         return None
 
@@ -836,6 +922,9 @@ def _analyse_tabular(document: ImportDocument) -> ImportDocument | None:
         }
     elif detected["kind"] == "catalogue":
         totals = {"count": len(rows), "produits": len({item["label"] for item in rows})}
+
+    elif detected["kind"] in ("clients", "suppliers"):
+        totals = {"count": len(rows)}
 
     elif detected["kind"] == "product_sales":
         totals = {
@@ -882,6 +971,11 @@ def _analyse_tabular(document: ImportDocument) -> ImportDocument | None:
             ])
         elif detected["kind"] == "bank_statement":
             display_rows.append(list(item)[:4])
+        elif detected["kind"] in ("clients", "suppliers"):
+            display_rows.append([
+                item.get("name"), item.get("siren") or item.get("siret"),
+                item.get("email"), item.get("phone"), item.get("address"),
+            ])
         else:
             display_rows.append(list(item)[:8] if isinstance(item, (list, tuple)) else [str(item)[:80]])
     document.raw_text = text[:40000]
@@ -909,11 +1003,74 @@ def apply_tabular(document: ImportDocument) -> dict:
 
     from banking.models import BankAccount, BankTransaction
 
-    if document.kind not in ("catalogue", "sumup_transactions", "bank_statement", "product_sales"):
+    if document.kind not in (
+        "catalogue", "sumup_transactions", "bank_statement", "product_sales",
+        "clients", "suppliers",
+    ):
         raise HistoricalImportError("Ce document n'est pas un document tabulaire.")
     rows = (document.extracted or {}).get("rows") or []
     company = document.company
     summary = {"created": 0, "updated": 0, "skipped": 0}
+
+    if document.kind in ("clients", "suppliers"):
+        from django.db import IntegrityError
+
+        from documents.models import Client
+        from mailsync.models import Supplier
+
+        is_supplier = document.kind == "suppliers"
+        model = Supplier if is_supplier else Client
+        for item in rows:
+            name = (item.get("name") or "").strip()[:200]
+            if len(name) < 2:
+                summary["skipped"] += 1
+                continue
+            lookup = model.objects.filter(company=company, name__iexact=name)
+            if not is_supplier and item.get("siren"):
+                lookup = lookup | model.objects.filter(company=company, siren=item["siren"])
+            if is_supplier and item.get("siret"):
+                lookup = lookup | model.objects.filter(company=company, siret=item["siret"])
+            existing = lookup.first()
+            vat = (item.get("tva") or "")[:20]
+            email = (item.get("email") or "")[:254]
+            phone = (item.get("phone") or "")[:30]
+            address = (item.get("address") or "")[:255]
+            if existing is not None:
+                changed = []
+                for field, value in (
+                    ("siren" if not is_supplier else "siret", item.get("siren") if not is_supplier else item.get("siret")),
+                    ("tva_intra", vat),
+                    ("email", email),
+                    ("phone", phone),
+                    ("address", address),
+                ):
+                    if value and hasattr(existing, field) and not getattr(existing, field):
+                        setattr(existing, field, value)
+                        changed.append(field)
+                if changed:
+                    existing.save(update_fields=changed + ["updated_at"])
+                    summary["updated"] += 1
+                else:
+                    summary["skipped"] += 1
+                continue
+            fields = {
+                "company": company,
+                "name": name,
+                "tva_intra": vat,
+                "email": email,
+                "phone": phone,
+                "address": address,
+            }
+            if is_supplier:
+                fields["siret"] = item.get("siret") or ""
+                fields["created_from"] = "historical_import"
+            else:
+                fields["siren"] = item.get("siren") or ""
+            try:
+                model.objects.create(**fields)
+                summary["created"] += 1
+            except IntegrityError:
+                summary["skipped"] += 1
 
     if document.kind == "product_sales":
         # Une ligne = des ventes d'un produit sur la période : on agrège par

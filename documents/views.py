@@ -305,16 +305,20 @@ def _attach_or_autocreate_client(invoice, company, request):
     """Lier la fiche client existante ou la créer (drapeau du wizard Qonto)."""
     if invoice.client_id:
         return
-    name = (invoice.client_name or "").strip()
+    name = " ".join((invoice.client_name or "").split())
     if len(name) < 2:
         return
-    match = Client.objects.filter(company=company, name__iexact=name).first()
+    siren = "".join(ch for ch in (invoice.client_siren or "") if ch.isdigit())[:9]
+    match = None
+    if len(siren) == 9:
+        match = Client.objects.filter(company=company, siren=siren).first()
+    if match is None:
+        match = Client.objects.filter(company=company, name__iexact=name).first()
     if match is not None:
         invoice.client = match
         return
     if request.POST.get("client_autocreate") != "1":
         return
-    siren = "".join(ch for ch in (invoice.client_siren or "") if ch.isdigit())[:9]
     client = Client.objects.create(
         company=company, name=name[:200], siren=siren if len(siren) == 9 else "",
     )
@@ -1065,7 +1069,9 @@ def client_suggest(request):
     if len(query) < 2:
         return JsonResponse({"clients": []})
     clients = list(
-        company.clients.filter(name__icontains=query).order_by("name")[:6]
+        company.clients.filter(
+            Q(name__icontains=query) | Q(siren__contains=query)
+        ).order_by("name")[:6]
         .values("id", "name", "siren", "address", "tva_intra")
     )
     return JsonResponse({"clients": clients})

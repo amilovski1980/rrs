@@ -21,7 +21,7 @@ class MultipleFileField(forms.FileField):
             MultipleFileInput(
                 attrs={
                     "multiple": True,
-                    "accept": ".pdf,.xml,.zip,image/jpeg,image/png,image/webp,image/heic,image/heif",
+                    "accept": ".pdf,.xml,.csv,.zip,image/jpeg,image/png,image/webp,image/heic,image/heif",
                 }
             ),
         )
@@ -37,7 +37,7 @@ class MultipleFileField(forms.FileField):
 class ImportUploadForm(forms.Form):
     files = MultipleFileField(
         label="Documents à importer",
-        help_text="PDF, XML, JPG, PNG, WEBP ou archive ZIP. Sélection multiple.",
+        help_text="PDF, XML, CSV, JPG, PNG, WEBP ou archive ZIP. Sélection multiple.",
     )
     kind_hint = forms.ChoiceField(
         label="Type de documents",

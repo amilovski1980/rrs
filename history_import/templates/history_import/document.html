@@ -87,6 +87,48 @@
           {% csrf_token %}<button class="btn btn-danger btn-sm" type="submit">Exclure</button>
         </form>
       </div>
+    {% elif document.status == "ready" and document.kind == "clients" %}
+      <h2 style="margin-top:0">Fichier clients détecté — {{ document.extracted.totals.count }} fiches</h2>
+      <p class="micro">La création ajoute les clients manquants et complète les coordonnées (SIREN, TVA, email, téléphone, adresse) sans écraser une fiche existante.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Nom</th><th>SIREN</th><th>Email</th><th>Téléphone</th><th>Adresse</th></tr></thead>
+          <tbody>
+            {% for row in document.extracted.display_rows %}
+            <tr>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="import-doc-actions" style="margin-top:12px">
+        <form method="post" action="{% url 'history_import:document_apply' document.pk %}?societe={{ company.id }}">
+          {% csrf_token %}<button class="btn btn-primary" type="submit">Créer / mettre à jour les clients</button>
+        </form>
+        <form method="post" action="{% url 'history_import:document_reject' document.pk %}?societe={{ company.id }}" onsubmit="return confirm('Exclure ce document du lot ?');">
+          {% csrf_token %}<button class="btn btn-danger btn-sm" type="submit">Exclure</button>
+        </form>
+      </div>
+    {% elif document.status == "ready" and document.kind == "suppliers" %}
+      <h2 style="margin-top:0">Fichier fournisseurs détecté — {{ document.extracted.totals.count }} fiches</h2>
+      <p class="micro">La création ajoute les fournisseurs manquants et complète les coordonnées (SIRET, TVA, email, téléphone, adresse) sans écraser une fiche existante.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Nom</th><th>SIRET</th><th>Email</th><th>Téléphone</th><th>Adresse</th></tr></thead>
+          <tbody>
+            {% for row in document.extracted.display_rows %}
+            <tr>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="import-doc-actions" style="margin-top:12px">
+        <form method="post" action="{% url 'history_import:document_apply' document.pk %}?societe={{ company.id }}">
+          {% csrf_token %}<button class="btn btn-primary" type="submit">Créer / mettre à jour les fournisseurs</button>
+        </form>
+        <form method="post" action="{% url 'history_import:document_reject' document.pk %}?societe={{ company.id }}" onsubmit="return confirm('Exclure ce document du lot ?');">
+          {% csrf_token %}<button class="btn btn-danger btn-sm" type="submit">Exclure</button>
+        </form>
+      </div>
     {% elif document.status == "ready" and document.kind == "catalogue" %}
       <h2 style="margin-top:0">Catalogue détecté — {{ document.extracted.totals.count }} produits</h2>
       <p class="micro">La création ajoute (ou met à jour) les produits avec prix et taux de TVA dans le catalogue de la société.</p>

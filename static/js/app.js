@@ -1901,7 +1901,8 @@
         var annuaire = (outcomes[1].value || []).slice();
         annuaire.forEach(function (item) {
           var exists = items.some(function (other) {
-            return other.label.toLowerCase() === item.label.toLowerCase();
+            return other.label.toLowerCase() === item.label.toLowerCase()
+              || (item.siren && other.siren === item.siren);
           });
           if (!exists) items.push(item);
         });

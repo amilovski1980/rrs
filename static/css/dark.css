@@ -450,6 +450,7 @@ textarea {
   border: 1px solid var(--line-strong);
   background: var(--input-bg);
   color: var(--ink);
+  font-size: 16px;
   color-scheme: var(--scheme);
 }
 

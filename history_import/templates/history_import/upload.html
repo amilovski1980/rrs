@@ -31,7 +31,7 @@
 
     <div class="wizard-step" data-wizard-step data-step-label="Les fichiers">
       <h2 class="wizard-step-title">Vos anciens documents</h2>
-      <p class="micro">Photos, PDF, XML ou archive ZIP. Vous pouvez tout charger en une fois.</p>
+      <p class="micro">Photos, PDF, XML, CSV ou archive ZIP. Vous pouvez tout charger en une fois.</p>
       <div class="import-source-grid">
         <label class="import-source">
           <input type="file" name="files" accept="image/*" multiple data-import-input>
@@ -46,10 +46,10 @@
           <small>Photographiez une facture, puis ajoutez-en d'autres.</small>
         </label>
         <label class="import-source">
-          <input type="file" name="files" accept=".pdf,.xml,.zip,image/*" multiple data-import-input>
+          <input type="file" name="files" accept=".pdf,.xml,.csv,.zip,image/*" multiple data-import-input>
           <span class="import-source-icon">{% include "partials/icon.html" with name="inbox" %}</span>
           <strong>Fichiers / ZIP</strong>
-          <small>PDF, XML, photos ou archive de plusieurs factures.</small>
+          <small>PDF, XML, CSV, photos ou archive de plusieurs documents.</small>
         </label>
       </div>
       <p class="micro import-file-summary" data-import-summary>Aucun fichier sélectionné.</p>
@@ -78,7 +78,8 @@
         <button class="btn btn-primary btn-lg" type="submit" data-import-submit>Analyser mes documents</button>
       </div>
       <p class="micro" style="margin:0">
-        Formats acceptés : PDF, XML, JPG, PNG, WEBP, HEIC et ZIP. Maximum
+        Formats acceptés : PDF, XML, CSV (clients, fournisseurs, articles,
+        relevés, ventes), JPG, PNG, WEBP, HEIC et ZIP. Maximum
         4 Mo par fichier (limite du serveur) et 200 documents par lot. L'analyse peut être reprise
         si vous quittez la page.
       </p>
@@ -92,9 +93,9 @@
     <ol style="margin:0;padding-left:20px;color:var(--ink-2);font-size:13.5px;line-height:1.7">
       <li>
         <b>Chargez tout ce que vous avez.</b> Factures PDF/XML, tickets en photo,
-        relevés bancaires (PDF, OFX ou CSV), exports de caisse SumUp (CSV des
-        transactions et CSV des ventes par produit) et catalogue produits de
-        caisse (CSV) — un lot par session.
+        fichiers clients et fournisseurs (CSV), relevés bancaires (PDF, OFX ou
+        CSV), exports de caisse SumUp (CSV des transactions et CSV des ventes
+        par produit) et catalogue produits de caisse (CSV) — un lot par session.
       </li>
       <li>
         <b>L'app détecte tout automatiquement.</b> Chaque fichier est analysé :

@@ -102,6 +102,8 @@ class ImportDocument(models.Model):
         ("credit_note", "Avoir"),
         ("ticket", "Ticket / justificatif"),
         ("catalogue", "Catalogue produits"),
+        ("clients", "Fichier clients"),
+        ("suppliers", "Fichier fournisseurs"),
         ("sumup_transactions", "Encaissements SumUp"),
         ("product_sales", "Ventes par produit"),
         ("bank_statement", "Relevé bancaire"),
