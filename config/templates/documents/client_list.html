@@ -22,7 +22,10 @@
   <label class="sr-only" for="client-search">Rechercher un client</label>
   <div class="client-search-row">
     <input id="client-search" type="search" name="q" value="{{ query }}" placeholder="Nom, SIREN, email ou téléphone" autocomplete="off">
-    <button class="btn btn-primary" type="submit">Rechercher</button>
+    <button class="btn btn-primary" type="submit" aria-label="Rechercher">
+      {% include "partials/icon.html" with name="search" %}
+      <span class="search-btn-label">Rechercher</span>
+    </button>
     {% if query %}<a class="btn btn-ghost" href="{% url 'clients' %}?societe={{ company.id }}">Effacer</a>{% endif %}
   </div>
 </form>

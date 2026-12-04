@@ -416,78 +416,95 @@ body { overflow-x: clip; }
 .inv-dash-kpis .kpi .v { font-size: clamp(15px, 3.2vw, 26px) !important; }
 .inv-dash-kpis .kpi .l { font-size: 10px; letter-spacing: .04em; }
 
-/* Toutes les barres d'actions : boutons de même largeur, bords alignés. */
+/* Barres d'actions : boutons compacts, alignés en hauteur, jamais étirés. */
 @media (max-width: 900px) {
   .page-head > div.page-actions {
-    display: grid !important;
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: flex-start !important;
     gap: 8px !important;
     width: 100% !important;
     margin: 8px 0 0 !important;
     padding: 0 !important;
   }
   .page-head > div.page-actions > * {
-    width: 100% !important;
+    width: auto !important;
+    flex: 0 0 auto !important;
     min-width: 0;
     justify-content: center;
     text-align: center;
   }
-  .page-head > div.page-actions > :last-child:nth-child(odd) {
-    grid-column: 1 / -1;
-  }
-  .page-head > div.page-actions:has(> :nth-child(3):last-child) {
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-  }
-  .page-head > div.page-actions:has(> :nth-child(3):last-child) > :last-child {
-    grid-column: auto !important;
+  .page-head > div.page-actions:has(> :nth-child(3):last-child) > * {
+    min-width: 140px;
   }
   .page-head > a.page-actions {
-    display: flex !important;
-    width: 100% !important;
+    display: inline-flex !important;
+    width: auto !important;
     min-height: var(--ds-btn-h);
     margin: 8px 0 0 !important;
     padding: 0 18px !important;
     align-items: center;
     justify-content: center;
     gap: 8px;
-    text-align: center;
   }
   .page-head details.page-actions {
     position: static !important;
     left: auto !important;
     right: auto !important;
     bottom: auto !important;
-    width: 100% !important;
+    width: auto !important;
     margin: 0 !important;
   }
   .page-head details.page-actions > summary.actions-summary {
-    width: 100% !important;
+    width: auto !important;
     justify-content: center;
     box-shadow: none !important;
   }
   .ticket-filter-actions {
-    display: grid !important;
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
     gap: 8px !important;
   }
-  .ticket-filter-actions .btn { width: 100% !important; }
+  .ticket-filter-actions .btn { width: auto !important; flex: 0 0 auto !important; }
+  .form-actions,
+  .form-actions-bar {
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    justify-content: flex-start !important;
+    align-items: center !important;
+  }
+  .form-actions .btn,
+  .form-actions-bar .btn {
+    width: auto !important;
+    flex: 0 0 auto !important;
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+  }
+  .ticket-filter-actions .btn { margin-top: 0 !important; }
 }
 
-@media (max-width: 520px) {
-  .page-head > div.page-actions {
-    grid-template-columns: 1fr !important;
-  }
-  .page-head > div.page-actions > * {
-    grid-column: 1 / -1 !important;
-  }
-}
-
-/* Les boutons des barres de recherche ont la hauteur du champ (52 px). */
+/* Barres de recherche : bouton compact à côté du champ, loupe sur téléphone. */
 form[method="get"] .btn {
   min-height: 52px !important;
   height: 52px;
 }
-.client-search-row { align-items: stretch; }
+.client-search-row { align-items: stretch; flex-wrap: nowrap !important; }
+.client-search-row input[type="search"] { flex: 1 1 auto; min-width: 0; }
+.client-search-row .btn { flex: 0 0 auto; width: auto; }
+@media (max-width: 767px) {
+  .client-search-row { flex-wrap: nowrap !important; gap: 8px; }
+  .client-search-row .btn {
+    width: 52px !important;
+    min-width: 52px !important;
+    padding: 0 !important;
+  }
+  .client-search-row .search-btn-label { display: none; }
+  .client-search-row a.btn {
+    width: auto !important;
+    min-width: 0 !important;
+    padding: 0 12px !important;
+  }
+}
 
 /* Groupes de boutons publics : alignés sur deux colonnes, dernier pleine largeur. */
 @media (max-width: 767px) {
