@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="{% static 'css/app.css' %}?v=2026.11.28.13">
   <link rel="stylesheet" href="{% static 'css/liquid-glass.css' %}?v=2026.11.28.1">
   {% block extra_head %}{% endblock %}
-  <link rel="stylesheet" href="{% static 'css/design-system.css' %}?v=2026.12.9">
+  <link rel="stylesheet" href="{% static 'css/design-system.css' %}?v=2026.12.10">
 </head>
 <body>
   {% include "partials/splash_entry.html" %}
@@ -57,6 +57,7 @@
 
   {% block content %}{% endblock %}
 
+  {% block public_footer %}
   <footer>
     <div class="container">
       <div class="foot-main">
@@ -107,6 +108,7 @@
       </div>
     </div>
   </footer>
+  {% endblock %}
   {% include "partials/agent.html" %}
   <script src="{% static 'js/app.js' %}?v=2026.11.28.6" defer></script>
   <script src="{% static 'js/grok-voice.js' %}?v=2026.11.28.4" defer></script>

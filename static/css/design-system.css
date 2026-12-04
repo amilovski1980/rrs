@@ -108,6 +108,7 @@ body { font-weight: 400; }
   border-color: var(--ds-primary) !important;
   color: var(--ds-primary-ink) !important;
 }
+.btn-auth { width: 100%; }
 .btn-primary:hover,
 .qw-primary:hover,
 .btn-gradient:hover,
