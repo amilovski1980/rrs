@@ -26,7 +26,6 @@
         <div class="qw-steps">
           <section class="qw-step" data-qw-panel="1" data-wizard-step data-step-label="Le client">
             <h2>Le client</h2>
-            <p class="qw-help">Choisissez une fiche existante ou saisissez un nom. La fiche sera créée à l'enregistrement si besoin.</p>
 
             <div hidden>{{ form.client }}</div>
 
@@ -35,23 +34,6 @@
             {{ form.client_address }}
             <input type="hidden" name="client_autocreate" value="1">
             {% if form.client_name.errors %}<p class="error">{{ form.client_name.errors.0 }}</p>{% endif %}
-
-            {% if company.clients.all %}
-            <p class="qw-label qw-label--small">Clients récents</p>
-            <div class="qw-client-list">
-              {% for client in company.clients.all|slice:":6" %}
-              <button class="qw-client" type="button" data-client-card
-                      data-fill-id="{{ client.id }}"
-                      data-fill-name="{{ client.name }}"
-                      data-fill-siren="{{ client.siren }}"
-                      data-fill-tva="{{ client.tva_intra }}"
-                      data-fill-address="{{ client.address }}">
-                <b>{{ client.name }}</b>
-                <span>{% if client.siren %}SIREN {{ client.siren }}{% endif %}</span>
-              </button>
-              {% endfor %}
-            </div>
-            {% endif %}
 
             <details class="qw-advanced" data-invoice-advanced>
               <summary>Options de facturation</summary>

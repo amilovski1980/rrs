@@ -341,6 +341,37 @@ body { overflow-x: clip; }
 /* Liste clients : recherche + ligne compacte avec actions. */
 .client-search { margin: 0 0 16px; padding: 14px; }
 .auth-secondary { width: 100%; margin-top: 10px; }
+
+/* Les suggestions clients restent dans le flux, juste sous le champ. */
+.client-suggest,
+.client-suggest.is-mobile {
+  position: static !important;
+  top: auto !important;
+  left: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+  width: auto !important;
+  max-height: 280px !important;
+  margin: 6px 0 0 !important;
+  padding: 8px !important;
+  border-radius: 14px !important;
+  box-shadow: none !important;
+  background: var(--surface, #121214) !important;
+}
+.client-suggest .client-suggest-row { padding: 10px 12px; }
+
+/* Synthèse factures : 3 colonnes alignées, même sur mobile. */
+.inv-dash-kpis,
+.inv-dash-cards {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+  align-items: stretch;
+}
+.inv-dash-kpis .kpi,
+.inv-dash-cards .company { min-width: 0; height: 100%; }
+.inv-dash-kpis .kpi .v { font-size: clamp(15px, 3.2vw, 26px) !important; }
+.inv-dash-kpis .kpi .l { font-size: 10px; letter-spacing: .04em; }
 .client-search-row { display: flex; align-items: center; gap: 10px; }
 .client-search-row input[type="search"] {
   flex: 1 1 auto;

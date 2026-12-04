@@ -1757,7 +1757,7 @@
     var box = document.createElement("div");
     box.className = "client-suggest";
     box.hidden = true;
-    field.parentNode.appendChild(box);
+    field.insertAdjacentElement("afterend", box);
     var mobileQuery = window.matchMedia("(max-width: 767px)");
     box.classList.toggle("is-mobile", mobileQuery.matches);
     var wrapper = field.closest(".form-grid > div") || field.parentNode;
