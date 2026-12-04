@@ -9,26 +9,30 @@
     <h1>{{ invoice.number }}</h1>
     <p class="sub">{{ invoice.get_status_display }} · {{ invoice.created_at|date:"d/m/Y" }}{% if invoice.source == "historical_import" %} · <span class="badge">Import d'historique</span>{% endif %}</p>
   </div>
-  <details class="page-actions">
-    <summary class="btn btn-primary actions-summary">Actions</summary>
-    <div class="actions-list">
-      <button class="btn btn-primary" type="button" data-share-pdf
-              data-pdf-url="{% url 'invoice_pdf' invoice.id %}?societe={{ company.id }}"
-              data-pdf-name="facture-{{ invoice.number }}.pdf">Partager la facture</button>
-      <a class="btn btn-ghost" href="{% url 'invoice_pdf' invoice.id %}?societe={{ company.id }}">Télécharger le PDF</a>
-      <a class="btn btn-ghost" href="{% url 'invoice_einvoicing' invoice.id %}?societe={{ company.id }}">Facture électronique (Factur-X)</a>
-      <form method="post" action="{% url 'invoice_email' invoice.id %}?societe={{ company.id }}">
-        {% csrf_token %}
-        <button class="btn btn-ghost" type="submit">Envoyer par email</button>
-      </form>
-      {% if invoice.status == "draft" %}
-      <a class="btn btn-ghost" href="{% url 'invoice_edit' invoice.id %}?societe={{ company.id }}">
-        {% include "partials/icon.html" with name="pencil" %} Modifier
-      </a>
-      {% endif %}
-      <a class="btn btn-ghost" href="{% url 'invoices' %}?societe={{ company.id }}">Retour</a>
-    </div>
-  </details>
+  <div class="page-actions">
+    <button class="btn btn-primary" type="button" data-share-pdf
+            data-pdf-url="{% url 'invoice_pdf' invoice.id %}?societe={{ company.id }}"
+            data-pdf-name="facture-{{ invoice.number }}.pdf">
+      {% include "partials/icon.html" with name="share" %} Partager
+    </button>
+    <details class="page-actions">
+      <summary class="btn btn-ghost actions-summary">Plus</summary>
+      <div class="actions-list">
+        <a class="btn btn-ghost" href="{% url 'invoice_pdf' invoice.id %}?societe={{ company.id }}">Télécharger le PDF</a>
+        <a class="btn btn-ghost" href="{% url 'invoice_einvoicing' invoice.id %}?societe={{ company.id }}">Facture électronique (Factur-X)</a>
+        <form method="post" action="{% url 'invoice_email' invoice.id %}?societe={{ company.id }}">
+          {% csrf_token %}
+          <button class="btn btn-ghost" type="submit">Envoyer par email</button>
+        </form>
+        {% if invoice.status == "draft" %}
+        <a class="btn btn-ghost" href="{% url 'invoice_edit' invoice.id %}?societe={{ company.id }}">
+          {% include "partials/icon.html" with name="pencil" %} Modifier
+        </a>
+        {% endif %}
+        <a class="btn btn-ghost" href="{% url 'invoices' %}?societe={{ company.id }}">Retour</a>
+      </div>
+    </details>
+  </div>
 </div>
 
 {% if request.GET.share %}
