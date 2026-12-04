@@ -41,9 +41,9 @@ class ImportUploadForm(forms.Form):
     )
     kind_hint = forms.ChoiceField(
         label="Type de documents",
-        required=False,
+        required=True,
         choices=(
-            ("", "Détection automatique"),
+            ("", "Choisir le type…"),
             ("sale_invoice", "Factures de vente"),
             ("purchase_invoice", "Factures fournisseurs"),
         ),

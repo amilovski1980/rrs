@@ -57,12 +57,12 @@
 
     <div class="wizard-step" data-wizard-step data-step-label="Le lot">
       <h2 class="wizard-step-title">Nommer et analyser</h2>
-      <p class="micro">La détection est automatique. Donnez juste un nom au lot si vous le souhaitez.</p>
+      <p class="micro">Choisissez le type de documents, puis donnez un nom au lot si vous le souhaitez.</p>
       <div class="form-grid">
         <div>
           <label for="{{ form.kind_hint.id_for_label }}">{{ form.kind_hint.label }}</label>
           {{ form.kind_hint }}
-          <p class="micro">Laissez la détection automatique si vous n'êtes pas sûr.</p>
+          <p class="micro">Sélectionnez le type correspondant à vos fichiers.</p>
         </div>
         <div>
           <label for="{{ form.label.id_for_label }}">{{ form.label.label }}</label>

@@ -210,7 +210,7 @@ class HistoricalImportTestCase(TestCase):
                     SimpleUploadedFile("vente.xml", self.sale_xml, content_type="application/xml"),
                     SimpleUploadedFile("achat.xml", self.purchase_xml, content_type="application/xml"),
                 ],
-                "kind_hint": "",
+                "kind_hint": "sale_invoice",
                 "label": "Test mobile",
             },
             follow=True,
