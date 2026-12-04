@@ -678,6 +678,39 @@ form[method="get"] .btn {
   .qw-final-actions { grid-template-columns: 1fr; }
 }
 
+/* Échéances rapides du wizard : 2 × 2 aligné sur mobile. */
+@media (max-width: 767px) {
+  .qw-presets {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .qw-presets .qw-chip {
+    width: 100%;
+    text-align: center;
+    padding: 10px 8px;
+  }
+}
+
+/* Cartes mobiles : bord net + ombre très légère, sans cadres décalés. */
+@media (max-width: 767px) {
+  .card,
+  .card-tight,
+  .kpi,
+  .company,
+  .quick-card,
+  .feature {
+    background: var(--surface) !important;
+    background-image: none !important;
+    border: 1px solid var(--ds-line) !important;
+    box-shadow: 0 4px 12px -9px rgba(0, 0, 0, .65) !important;
+  }
+  .kpi {
+    border-top-width: 1px !important;
+    border-top-color: var(--ds-line) !important;
+  }
+}
+
 /* Bandeau démo : texte normal, pas de colonnes mots coupés. */
 .demo-readonly-banner {
   display: block !important;
