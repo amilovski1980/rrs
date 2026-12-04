@@ -678,6 +678,14 @@ form[method="get"] .btn {
   .qw-final-actions { grid-template-columns: 1fr; }
 }
 
+/* Cockpit et trésorerie : KPI sur 2 colonnes en mobile. */
+@media (max-width: 767px) {
+  .cockpit-kpis,
+  .grid.g3:has(.kpi) {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
 /* Échéances rapides du wizard : 2 × 2 aligné sur mobile. */
 @media (max-width: 767px) {
   .qw-presets {
