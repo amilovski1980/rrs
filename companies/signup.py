@@ -12,6 +12,7 @@ from urllib.parse import urlencode
 
 from django import forms
 from django.conf import settings
+from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.hashers import make_password
 from django.contrib.auth.password_validation import validate_password
@@ -124,9 +125,7 @@ class SignupProfileForm(CompanyProfileForm):
             self.fields.pop("password2", None)
         else:
             self.fields["password1"].help_text = "8 caractères minimum. Il sert à retrouver votre cockpit."
-        activities = forms.CheckboxSelectMultiple()
-        activities.choices = self.fields["activites"].choices
-        self.fields["activites"].widget = activities
+        self.fields["activites"].widget = forms.MultipleHiddenInput()
 
     def clean_email(self):
         email = self.cleaned_data["email"].strip().lower()
@@ -488,7 +487,8 @@ def signup_wizard(request):
                 user, company = result
                 if not request.user.is_authenticated:
                     _send_welcome(request, user, company)
-                    return _redirect_to_login(request, user, company)
+                    messages.success(request, "Votre cockpit est créé. Bienvenue !")
+                    return _open_cockpit(request, user, company)
                 return _open_cockpit(request, user, company)
             return _begin_verification(request, form, lookup, payload, cleaned)
     else:

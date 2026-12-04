@@ -117,8 +117,7 @@ class SignupFlowTests(TestCase):
         created = self.client.post("/inscription/", WIZARD)
         company = Company.objects.get(siren="123456789")
         self.assertEqual(created.status_code, 302)
-        self.assertTrue(created["Location"].startswith("/compte/"))
-        self.assertIn("email=martin%40exemple.fr", created["Location"])
+        self.assertTrue(created["Location"].startswith("/cockpit/"))
         self.assertEqual(company.denomination, "Atelier Martin")
         self.assertEqual(company.owner.email, "martin@exemple.fr")
         self.assertEqual(company.owner.first_name, "Camille")
@@ -145,16 +144,7 @@ class SignupFlowTests(TestCase):
         self.assertIn("Atelier Martin", mail.outbox[0].body)
         self.assertEqual(PendingSignup.objects.count(), 0)
 
-        login_page = self.client.get(created["Location"])
-        self.assertEqual(login_page.status_code, 200)
-        self.assertContains(login_page, "Cockpit créé")
-        self.assertContains(login_page, "martin@exemple.fr")
-        login = self.client.post("/compte/", {
-            "email": "martin@exemple.fr",
-            "password": "Cockpit-Lyonnais-2026",
-        })
-        self.assertEqual(login.status_code, 302)
-        cockpit = self.client.get(login["Location"])
+        cockpit = self.client.get(created["Location"])
         self.assertEqual(cockpit.status_code, 200)
         self.assertContains(cockpit, "Atelier Martin")
         self.assertContains(cockpit, "123456789")

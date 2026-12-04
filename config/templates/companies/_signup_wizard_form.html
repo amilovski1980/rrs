@@ -86,7 +86,7 @@
     {{ form.denomination }}
     {% if form.denomination.errors %}<p class="error">{{ form.denomination.errors.0 }}</p>{% endif %}
 
-    <div class="form-grid">
+    <div class="form-grid form-grid--pair">
       <div>
         <label class="qw-label" for="{{ form.forme.id_for_label }}">{{ form.forme.label }}</label>
         {{ form.forme }}
@@ -99,8 +99,7 @@
       </div>
     </div>
 
-    <label class="qw-label">{{ form.activites.label }}</label>
-    <div class="signup-activities">{{ form.activites }}</div>
+    <div hidden>{{ form.activites }}</div>
     {% if form.activites.errors %}<p class="error">{{ form.activites.errors.0 }}</p>{% endif %}
 
     <div class="form-grid">
