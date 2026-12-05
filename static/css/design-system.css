@@ -680,6 +680,25 @@ form[method="get"] .btn {
   .qw-final-actions { grid-template-columns: 1fr; }
 }
 
+/* Logo de facture : aucun cadre, transparence respectée, place réservée au texte. */
+.sheet-logo {
+  width: 56px !important;
+  height: 56px !important;
+  max-width: 56px !important;
+  max-height: 56px !important;
+  object-fit: contain !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+  flex: 0 0 auto;
+}
+.sheet-brand { min-width: 0; gap: 12px; }
+.sheet-brand > div { min-width: 0; flex: 1 1 auto; }
+.sheet-brand h2,
+.sheet-brand p { overflow-wrap: anywhere; }
+
 /* Aperçu landing : camembert à côté des chiffres. */
 .preview-metrics {
   display: flex;
