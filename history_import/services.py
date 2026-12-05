@@ -587,7 +587,9 @@ def _sniff(text: str) -> str:
     for delimiter in (";", "\t", ","):
         if first.count(delimiter) >= 3:
             return delimiter
-    return ","
+    counts = {delimiter: first.count(delimiter) for delimiter in (";", "\t", ",")}
+    best = max(counts, key=counts.get)
+    return best if counts[best] else ","
 
 
 def _amount(raw) -> Decimal | None:
@@ -1432,3 +1434,81 @@ def import_ready_documents(batch: ImportBatch, document_ids=None, user=None):
             document.save(update_fields=["warnings"])
     _refresh_batch_status(batch)
     return {"imported": imported, "errors": errors}
+
+
+TABULAR_KINDS = (
+    "catalogue",
+    "clients",
+    "suppliers",
+    "sumup_transactions",
+    "bank_statement",
+    "product_sales",
+)
+
+
+def apply_ready_documents(batch: ImportBatch, document_ids=None, user=None):
+    """Importe ou applique tous les documents prêts, avec un bilan par type.
+
+    Les documents tabulaires (clients, produits, relevés, encaissements) sont
+    appliqués directement ; les factures et justificatifs sont archivés dans
+    leurs modules respectifs.
+    """
+    queryset = batch.documents.filter(status="ready").order_by("created_at")
+    if document_ids:
+        queryset = queryset.filter(pk__in=document_ids)
+    groups: dict[str, dict] = {}
+    imported = 0
+    errors = 0
+    for document in list(queryset):
+        group = groups.setdefault(
+            document.kind,
+            {
+                "kind": document.kind,
+                "label": document.get_kind_display(),
+                "documents": 0,
+                "created": 0,
+                "updated": 0,
+                "skipped": 0,
+                "errors": 0,
+            },
+        )
+        group["documents"] += 1
+        try:
+            if document.kind in TABULAR_KINDS:
+                summary = apply_tabular(document)
+                group["created"] += summary["created"]
+                group["updated"] += summary["updated"]
+                group["skipped"] += summary["skipped"]
+                if summary["created"] or summary["updated"]:
+                    imported += 1
+                else:
+                    # Tout existait déjà : le document est traité, rien à créer.
+                    document.status = "imported"
+                    document.imported_at = timezone.now()
+                    document.warnings = list(document.warnings or []) + [
+                        "Aucune création nécessaire : les données étaient déjà présentes."
+                    ]
+                    document.save(
+                        update_fields=["status", "imported_at", "warnings"]
+                    )
+                    imported += 1
+            else:
+                import_document(document, user=user)
+                if document.status == "imported":
+                    imported += 1
+                    group["created"] += 1
+                elif document.status == "duplicate":
+                    group["skipped"] += 1
+                else:
+                    group["created"] += 1
+        except (HistoricalImportError, IntegrityError) as exc:
+            errors += 1
+            group["errors"] += 1
+            document.warnings = list(document.warnings or []) + [str(exc)]
+            document.save(update_fields=["warnings"])
+    _refresh_batch_status(batch)
+    return {
+        "imported": imported,
+        "errors": errors,
+        "groups": list(groups.values()),
+    }

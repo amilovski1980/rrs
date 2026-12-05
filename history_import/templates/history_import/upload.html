@@ -21,61 +21,125 @@
   {% endif %}
 </div>
 
-<div class="card">
-  <form method="post" enctype="multipart/form-data" class="form-stack" data-import-upload data-mobile-wizard data-wizard-mode="always" data-wizard-desktop="1" data-wizard-title="Importer mon historique">
+<div class="card import-wizard-card" data-import-wizard>
+  <ol class="iw-steps" data-iw-steps>
+    <li class="is-on" data-iw-step="upload"><span>1</span> Importer</li>
+    <li data-iw-step="analyze"><span>2</span> Analyser</li>
+    <li data-iw-step="review"><span>3</span> Vérifier</li>
+    <li data-iw-step="done"><span>4</span> Terminer</li>
+  </ol>
+
+  <form method="post" enctype="multipart/form-data" class="iw-form" data-iw-form
+        action="{% url 'history_import:upload' %}?societe={{ company.id }}">
     {% csrf_token %}
     {% if batch %}<input type="hidden" name="batch" value="{{ batch.pk }}">{% endif %}
     {% if form.non_field_errors %}
     <ul class="form-errors">{% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}</ul>
     {% endif %}
 
-    <div class="wizard-step" data-wizard-step data-step-label="Les fichiers">
-      <h2 class="wizard-step-title">Vos anciens documents</h2>
-      <p class="micro">Photos, PDF, XML, CSV ou archive ZIP. Vous pouvez tout charger en une fois.</p>
+    <section class="iw-panel" data-iw-panel="upload">
+      <h2>Importez vos anciens documents</h2>
+      <p class="micro">Photos, PDF, XML, CSV ou archive ZIP. Tout est analysé automatiquement, sans type à choisir.</p>
       <div class="import-source-grid">
         <label class="import-source">
-          <input type="file" name="files" accept="image/*" multiple data-import-input>
+          <input type="file" name="files" accept="image/*" multiple data-iw-input>
           <span class="import-source-icon">{% include "partials/icon.html" with name="file" %}</span>
           <strong>Galerie photos</strong>
           <small>Sélectionnez plusieurs photos de factures.</small>
         </label>
         <label class="import-source">
-          <input type="file" name="files" accept="image/*" capture="environment" data-import-input>
+          <input type="file" name="files" accept="image/*" capture="environment" data-iw-input>
           <span class="import-source-icon">{% include "partials/icon.html" with name="plus" %}</span>
           <strong>Prendre une photo</strong>
           <small>Photographiez une facture, puis ajoutez-en d'autres.</small>
         </label>
         <label class="import-source">
-          <input type="file" name="files" accept=".pdf,.xml,.csv,.zip,image/*" multiple data-import-input>
+          <input type="file" name="files" accept=".pdf,.xml,.csv,.zip,image/*" multiple data-iw-input>
           <span class="import-source-icon">{% include "partials/icon.html" with name="inbox" %}</span>
           <strong>Fichiers / ZIP</strong>
           <small>PDF, XML, CSV, photos ou archive de plusieurs documents.</small>
         </label>
       </div>
-      <p class="micro import-file-summary" data-import-summary>Aucun fichier sélectionné.</p>
-    </div>
+      <p class="micro iw-file-summary" data-iw-summary>Aucun fichier sélectionné.</p>
+      {% if form.files.errors %}<p class="iw-error">{{ form.files.errors.0 }}</p>{% endif %}
 
-    <div class="wizard-step" data-wizard-step data-step-label="Le lot">
-      <h2 class="wizard-step-title">Nommer et analyser</h2>
-      <p class="micro">Aminia détecte automatiquement le type de chaque fichier. Donnez un nom au lot si vous le souhaitez.</p>
       <label for="{{ form.label.id_for_label }}">{{ form.label.label }}</label>
       {{ form.label }}
+      {% if form.label.errors %}<p class="iw-error">{{ form.label.errors.0 }}</p>{% endif %}
 
-      <div class="import-progress" data-upload-progress hidden>
-        <div class="progressbar" role="progressbar" aria-label="Analyse du lot en cours"><i></i></div>
-        <p class="micro" style="margin:6px 0 0">Analyse des documents, toutes pages… La suite du lot se traite automatiquement.</p>
-      </div>
-      <div class="form-actions-bar">
-        <button class="btn btn-primary btn-lg" type="submit" data-import-submit>Analyser mes documents</button>
+      <p class="iw-error" data-iw-error-upload hidden></p>
+      <div class="iw-actions">
+        <button class="btn btn-primary btn-lg" type="submit" data-iw-next>Suivant : analyser</button>
       </div>
       <p class="micro" style="margin:0">
         Formats acceptés : PDF, XML, CSV (clients, fournisseurs, articles,
-        relevés, ventes), JPG, PNG, WEBP, HEIC et ZIP. Maximum
-        4 Mo par fichier (limite du serveur) et 200 documents par lot. L'analyse peut être reprise
-        si vous quittez la page.
+        relevés, ventes), JPG, PNG, WEBP, HEIC et ZIP. Maximum 4 Mo par
+        fichier et 200 documents par lot.
       </p>
-    </div>
+    </section>
   </form>
+
+  <section class="iw-panel" data-iw-panel="analyze" hidden>
+    <div class="iw-panel-head">
+      <span class="iw-spinner" aria-hidden="true"></span>
+      <div>
+        <h2>Analyse en cours</h2>
+        <p class="micro" data-iw-status>Aminia lit vos documents et détecte leur type…</p>
+      </div>
+    </div>
+    <div class="iw-progress" role="progressbar" aria-label="Analyse des documents">
+      <i data-iw-bar style="width:0%"></i>
+    </div>
+    <p class="micro" data-iw-progress-text>0 / 0 document(s)</p>
+    <ul class="iw-activity" data-iw-activity></ul>
+    <p class="iw-error" data-iw-error-analyze hidden></p>
+  </section>
+
+  <section class="iw-panel" data-iw-panel="review" hidden>
+    <div class="iw-panel-head">
+      <div>
+        <h2>Résultat de l'analyse</h2>
+        <p class="micro" data-iw-review-summary></p>
+      </div>
+    </div>
+    <div class="iw-stats" data-iw-stats></div>
+    <p class="iw-error" data-iw-error-review hidden></p>
+    <div class="iw-docs" data-iw-docs></div>
+    <div class="iw-actions">
+      <button class="btn btn-ghost" type="button" data-iw-back>Ajouter des fichiers</button>
+      <button class="btn btn-primary btn-lg" type="button" data-iw-confirm>Confirmer l'importation</button>
+    </div>
+    <p class="micro" data-iw-review-note></p>
+  </section>
+
+  <section class="iw-panel" data-iw-panel="importing" hidden>
+    <div class="iw-panel-head">
+      <span class="iw-spinner" aria-hidden="true"></span>
+      <div>
+        <h2>Importation en cours</h2>
+        <p class="micro" data-iw-import-status>Création des fiches, factures et opérations…</p>
+      </div>
+    </div>
+    <div class="iw-progress iw-progress-indeterminate"><i></i></div>
+    <p class="micro">Ne fermez pas cette page pendant l'importation.</p>
+    <p class="iw-error" data-iw-error-import hidden></p>
+  </section>
+
+  <section class="iw-panel" data-iw-panel="done" hidden>
+    <div class="iw-done-head">
+      <span class="iw-done-ico" aria-hidden="true">✓</span>
+      <div>
+        <h2>Importation terminée</h2>
+        <p class="micro" data-iw-done-summary></p>
+      </div>
+    </div>
+    <div class="iw-groups" data-iw-groups></div>
+    <div class="iw-links" data-iw-links></div>
+    <div class="iw-actions">
+      <button class="btn btn-primary" type="button" data-iw-restart>Nouvel import</button>
+      <a class="btn btn-ghost" data-iw-batch-link href="#">Voir le détail du lot</a>
+    </div>
+  </section>
 </div>
 
 <details class="card import-tuto" style="margin-top:18px;padding:0">
@@ -143,5 +207,5 @@
 {% endif %}
 {% endblock %}
 {% block scripts %}
-<script src="{% static 'js/history-import.js' %}?v=2026.11.15.1" defer></script>
+<script src="{% static 'js/history-import-wizard.js' %}?v=2026.12.1" defer></script>
 {% endblock %}

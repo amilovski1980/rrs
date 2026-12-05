@@ -8,7 +8,7 @@ from django.urls import reverse
 
 from accounting.models import JournalEntry
 from companies.models import Company
-from documents.models import Invoice
+from documents.models import Client, Invoice
 from mailsync.models import Supplier
 from purchases.models import PurchaseInvoice
 
@@ -250,6 +250,68 @@ class HistoricalImportTestCase(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Historique")
         self.assertContains(response, "Importer la sélection")
+
+    def test_wizard_upload_json_returns_documents(self):
+        response = self.client.post(
+            reverse("history_import:upload") + f"?societe={self.company.id}",
+            {
+                "files": [
+                    SimpleUploadedFile(
+                        "vente.xml", self.sale_xml, content_type="application/xml"
+                    )
+                ],
+                "label": "Wizard",
+            },
+            HTTP_X_REQUESTED_WITH="XMLHttpRequest",
+        )
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertTrue(data["ok"])
+        self.assertEqual(data["added"], 1)
+        self.assertTrue(data["process_url"])
+        self.assertTrue(data["import_url"])
+        self.assertEqual(len(data["documents"]), 1)
+        self.assertEqual(data["documents"][0]["kind"], "sale_invoice")
+        self.assertEqual(data["documents"][0]["status"], "ready")
+
+    def test_wizard_import_applies_clients_csv(self):
+        csv_payload = (
+            "nom;email;siren\n"
+            "Client Wizard;client@example.fr;123456789\n"
+            "Client Bis;bis@example.fr;\n"
+        ).encode("utf-8")
+        upload = self.client.post(
+            reverse("history_import:upload") + f"?societe={self.company.id}",
+            {
+                "files": [
+                    SimpleUploadedFile(
+                        "clients.csv", csv_payload, content_type="text/csv"
+                    )
+                ]
+            },
+            HTTP_X_REQUESTED_WITH="XMLHttpRequest",
+        )
+        self.assertEqual(upload.status_code, 200)
+        batch_id = upload.json()["batch"]
+        response = self.client.post(
+            reverse("history_import:batch_import", args=[batch_id])
+            + f"?societe={self.company.id}",
+            HTTP_X_REQUESTED_WITH="XMLHttpRequest",
+        )
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertTrue(data["ok"])
+        self.assertEqual(data["imported"], 1)
+        self.assertEqual(data["groups"][0]["kind"], "clients")
+        self.assertEqual(data["groups"][0]["created"], 2)
+        self.assertTrue(
+            Client.objects.filter(
+                company=self.company, name="Client Wizard"
+            ).exists()
+        )
+        self.assertTrue(
+            Client.objects.filter(company=self.company, name="Client Bis").exists()
+        )
 
 
 from datetime import date
