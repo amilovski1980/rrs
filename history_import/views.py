@@ -455,7 +455,16 @@ def document_detail(request, pk):
         form = DocumentEditForm(request.POST, instance=document)
         if form.is_valid():
             document = form.save()
-            refresh_document_status(document)
+            if (
+                document.kind == "catalogue"
+                and document.original_name.lower().endswith(".csv")
+            ):
+                from .services import _analyse_tabular
+
+                if _analyse_tabular(document, force_kind="catalogue") is None:
+                    refresh_document_status(document)
+            else:
+                refresh_document_status(document)
             messages.success(request, "Document mis à jour.")
             return redirect("history_import:document", pk=document.pk)
     else:
