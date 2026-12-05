@@ -1095,16 +1095,20 @@ html[data-theme="dark"] .hero-links .btn:hover {
   .ticket-upload-form { padding: 16px; }
 }
 
-.sidebar-version {
-  margin: 8px 20px 0;
-  padding-top: 10px;
-  border-top: 1px solid var(--line);
+.sidebar .brand {
+  position: relative;
+}
+.sidebar .brand-version {
+  position: absolute;
+  right: 16px;
+  bottom: 7px;
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 9px;
   font-weight: 700;
-  letter-spacing: .06em;
+  letter-spacing: .05em;
   text-transform: uppercase;
-  opacity: .75;
+  opacity: .7;
+  pointer-events: none;
 }
 
 /* Trois actions principales : toujours trois colonnes alignées. */

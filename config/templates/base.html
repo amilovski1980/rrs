@@ -34,7 +34,7 @@
   <link rel="stylesheet" href="{% static 'css/liquid-glass.css' %}?v=2026.11.28.1">
   {% if not request.dark_ui %}<link rel="stylesheet" href="{% static 'css/light-app.css' %}?v=2026.11.28.1">{% endif %}
   {% block extra_head %}{% endblock %}
-  <link rel="stylesheet" href="{% static 'css/design-system.css' %}?v=2026.12.70">
+  <link rel="stylesheet" href="{% static 'css/design-system.css' %}?v=2026.12.71">
 </head>
 <body class="{% block body_class %}{% endblock %}">
 {% block body_open %}{% endblock %}
@@ -151,6 +151,7 @@
       <img class="brand-word" src="{% static 'img/wordmark-light.png' %}" alt="Road Runner" width="120" height="26">
       {% endif %}
       {% endif %}
+      <span class="brand-version" title="Version de l'application">{{ app_version }}</span>
     </a>
 
     <div class="sidebar-nav-scroll">
@@ -284,7 +285,6 @@
         </button>
       </form>
       {% endif %}
-      <p class="sidebar-version" title="Version de l'application">{{ app_version }}</p>
     </div>
   </aside>
 
