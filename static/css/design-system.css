@@ -791,6 +791,15 @@ html[data-theme="dark"] body.cockpit-page .content::before {
   opacity: .16;
   mix-blend-mode: screen;
 }
+body.cockpit-logo-compact .content::before {
+  background-size: clamp(200px, 40vmin, 380px);
+}
+body.cockpit-logo-large .content::before {
+  background-size: clamp(360px, 64vmin, 660px);
+}
+body.cockpit-logo-xlarge .content::before {
+  background-size: clamp(430px, 76vmin, 780px);
+}
 @media (max-width: 767px) {
   body.cockpit-page .content::before {
     background-position: center 45%;
@@ -799,6 +808,23 @@ html[data-theme="dark"] body.cockpit-page .content::before {
   }
   html[data-theme="dark"] body.cockpit-page .content::before {
     opacity: .16;
+  }
+  body.cockpit-logo-compact .content::before {
+    background-size: clamp(130px, 54vw, 230px);
+  }
+  body.cockpit-logo-large .content::before {
+    background-size: clamp(210px, 88vw, 380px);
+  }
+  body.cockpit-logo-xlarge .content::before {
+    background-size: clamp(250px, 102vw, 440px);
+  }
+  body.cockpit-page.has-company-watermark .content .kpi,
+  body.cockpit-page.has-company-watermark .content .card {
+    background: rgba(255, 255, 255, .8) !important;
+  }
+  html[data-theme="dark"] body.cockpit-page.has-company-watermark .content .kpi,
+  html[data-theme="dark"] body.cockpit-page.has-company-watermark .content .card {
+    background: rgba(10, 10, 11, .8) !important;
   }
 }
 

@@ -202,6 +202,12 @@
         {{ form.logo }}
         {% if form.logo.errors %}<p class="error">{{ form.logo.errors.0 }}</p>{% endif %}
         <p class="muted" style="font-size:12px">PNG, JPEG ou WebP, 800 Ko maximum.</p>
+        {% if company.logo %}
+        <p class="muted" style="font-size:12px">Fichier actuel : {{ company.logo|length|filesizeformat }}.</p>
+        {% endif %}
+        <label for="{{ form.cockpit_logo_size.id_for_label }}">{{ form.cockpit_logo_size.label }}</label>
+        {{ form.cockpit_logo_size }}
+        <p class="muted" style="font-size:12px">Taille du logo affiché en filigrane derrière le cockpit.</p>
         </div>
       </details>
       <button class="btn btn-primary" type="submit" style="margin-top:12px">Enregistrer</button>

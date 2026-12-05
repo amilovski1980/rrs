@@ -3,7 +3,7 @@
 {% block title %}Cockpit{% endblock %}
 {% block crumbs %}Mon espace{% endblock %}
 {% block nav_cockpit %}active{% endblock %}
-{% block body_class %}cockpit-page{% endblock %}
+{% block body_class %}cockpit-page cockpit-logo-{{ selected.cockpit_logo_size|default:'normal' }}{% if selected and selected.logo %} has-company-watermark{% endif %}{% endblock %}
 {% block extra_head %}
 <link rel="stylesheet" href="{% static 'css/cockpit-splash.css' %}?v=2026.11.28.2">
 {% if selected and selected.logo %}

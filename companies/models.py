@@ -32,6 +32,13 @@ SMTP_PROVIDERS = [
     ("custom", "Nom de domaine personnel / autre SMTP"),
 ]
 
+COCKPIT_LOGO_SIZES = [
+    ("compact", "Petit"),
+    ("normal", "Moyen"),
+    ("large", "Grand"),
+    ("xlarge", "Très grand"),
+]
+
 INVOICE_THEMES = [
     ("azur", "Azur"),
     ("carmin", "Carmin"),
@@ -119,6 +126,12 @@ class Company(models.Model):
     )
     logo = models.BinaryField(null=True, blank=True)
     logo_type = models.CharField(max_length=40, blank=True)
+    cockpit_logo_size = models.CharField(
+        max_length=12,
+        choices=COCKPIT_LOGO_SIZES,
+        default="normal",
+        verbose_name="Taille du logo de fond",
+    )
     slogan = models.CharField(max_length=120, blank=True)
     tva_intra = models.CharField(
         max_length=20,
