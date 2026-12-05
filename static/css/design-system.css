@@ -769,6 +769,39 @@ form[method="get"] .btn {
   }
 }
 
+/* Cockpit : logo de la société en filigrane fixe (repère visuel discret). */
+body.cockpit-page .content {
+  position: relative;
+  isolation: isolate;
+}
+body.cockpit-page .content::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: var(--cockpit-company-logo, none);
+  background-repeat: no-repeat;
+  background-position: center 46%;
+  background-size: clamp(280px, 50vmin, 520px);
+  opacity: .1;
+  mix-blend-mode: multiply;
+}
+html[data-theme="dark"] body.cockpit-page .content::before {
+  opacity: .16;
+  mix-blend-mode: screen;
+}
+@media (max-width: 767px) {
+  body.cockpit-page .content::before {
+    background-position: center 45%;
+    background-size: clamp(170px, 72vw, 320px);
+    opacity: .08;
+  }
+  html[data-theme="dark"] body.cockpit-page .content::before {
+    opacity: .16;
+  }
+}
+
 /* Cockpit : deux KPI (CA et bénéfice) + tableau récapitulatif. */
 .cockpit-kpis {
   display: grid;
