@@ -23,3 +23,9 @@ def resolve_company(request):
 
 def selected_company(request):
     return {"selected": resolve_company(request)}
+
+
+def app_version(request):
+    from config.version import APP_VERSION
+
+    return {"app_version": APP_VERSION}

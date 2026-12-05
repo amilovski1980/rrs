@@ -99,6 +99,7 @@ TEMPLATES = [
                 "companies.context.company_switcher",
                 "core.public_theme.public_theme_context",
                 "core.public_theme.public_appearance_context",
+                "core.context.app_version",
             ],
         },
     },

@@ -1095,6 +1095,18 @@ html[data-theme="dark"] .hero-links .btn:hover {
   .ticket-upload-form { padding: 16px; }
 }
 
+.sidebar-version {
+  margin: 8px 20px 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  opacity: .75;
+}
+
 /* Trois actions principales : toujours trois colonnes alignées. */
 .page-actions--three {
   display: grid !important;
