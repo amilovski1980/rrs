@@ -693,11 +693,27 @@ form[method="get"] .btn {
   padding: 0 !important;
   box-shadow: none !important;
   flex: 0 0 auto;
+  mix-blend-mode: multiply;
+}
+.sheet-graphite .sheet-logo,
+.layout-royal .sheet-logo,
+.layout-emerald .sheet-logo {
+  mix-blend-mode: normal;
 }
 .sheet-brand { min-width: 0; gap: 12px; }
 .sheet-brand > div { min-width: 0; flex: 1 1 auto; }
 .sheet-brand h2,
 .sheet-brand p { overflow-wrap: anywhere; }
+
+/* Logos à fond blanc : le blanc se fond dans l'en-tête coloré. */
+.sheet-azur .sheet-logo,
+.sheet-terra .sheet-logo,
+.sheet-sauge .sheet-logo,
+.sheet-carmin .sheet-logo,
+.sheet-indigo .sheet-logo,
+.sheet-encre .sheet-logo {
+  mix-blend-mode: multiply;
+}
 
 /* Aperçu landing : camembert à côté des chiffres. */
 .preview-metrics {
