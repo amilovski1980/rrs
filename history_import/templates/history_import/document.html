@@ -39,6 +39,21 @@
 </ul>
 {% endif %}
 
+{% if document.status != "imported" and document.original_name|lower|slice:"-4:" == ".csv" %}
+<div class="card reanalyze-card">
+  <form method="post" action="{% url 'history_import:document_reanalyze' document.pk %}?societe={{ company.id }}" class="reanalyze-form">
+    {% csrf_token %}
+    <label for="forced-kind">Relire ce fichier comme</label>
+    <select id="forced-kind" name="forced_kind">
+      <option value="">Détection automatique</option>
+      <option value="catalogue" {% if document.kind == "catalogue" %}selected{% endif %}>Catalogue produits</option>
+    </select>
+    <button class="btn btn-ghost btn-sm" type="submit">Réanalyser</button>
+  </form>
+  <p class="micro" style="margin:8px 0 0">Utile si SumUp ou un export CSV n'a pas été reconnu automatiquement.</p>
+</div>
+{% endif %}
+
 <div class="import-review">
   <section class="card import-preview-card">
     <div class="review-head">

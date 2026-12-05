@@ -5,7 +5,7 @@ from decimal import Decimal, InvalidOperation
 
 from django.contrib import messages
 from django.core.cache import cache
-from django.core.exceptions import PermissionDenied
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.files.base import ContentFile
 from django.db import transaction
 from django.db.models import Q
@@ -24,6 +24,7 @@ from companies.models import INVOICE_LAYOUTS, INVOICE_THEMES
 from core.context import resolve_company
 
 from .emailing import send_document_email
+from .formatting import split_address_lines
 from .forms import (
     ClientForm,
     CreditNoteForm,
@@ -456,6 +457,7 @@ def invoice_preview_form(request):
                 "client_siren": client_siren,
                 "client_tva_intra": client_tva_intra,
                 "client_address": client_address,
+                "client_address_lines": split_address_lines(client_address),
                 "amount_ht": ht_total.quantize(Decimal("0.01")),
                 "vat_rate": vat_rate_main,
                 "vat_amount": vat_total.quantize(Decimal("0.01")),
@@ -610,8 +612,31 @@ def invoice_wizard(request):
             for key in ("client_name", "client_siren")
             if request.GET.get(key)
         }
+        client_id = (request.GET.get("client") or "").strip()
+        if client_id:
+            try:
+                client = company.clients.filter(pk=client_id).first()
+            except (ValidationError, ValueError):
+                client = None
+            if client is not None:
+                initial.update(
+                    {
+                        "client": client.pk,
+                        "client_name": client.name,
+                        "client_siren": client.siren,
+                        "client_tva_intra": client.tva_intra,
+                        "client_address": client.address,
+                    }
+                )
         days = getattr(company, "payment_terms_days", 0) or 30
         initial["due_date"] = date.today() + timedelta(days=days)
+    try:
+        start_step = int(request.GET.get("step") or 1)
+    except (TypeError, ValueError):
+        start_step = 1
+    if initial.get("client"):
+        start_step = max(start_step, 2)
+    start_step = max(1, min(5, start_step))
     form = InvoiceForm(request.POST or None, instance=invoice, company=company, initial=initial)
     formset = InvoiceLineFormSet(
         request.POST or None,
@@ -682,6 +707,7 @@ def invoice_wizard(request):
         "formset": formset,
         "invoice": None,
         "issue_date": date.today(),
+        "start_step": start_step,
     })
 
 
@@ -1668,6 +1694,7 @@ def quote_preview_form(request):
                 "client_siren": client_siren,
                 "client_tva_intra": client_tva_intra,
                 "client_address": client_address,
+                "client_address_lines": split_address_lines(client_address),
                 "amount_ht": ht_total.quantize(Decimal("0.01")),
                 "vat_rate": vat_rate_main,
                 "vat_amount": vat_total.quantize(Decimal("0.01")),

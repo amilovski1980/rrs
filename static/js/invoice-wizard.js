@@ -15,6 +15,8 @@
   var previewTimer = null;
   var previewController = null;
   var current = 1;
+  var startStep = parseInt(root.getAttribute("data-start-step") || "1", 10);
+  if (isNaN(startStep) || startStep < 1) startStep = 1;
   var total = panels.length;
   var DRAFT_KEY = root.getAttribute("data-draft-key") || "rrs-invoice-wizard-draft";
 
@@ -383,6 +385,6 @@
   form.addEventListener("submit", function () { autosave(); });
 
   restoreDraft();
-  show(1);
+  show(startStep);
   paintPreview();
 })();

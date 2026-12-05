@@ -8,7 +8,7 @@
     <h1>Produits / services</h1>
     <p class="sub">{{ company.denomination }} — catalogue réutilisable sur les lignes.</p>
   </div>
-  <div class="page-actions">
+  <div class="page-actions page-actions--three">
     <a class="btn btn-ghost" href="{% url 'product_import' %}?societe={{ company.id }}">Importer CSV</a>
     <a class="btn btn-ghost" href="{% url 'products' %}?societe={{ company.id }}&export=csv">Exporter CSV</a>
     <a class="btn btn-primary" href="{% url 'product_create' %}?societe={{ company.id }}">

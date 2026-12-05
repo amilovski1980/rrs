@@ -11,11 +11,13 @@
     </p>
   </div>
   <div class="page-actions">
-    <a class="btn btn-ghost" href="{% url 'invoice_list' %}?societe={{ company.id }}&export=csv">Exporter</a>
-    <a class="btn btn-ghost" href="{% if forfait.locks.history_import %}{% url 'plan_upgrade' %}{% else %}{% url 'history_import:upload' %}?type=sales&societe={{ company.id }}{% endif %}">Importer</a>
-    <a class="btn btn-primary" href="{% url 'invoice_wizard' %}?societe={{ company.id }}">
-      {% include "partials/icon.html" with name="plus" %} Facture
-    </a>
+    <div class="page-actions--three">
+      <a class="btn btn-ghost" href="{% url 'invoice_list' %}?societe={{ company.id }}&export=csv">Exporter</a>
+      <a class="btn btn-ghost" href="{% if forfait.locks.history_import %}{% url 'plan_upgrade' %}{% else %}{% url 'history_import:upload' %}?type=sales&societe={{ company.id }}{% endif %}">Importer</a>
+      <a class="btn btn-primary" href="{% url 'invoice_wizard' %}?societe={{ company.id }}">
+        {% include "partials/icon.html" with name="plus" %} Facture
+      </a>
+    </div>
     <details class="page-actions">
       <summary class="btn btn-ghost actions-summary">Actions</summary>
       <div class="actions-list">

@@ -293,6 +293,12 @@ class Invoice(models.Model):
         return self.client_address or (self.client.address if self.client else "")
 
     @property
+    def display_client_address_lines(self):
+        from .formatting import split_address_lines
+
+        return split_address_lines(self.display_client_address)
+
+    @property
     def display_client_tva_intra(self):
         return self.client_tva_intra or (self.client.tva_intra if self.client else "")
 
@@ -429,6 +435,12 @@ class Quote(models.Model):
     @property
     def display_client_address(self):
         return self.client_address or (self.client.address if self.client else "")
+
+    @property
+    def display_client_address_lines(self):
+        from .formatting import split_address_lines
+
+        return split_address_lines(self.display_client_address)
 
     @property
     def display_client_tva_intra(self):

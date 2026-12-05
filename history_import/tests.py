@@ -8,7 +8,7 @@ from django.urls import reverse
 
 from accounting.models import JournalEntry
 from companies.models import Company
-from documents.models import Client, Invoice
+from documents.models import Client, Invoice, Product
 from mailsync.models import Supplier
 from purchases.models import PurchaseInvoice
 
@@ -274,6 +274,74 @@ class HistoricalImportTestCase(TestCase):
         self.assertEqual(data["documents"][0]["kind"], "sale_invoice")
         self.assertEqual(data["documents"][0]["status"], "ready")
 
+    def test_sumup_catalogue_is_detected_and_applied(self):
+        catalogue = (
+            "Item Name,Price,SKU,Category,Tax Rate\n"
+            "Café Espresso,2.50,CAF-ESP,Boissons,20%\n"
+            "Thé Vert,2.00,THE-VER,Boissons,20%\n"
+        ).encode("utf-8")
+        upload = self.client.post(
+            reverse("history_import:upload") + f"?societe={self.company.id}",
+            {
+                "files": [
+                    SimpleUploadedFile(
+                        "sumup-catalogue.csv", catalogue, content_type="text/csv"
+                    )
+                ]
+            },
+            HTTP_X_REQUESTED_WITH="XMLHttpRequest",
+        )
+        self.assertEqual(upload.status_code, 200)
+        data = upload.json()
+        self.assertEqual(data["documents"][0]["kind"], "catalogue")
+        self.assertEqual(data["documents"][0]["status"], "ready")
+        self.assertIn("2 produit(s)", data["documents"][0]["summary"])
+        apply = self.client.post(
+            reverse("history_import:document_apply", args=[data["documents"][0]["id"]])
+            + f"?societe={self.company.id}"
+        )
+        self.assertEqual(apply.status_code, 302)
+        self.assertEqual(
+            Product.objects.filter(company=self.company).count(), 2
+        )
+
+    def test_force_catalogue_reanalysis(self):
+        catalogue = (
+            "Désignation;Prix;TVA\n"
+            "Table chêne;149,90;20\n"
+            "Chaise;49,90;20\n"
+        ).encode("utf-8")
+        batch = create_batch(self.company, self.user)
+        document = add_upload(
+            batch,
+            SimpleUploadedFile(
+                "export-caisse.csv", catalogue, content_type="text/csv"
+            ),
+            self.user,
+        )[0]
+        document.kind = "unknown"
+        document.status = "review"
+        document.save(update_fields=["kind", "status"])
+        response = self.client.post(
+            reverse("history_import:document_reanalyze", args=[document.pk])
+            + f"?societe={self.company.id}",
+            {"forced_kind": "catalogue"},
+        )
+        self.assertEqual(response.status_code, 302)
+        document.refresh_from_db()
+        self.assertEqual(document.kind, "catalogue")
+        self.assertEqual(document.status, "ready")
+        self.assertEqual(document.extracted["totals"]["count"], 2)
+        self.client.post(
+            reverse("history_import:document_apply", args=[document.pk])
+            + f"?societe={self.company.id}"
+        )
+        self.assertTrue(
+            Product.objects.filter(
+                company=self.company, label="Table chêne"
+            ).exists()
+        )
+
     def test_wizard_import_applies_clients_csv(self):
         csv_payload = (
             "nom;email;siren\n"
@@ -414,7 +482,7 @@ class TabularImportTests(HistoricalImportTestCase):
         summary = apply_tabular(document)
         self.assertEqual(summary["created"], 2)
         self.assertEqual(Product.objects.filter(company=self.company).count(), 2)
-        double = Product.objects.get(company=self.company, label="Espresso — Double")
+        double = Product.objects.get(company=self.company, label="Espresso - Double")
         self.assertEqual(double.unit_price, Decimal("3.50"))
         self.assertEqual(double.vat_rate, Decimal("10.00"))
         # Réapplication sans changement : rien ne se duplique.

@@ -17,6 +17,7 @@ import re
 from django.utils import timezone
 from fpdf import FPDF
 
+from .formatting import split_address_lines
 from .vat import vat_mentions
 
 FONT = Path(__file__).resolve().parent / "fonts" / "DejaVuSans.ttf"
@@ -473,24 +474,28 @@ def _client_lines(pdf: DocumentPDF, document, width):
     pdf.set_font("DejaVu", size=7.5)
     _name, siren, address = _client_fields(document)
     lines = []
-    if address:
-        lines.extend(_wrap(pdf, address, width, 2))
+    address_lines = split_address_lines(address)
+    if len(address_lines) > 2:
+        address_lines = [address_lines[0], address_lines[-1]]
+    for part in address_lines:
+        lines.append(_wrap(pdf, part, width, 1)[0])
     if siren:
         lines.append(f"SIREN {siren}")
     client = getattr(document, "client", None)
+    client_tva = str(
+        getattr(document, "client_tva_intra", "")
+        or (getattr(client, "tva_intra", "") if client else "")
+    ).strip()
+    if client_tva:
+        from .vat import format_vat_number
+
+        lines.append(f"TVA intracommunautaire : {format_vat_number(client_tva)}")
     legal_form = (getattr(client, "legal_form", "") if client else "") or ""
     rcs = (getattr(client, "rcs", "") if client else "") or ""
     if legal_form:
         lines.append(f"Forme juridique : {legal_form}")
     if rcs:
         lines.append(f"RCS : {rcs}")
-    client_tva = str(
-        getattr(document, "client_tva_intra", "") or getattr(client, "tva_intra", "") or ""
-    ).strip()
-    if client_tva:
-        from .vat import format_vat_number
-
-        lines.append(f"TVA intracommunautaire : {format_vat_number(client_tva)}")
     return lines[:5]
 
 

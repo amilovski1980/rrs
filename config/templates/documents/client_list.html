@@ -8,7 +8,7 @@
     <h1>Clients</h1>
     <p class="sub">{{ company.denomination }} — {{ clients|length }} fiche{{ clients|length|pluralize }} client{{ clients|length|pluralize }}.</p>
   </div>
-  <div class="page-actions">
+  <div class="page-actions page-actions--three">
     <a class="btn btn-ghost" href="{% url 'client_import' %}?societe={{ company.id }}">Importer CSV</a>
     <a class="btn btn-ghost" href="{% url 'clients' %}?societe={{ company.id }}&export=csv">Exporter CSV</a>
     <a class="btn btn-primary" href="{% url 'client_create' %}?societe={{ company.id }}">
@@ -48,8 +48,9 @@
         </td>
         <td class="client-row-actions">
           <div class="row-actions">
+            <a class="btn btn-primary btn-sm" href="{% url 'invoice_wizard' %}?societe={{ company.id }}&client={{ c.id }}&step=2" title="Créer une facture pour ce client">Facturer</a>
             <a class="btn btn-ghost btn-sm" href="{% url 'client_detail' c.id %}?societe={{ company.id }}">Voir</a>
-            <a class="btn btn-primary btn-sm" href="{% url 'client_edit' c.id %}?societe={{ company.id }}">Modifier</a>
+            <a class="btn btn-ghost btn-sm" href="{% url 'client_edit' c.id %}?societe={{ company.id }}">Modifier</a>
           </div>
         </td>
       </tr>

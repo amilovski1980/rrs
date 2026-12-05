@@ -568,10 +568,21 @@ def document_reanalyze(request, pk):
     if bounce:
         return bounce
     document = get_object_or_404(ImportDocument, pk=pk, company=company)
+    force_kind = (request.POST.get("forced_kind") or "").strip()
+    if force_kind not in ("", "catalogue"):
+        force_kind = ""
     document.status = "queued"
-    document.save(update_fields=["status"])
-    process_document(document, user=request.user)
-    messages.success(request, "Document réanalysé.")
+    document.error_message = ""
+    document.warnings = []
+    document.extracted = {}
+    document.save(
+        update_fields=["status", "error_message", "warnings", "extracted"]
+    )
+    process_document(document, user=request.user, force_kind=force_kind)
+    if force_kind == "catalogue" and document.status == "ready":
+        messages.success(request, "Fichier relu comme catalogue produits.")
+    else:
+        messages.success(request, "Document réanalysé.")
     return redirect("history_import:document", pk=document.pk)
 
 

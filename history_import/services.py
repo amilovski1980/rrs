@@ -490,7 +490,7 @@ def _mark_duplicate(document: ImportDocument, existing) -> bool:
     return True
 
 
-def process_document(document: ImportDocument, user=None):
+def process_document(document: ImportDocument, user=None, force_kind=""):
     """Analyse un document et le place en ready/review/duplicate/error."""
     if document.status == "imported":
         return document
@@ -499,7 +499,7 @@ def process_document(document: ImportDocument, user=None):
     document.save(update_fields=["status", "error_message", "updated_at"])
     try:
         if document.original_name.lower().endswith(".csv"):
-            tabular = _analyse_tabular(document)
+            tabular = _analyse_tabular(document, force_kind=force_kind)
             if tabular is not None:
                 audit(
                     document.company,
@@ -510,6 +510,25 @@ def process_document(document: ImportDocument, user=None):
                     detail=f"{tabular.kind} / {tabular.status}",
                 )
                 return tabular
+            if force_kind:
+                label = dict(ImportDocument.KINDS).get(force_kind, force_kind)
+                document.kind = force_kind
+                document.status = "review"
+                document.error_message = (
+                    f"Impossible de lire ce fichier comme « {label} ». "
+                    "Vérifiez les colonnes (nom, prix, TVA) et le séparateur CSV."
+                )
+                document.processed_at = timezone.now()
+                document.save()
+                audit(
+                    document.company,
+                    "document_processed",
+                    batch=document.batch,
+                    document=document,
+                    user=user,
+                    detail=f"{document.kind} / {document.status}",
+                )
+                return document
         invoice, raw_text, source = _extract_document(document)
         document.raw_text = (raw_text or "")[:40000]
         kind, warnings = _classify(invoice, raw_text, document.batch)
@@ -632,12 +651,118 @@ def _find_col(header: list[str], *names: str) -> int:
     return -1
 
 
-def detect_tabular(text: str, filename: str = "") -> dict | None:
+def _rate(raw) -> Decimal | None:
+    """Lit un taux de TVA : « 20 % », « 20 », « 0,20 », « TVA 20 % »."""
+    cleaned = str(raw or "").replace("%", "").replace(" ", "").replace("\u00a0", "")
+    cleaned = cleaned.replace(",", ".").strip()
+    match = re.search(r"\d+(?:\.\d+)?", cleaned)
+    if not match:
+        return None
+    try:
+        value = Decimal(match.group(0))
+    except (InvalidOperation, ValueError):
+        return None
+    if 0 < value < 1:
+        value *= Decimal("100")
+    if not Decimal("0") <= value <= Decimal("100"):
+        return None
+    return value.quantize(Decimal("0.01"))
+
+
+def _find_col_flex(header: list[str], *names: str) -> int:
+    """Comme _find_col, mais accepte aussi les en-têtes composés."""
+    index = _find_col(header, *names)
+    if index != -1:
+        return index
+    wanted = [name.strip().lower() for name in names]
+    for position, cell in enumerate(header):
+        if any(name in cell for name in wanted):
+            return position
+    return -1
+
+
+def _parse_catalogue(text: str) -> dict | None:
+    """Lit un catalogue produits SumUp, caisse ou export générique.
+
+    Accepte les en-têtes anglais/français : Item Name/Product/Nom,
+    Price/Prix, Tax Rate/TVA/VAT. Les colonnes sont retrouvées par leur nom,
+    pas par leur position, ce qui couvre les exports SumUp.
+    """
+    reader = csv.reader(io.StringIO(text), delimiter=_sniff(text))
+    rows = [row for row in reader if any(cell.strip() for cell in row)]
+    if len(rows) < 2:
+        return None
+    header = [cell.strip().lower().strip('"') for cell in rows[0]]
+    idx_name = _find_col_flex(
+        header,
+        "item name", "item", "product name", "product", "produit",
+        "article", "libellé", "libelle", "désignation", "designation",
+        "nom", "name",
+    )
+    idx_price = _find_col_flex(
+        header,
+        "price", "prix", "unit price", "prix unitaire", "prix de vente", "pu",
+    )
+    if idx_name == -1 or idx_price == -1:
+        return None
+    idx_vat = _find_col_flex(
+        header, "tax rate", "taux tva", "taux de tva", "tax", "vat", "tva", "taux",
+    )
+    idx_category = _find_col_flex(header, "category", "catégorie", "categorie")
+    idx_sku = _find_col_flex(header, "sku", "reference", "référence", "ref")
+    idx_qty = _find_col_flex(header, "quantity", "quantité", "qty", "stock")
+    idx_variant = _find_col_flex(
+        header, "variant name", "variant", "variante", "variation", "option"
+    )
+    idx_variant_id = _find_col_flex(header, "variant id", "variant_id", "variante id")
+    idx_item_id = _find_col_flex(header, "item id", "item_id", "product id")
+
+    def grab(cells, index):
+        return cells[index].strip() if 0 <= index < len(cells) else ""
+
+    parsed = []
+    for row in rows[1:1000]:
+        cells = [cell.strip() for cell in row]
+        name = grab(cells, idx_name)[:200]
+        price = _amount(grab(cells, idx_price))
+        if len(name) < 2 or price is None:
+            continue
+        variant = grab(cells, idx_variant)
+        label_parts = [name]
+        if variant and variant.lower() != name.lower():
+            label_parts.append(variant)
+        parsed.append(
+            {
+                "item_id": grab(cells, idx_item_id)[:80],
+                "variant_id": grab(cells, idx_variant_id)[:80],
+                "label": " - ".join(label_parts)[:200],
+                "category": grab(cells, idx_category)[:120],
+                "price": str(price),
+                "vat_rate": str(_rate(grab(cells, idx_vat)) or Decimal("20.00")),
+                "sku": grab(cells, idx_sku)[:80],
+                "quantity": grab(cells, idx_qty)[:20],
+            }
+        )
+    if not parsed:
+        return None
+    return {
+        "kind": "catalogue",
+        "columns": rows[0],
+        "rows": parsed,
+    }
+
+
+def detect_tabular(
+    text: str, filename: str = "", force_kind: str = ""
+) -> dict | None:
     """Détecte SumUp, catalogue, fiches clients/fournisseurs ou relevé CSV.
 
     Renvoie ``{kind, columns, rows}`` ou None. ``filename`` aide seulement à
-    distinguer un fichier clients d'un fichier fournisseurs.
+    distinguer un fichier clients d'un fichier fournisseurs. ``force_kind``
+    permet de relire un fichier comme catalogue après une détection ratée.
     """
+    if force_kind == "catalogue":
+        return _parse_catalogue(text)
     if not text or len(text) < 20:
         return None
     reader = csv.reader(io.StringIO(text), delimiter=_sniff(text))
@@ -716,32 +841,9 @@ def detect_tabular(text: str, filename: str = "") -> dict | None:
             return None
         return {"kind": "product_sales", "columns": rows[0], "rows": parsed}
 
-    if all(key in header_blob for key in ("item name", "price", "tax rate")):
-        parsed = []
-        for row in data_rows[:500]:
-            cells = [cell.strip() for cell in row]
-            if len(cells) < 6:
-                continue
-            price = _amount(cells[5])
-            if price is None:
-                continue
-            label_parts = [cells[2]]
-            variant = cells[3] if len(cells) > 3 else ""
-            if variant and variant.lower() != cells[2].lower():
-                label_parts.append(variant)
-            parsed.append({
-                "item_id": cells[0],
-                "variant_id": cells[1] if len(cells) > 1 else "",
-                "label": " — ".join(part for part in label_parts if part)[:200],
-                "category": cells[4] if len(cells) > 4 else "",
-                "price": str(price),
-                "vat_rate": cells[6] if len(cells) > 6 else "10",
-                "sku": cells[7] if len(cells) > 7 else "",
-                "quantity": cells[9] if len(cells) > 9 else "",
-            })
-        if not parsed:
-            return None
-        return {"kind": "catalogue", "columns": rows[0], "rows": parsed}
+    catalogue = _parse_catalogue(text)
+    if catalogue is not None:
+        return catalogue
 
     lower = text.lower()
     has_date_or_amount = any(
@@ -901,14 +1003,16 @@ def detect_tabular(text: str, filename: str = "") -> dict | None:
     return None
 
 
-def _analyse_tabular(document: ImportDocument) -> ImportDocument | None:
+def _analyse_tabular(
+    document: ImportDocument, force_kind: str = ""
+) -> ImportDocument | None:
     """Analyse un CSV universel : encaissements SumUp, catalogue, relevé.
 
     Ne lève pas : un CSV inconnu suit le circuit classique (facture/OCR).
     """
     data = bytes(document.file_data) if document.file_data else (document.file.read() if document.file else b"")
     text = _decode_text(data)
-    detected = detect_tabular(text, document.original_name)
+    detected = detect_tabular(text, document.original_name, force_kind=force_kind)
     if detected is None:
         return None
 

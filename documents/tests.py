@@ -30,6 +30,7 @@ from .models import (
     next_monthly_run,
 )
 from .recurrence import generate_recurrence_invoice, run_due_recurrences
+from .formatting import split_address_lines
 from .pdf_import import PdfImportError, extract_pdf_text, import_invoice_pdf, parse_invoice_text
 from .services import (
     convert_quote_to_invoice,
@@ -52,6 +53,18 @@ def _company(owner, siren="812345679", name="Atelier Test"):
     )
     generate_portal(company)
     return company
+
+
+class AddressFormattingTests(TestCase):
+    def test_street_and_postal_city_are_split(self):
+        self.assertEqual(
+            split_address_lines("4 RUE DU PALAIS - 78490 MONTFORT-L'AMAURY"),
+            ["4 RUE DU PALAIS", "78490 MONTFORT-L'AMAURY"],
+        )
+        self.assertEqual(
+            split_address_lines("4 RUE DU PALAIS\n78490 MONTFORT-L'AMAURY"),
+            ["4 RUE DU PALAIS", "78490 MONTFORT-L'AMAURY"],
+        )
 
 
 class InvoiceFlowTests(TestCase):
@@ -279,6 +292,35 @@ class InvoiceFlowTests(TestCase):
         self.assertEqual(response["Content-Type"], "application/pdf")
         self.assertTrue(response.content.startswith(b"%PDF"))
         self.assertIn(b"attachment", response["Content-Disposition"].encode())
+
+    def test_invoice_pdf_splits_address_and_shows_client_vat(self):
+        self.invoice.client_address = (
+            "4 RUE DU PALAIS - 78490 MONTFORT-L'AMAURY"
+        )
+        self.invoice.client_tva_intra = "FR32821139425"
+        self.invoice.save(update_fields=["client_address", "client_tva_intra"])
+        response = self.client.get(f"/factures/{self.invoice.id}/pdf/")
+        text = extract_pdf_text(response.content)
+        self.assertIn("4 RUE DU PALAIS", text)
+        self.assertIn("78490 MONTFORT-L'AMAURY", text)
+        self.assertIn("TVA intracommunautaire : FR 32 821 139 425", text)
+
+    def test_client_invoice_action_starts_wizard_at_step_two(self):
+        client = Client.objects.create(
+            company=self.company,
+            name="BUY CARS",
+            siren="821139425",
+            tva_intra="FR32821139425",
+            address="4 RUE DU PALAIS - 78490 MONTFORT-L'AMAURY",
+        )
+        response = self.client.get(
+            f"/factures/nouvelle-wizard/?societe={self.company.id}"
+            f"&client={client.id}&step=2"
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'data-start-step="2"')
+        self.assertContains(response, "BUY CARS")
+        self.assertContains(response, "FR32821139425")
 
 
 class InvoiceNumberingTests(TestCase):

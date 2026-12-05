@@ -141,6 +141,15 @@ def agent_analyze_document(document, user=None) -> dict:
     mapped = KIND_ALIASES.get(kind_raw, "")
     if mapped and document.kind in ("", "unknown", "other"):
         document.kind = mapped
+        if (
+            mapped == "catalogue"
+            and document.original_name.lower().endswith(".csv")
+        ):
+            # L'agent a reconnu un catalogue : on relit les lignes pour que
+            # le bouton « Créer le catalogue » ait de vraies données.
+            from .services import _analyse_tabular
+
+            _analyse_tabular(document, force_kind="catalogue")
 
     _fill(document, "customer_name", data.get("client"))
     _fill(document, "seller_name", data.get("fournisseur"))
