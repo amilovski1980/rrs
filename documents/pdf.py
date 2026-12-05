@@ -436,24 +436,14 @@ def _logo(pdf: DocumentPDF, company, x, y, height, on_dark=False):
     if not company.logo:
         return 0
     try:
-        if on_dark:
-            pdf.set_fill_color(*WHITE)
-            pdf.rect(
-                x - 1.4,
-                y - 1.4,
-                height + 2.8,
-                height + 2.8,
-                "F",
-                round_corners=True,
-                corner_radius=1.5,
-            )
         from io import BytesIO
 
         from PIL import Image
 
-        image = Image.open(BytesIO(bytes(company.logo)))
+        data = bytes(company.logo)
+        image = Image.open(BytesIO(data))
         width = image.width * height / max(image.height, 1)
-        pdf.image(BytesIO(bytes(company.logo)), x=x, y=y, h=height)
+        pdf.image(BytesIO(data), x=x, y=y, h=height)
         return width
     except Exception:
         return 0
@@ -624,15 +614,17 @@ def _header_royal(pdf, company, kind, document):
         [(0, 50), (42, 47), (82, 52), (126, 48), (166, 52), (210, 49), (210, 54), (0, 54)],
         fill=True,
     )
-    _logo(pdf, company, 16, 12, 15, on_dark=True)
+    logo_w = _logo(pdf, company, 16, 12, 15, on_dark=True)
+    text_x = 16 + logo_w + 4 if logo_w else 35
+    text_w = max(40, 148 - text_x)
     pdf.set_text_color(*WHITE)
     pdf.set_font("DejaVu", size=13.5)
-    pdf.set_xy(35, 12.5)
-    pdf.cell(120, 6, _fit(pdf, company.denomination or "", 118, 13.5))
+    pdf.set_xy(text_x, 12.5)
+    pdf.cell(text_w, 6, _fit(pdf, company.denomination or "", text_w - 2, 13.5))
     pdf.set_text_color(*_pale(accent, 0.35))
     pdf.set_font("DejaVu", size=6.8)
-    pdf.set_xy(35, 19.5)
-    pdf.cell(120, 4, _fit(pdf, company.slogan or "Comptabilité des bâtisseurs", 118, 6.8))
+    pdf.set_xy(text_x, 19.5)
+    pdf.cell(text_w, 4, _fit(pdf, company.slogan or "Comptabilité des bâtisseurs", text_w - 2, 6.8))
     pdf.set_draw_color(*accent)
     pdf.set_text_color(*_pale(accent, 0.25))
     pdf.set_font("DejaVu", size=6.6)
