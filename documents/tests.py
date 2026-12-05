@@ -322,6 +322,27 @@ class InvoiceFlowTests(TestCase):
         self.assertContains(response, "BUY CARS")
         self.assertContains(response, "FR32821139425")
 
+    def test_legacy_invoice_resolves_client_fiche_by_name(self):
+        Client.objects.create(
+            company=self.company,
+            name=self.invoice.client_name,
+            siren="821139425",
+            tva_intra="FR32821139425",
+            address="4 RUE DU PALAIS - 78490 MONTFORT-L'AMAURY",
+        )
+        self.invoice.refresh_from_db()
+        self.assertEqual(self.invoice.display_client_siren, "821139425")
+        self.assertEqual(
+            self.invoice.display_client_tva_intra, "FR32821139425"
+        )
+        self.assertEqual(
+            self.invoice.display_client_address_lines,
+            ["4 RUE DU PALAIS", "78490 MONTFORT-L'AMAURY"],
+        )
+        detail = self.client.get(f"/factures/{self.invoice.id}/")
+        self.assertContains(detail, "821139425")
+        self.assertContains(detail, "4 RUE DU PALAIS")
+
 
 class InvoiceNumberingTests(TestCase):
     def setUp(self):

@@ -379,7 +379,7 @@ def invoice_preview_form(request):
     else:
         preview = invoice
     client_name = (preview.client_name or "").strip()
-    client_siren = (preview.client_siren or "").strip()
+    client_siren = (preview.display_client_siren or "").strip()
 
     preview_lines = []
     vat_total = Decimal("0.00")
@@ -435,13 +435,8 @@ def invoice_preview_form(request):
     except AttributeError:
         number = f"BR-{uuid.uuid4().hex[:10]}"
 
-    client_address = (getattr(preview, "client_address", "") or "").strip()
-    client_tva_intra = (getattr(preview, "client_tva_intra", "") or "").strip()
-    if getattr(preview, "client_id", None):
-        if not client_address:
-            client_address = (preview.client.address or "").strip()
-        if not client_tva_intra:
-            client_tva_intra = (preview.client.tva_intra or "").strip()
+    client_address = (preview.display_client_address or "").strip()
+    client_tva_intra = (preview.display_client_tva_intra or "").strip()
 
     try:
         html = render_to_string(
@@ -1621,7 +1616,7 @@ def quote_preview_form(request):
     else:
         preview = quote
     client_name = (preview.client_name or "").strip()
-    client_siren = (preview.client_siren or "").strip()
+    client_siren = (preview.display_client_siren or "").strip()
 
     preview_lines = []
     vat_total = Decimal("0.00")
@@ -1672,13 +1667,8 @@ def quote_preview_form(request):
     if ht_total > 0 and vat_total <= 0:
         vat_rate_main = Decimal("0.00")
 
-    client_address = (getattr(preview, "client_address", "") or "").strip()
-    client_tva_intra = (getattr(preview, "client_tva_intra", "") or "").strip()
-    if getattr(preview, "client_id", None):
-        if not client_address:
-            client_address = (preview.client.address or "").strip()
-        if not client_tva_intra:
-            client_tva_intra = (preview.client.tva_intra or "").strip()
+    client_address = (preview.display_client_address or "").strip()
+    client_tva_intra = (preview.display_client_tva_intra or "").strip()
 
     try:
         html = render_to_string(

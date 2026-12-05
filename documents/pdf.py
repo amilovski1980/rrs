@@ -285,12 +285,17 @@ def _line_items(document):
 
 
 def _client_fields(document):
-    client = getattr(document, "client", None)
+    resolved = getattr(document, "resolved_client", None)
+    client = resolved or getattr(document, "client", None)
     name = getattr(document, "client_name", None) or getattr(client, "name", "")
-    siren = getattr(document, "client_siren", "") or getattr(client, "siren", "")
-    address = (getattr(document, "client_address", "") or "").strip()
-    if not address and client:
-        address = getattr(client, "address", "") or ""
+    siren = (
+        getattr(document, "display_client_siren", "")
+        or getattr(client, "siren", "")
+    )
+    address = (
+        getattr(document, "display_client_address", "")
+        or (getattr(client, "address", "") if client else "")
+    ).strip()
     return name or "Client", siren or "", address or ""
 
 
@@ -481,9 +486,12 @@ def _client_lines(pdf: DocumentPDF, document, width):
         lines.append(_wrap(pdf, part, width, 1)[0])
     if siren:
         lines.append(f"SIREN {siren}")
-    client = getattr(document, "client", None)
+    client = (
+        getattr(document, "resolved_client", None)
+        or getattr(document, "client", None)
+    )
     client_tva = str(
-        getattr(document, "client_tva_intra", "")
+        getattr(document, "display_client_tva_intra", "")
         or (getattr(client, "tva_intra", "") if client else "")
     ).strip()
     if client_tva:

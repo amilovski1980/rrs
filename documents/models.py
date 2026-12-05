@@ -289,8 +289,26 @@ class Invoice(models.Model):
         return rem.quantize(Decimal("0.01"))
 
     @property
+    def resolved_client(self):
+        """Fiche client liée, ou retrouvée par SIREN/nom pour les anciens documents."""
+        if self.client_id:
+            return self.client
+        if hasattr(self, "_resolved_client"):
+            return self._resolved_client
+        client = None
+        if self.company_id:
+            queryset = Client.objects.filter(company_id=self.company_id)
+            if self.client_siren:
+                client = queryset.filter(siren=self.client_siren).first()
+            if client is None and (self.client_name or "").strip():
+                client = queryset.filter(name__iexact=self.client_name.strip()).first()
+        self._resolved_client = client
+        return client
+
+    @property
     def display_client_address(self):
-        return self.client_address or (self.client.address if self.client else "")
+        client = self.resolved_client
+        return self.client_address or (client.address if client else "")
 
     @property
     def display_client_address_lines(self):
@@ -300,7 +318,13 @@ class Invoice(models.Model):
 
     @property
     def display_client_tva_intra(self):
-        return self.client_tva_intra or (self.client.tva_intra if self.client else "")
+        client = self.resolved_client
+        return self.client_tva_intra or (client.tva_intra if client else "")
+
+    @property
+    def display_client_siren(self):
+        client = self.resolved_client
+        return self.client_siren or (client.siren if client else "")
 
     @property
     def effective_due_date(self):
@@ -433,8 +457,25 @@ class Quote(models.Model):
         return self.number
 
     @property
+    def resolved_client(self):
+        if self.client_id:
+            return self.client
+        if hasattr(self, "_resolved_client"):
+            return self._resolved_client
+        client = None
+        if self.company_id:
+            queryset = Client.objects.filter(company_id=self.company_id)
+            if self.client_siren:
+                client = queryset.filter(siren=self.client_siren).first()
+            if client is None and (self.client_name or "").strip():
+                client = queryset.filter(name__iexact=self.client_name.strip()).first()
+        self._resolved_client = client
+        return client
+
+    @property
     def display_client_address(self):
-        return self.client_address or (self.client.address if self.client else "")
+        client = self.resolved_client
+        return self.client_address or (client.address if client else "")
 
     @property
     def display_client_address_lines(self):
@@ -444,7 +485,13 @@ class Quote(models.Model):
 
     @property
     def display_client_tva_intra(self):
-        return self.client_tva_intra or (self.client.tva_intra if self.client else "")
+        client = self.resolved_client
+        return self.client_tva_intra or (client.tva_intra if client else "")
+
+    @property
+    def display_client_siren(self):
+        client = self.resolved_client
+        return self.client_siren or (client.siren if client else "")
 
     @property
     def vat_amount(self):

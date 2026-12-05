@@ -66,10 +66,10 @@
       <small>Restant</small>
       <b>{{ invoice.amount_remaining|floatformat:2 }} € <span>TTC</span></b>
     </div>
-    {% if invoice.client %}
+    {% if invoice.resolved_client %}
     <div class="invoice-status-item">
       <small>Client</small>
-      <b><a href="{% url 'client_detail' invoice.client.id %}?societe={{ company.id }}">{{ invoice.client.name|truncatechars:18 }}</a></b>
+      <b><a href="{% url 'client_detail' invoice.resolved_client.id %}?societe={{ company.id }}">{{ invoice.resolved_client.name|truncatechars:18 }}</a></b>
     </div>
     {% endif %}
     {% if invoice.project %}
