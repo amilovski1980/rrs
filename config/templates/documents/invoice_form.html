@@ -94,7 +94,7 @@
     <!-- ÉTAPE 2 : DÉTAILS -->
     <div class="wizard-step" data-wizard-step data-step-label="Informations de facture">
       <h2 class="wizard-step-title">Informations de facture</h2>
-      <p class="micro">Le numéro définitif est attribué à l'émission (préfixe BR-). Aucune écriture n'est créée avant votre validation.</p>
+      <p class="micro">{% if invoice and invoice.status != "draft" %}Facture émise : chaque modification met à jour les écritures comptables et les paiements liés.{% else %}Le numéro définitif est attribué à l'émission (préfixe BR-). Aucune écriture n'est créée avant votre validation.{% endif %}</p>
 
       <div class="due-quick" role="group" aria-label="Échéance rapide">
         <button type="button" class="due-chip" data-due-days="0">À réception</button>
@@ -175,7 +175,7 @@
     <!-- ÉTAPE 5 : APERÇU -->
     <div class="wizard-step" data-wizard-step data-step-label="Aperçu de la facture">
       <h2 class="wizard-step-title">Aperçu de la facture</h2>
-      <p class="micro">Vérifiez le client, les lignes et les totaux avant d'enregistrer le brouillon.</p>
+      <p class="micro">{% if invoice %}Vérifiez le client, les lignes et les totaux avant d'enregistrer les modifications.{% else %}Vérifiez le client, les lignes et les totaux avant d'enregistrer le brouillon.{% endif %}</p>
       <div class="wizard-recap" data-wizard-recap></div>
       <section class="card card-tight wizard-sheet-holder">
         <div class="card-head">
@@ -185,7 +185,7 @@
         <div data-wizard-sheet data-preview-url="{% url 'invoice_preview_form' %}?societe={{ company.id }}"><p class="empty" style="padding:16px">L'aperçu complet apparaît ici.</p></div>
       </section>
       <div class="form-actions-bar">
-        <button class="btn btn-primary" type="submit">{% if invoice %}Enregistrer{% else %}Enregistrer le brouillon{% endif %}</button>
+        <button class="btn btn-primary" type="submit">{% if invoice %}Enregistrer les modifications{% else %}Enregistrer le brouillon{% endif %}</button>
         <a class="btn btn-ghost" href="{% url 'invoices' %}?societe={{ company.id }}">Annuler</a>
       </div>
     </div>

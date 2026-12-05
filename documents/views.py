@@ -70,6 +70,7 @@ from .pdf_import import PdfImportError, import_invoice_pdf
 from .suggestions import product_suggestions
 from .services import (
     convert_quote_to_invoice,
+    delete_invoice,
     delete_payment,
     issue_credit_note,
     issue_invoice,
@@ -690,12 +691,6 @@ def invoice_edit(request, pk):
     if bounce:
         return bounce
     invoice = _scoped(Invoice, company, pk)
-    if invoice.status != "draft":
-        messages.error(
-            request,
-            "Une facture émise ne se modifie plus. Créez un avoir pour la corriger.",
-        )
-        return redirect(reverse("invoice_detail", args=[invoice.id]) + _qs(company))
     form = InvoiceForm(request.POST or None, instance=invoice, company=company)
     formset = InvoiceLineFormSet(
         request.POST or None,
@@ -1083,11 +1078,26 @@ def invoice_delete(request, pk):
     if bounce:
         return bounce
     invoice = _scoped(Invoice, company, pk)
-    if invoice.status != "draft":
-        messages.error(request, "Seuls les brouillons peuvent être supprimés.")
+    if invoice.credit_notes.exists():
+        messages.error(
+            request,
+            "Impossible de supprimer cette facture : un avoir y est rattaché. "
+            "Supprimez d'abord l'avoir brouillon, ou conservez la facture.",
+        )
         return redirect(reverse("invoice_detail", args=[invoice.id]) + _qs(company))
-    invoice.delete()
-    messages.success(request, "Brouillon supprimé.")
+    number = invoice.number
+    try:
+        delete_invoice(invoice)
+    except ValueError:
+        messages.error(
+            request,
+            "Impossible de supprimer cette facture : un avoir y est rattaché.",
+        )
+        return redirect(reverse("invoice_detail", args=[invoice.id]) + _qs(company))
+    messages.success(
+        request,
+        f"Facture {number} supprimée, ainsi que ses écritures comptables.",
+    )
     return redirect(reverse("invoices") + _qs(company))
 
 

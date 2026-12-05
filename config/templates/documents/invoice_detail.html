@@ -25,11 +25,14 @@
           {% csrf_token %}
           <button class="btn btn-ghost" type="submit">Envoyer par email</button>
         </form>
-        {% if invoice.status == "draft" %}
         <a class="btn btn-ghost" href="{% url 'invoice_edit' invoice.id %}?societe={{ company.id }}">
           {% include "partials/icon.html" with name="pencil" %} Modifier
         </a>
-        {% endif %}
+        <form method="post" action="{% url 'invoice_delete' invoice.id %}?societe={{ company.id }}"
+              onsubmit="return confirm('Supprimer définitivement la facture {{ invoice.number|escapejs }} ?{% if invoice.status != 'draft' %} Ses écritures comptables et ses paiements seront aussi supprimés.{% endif %} Cette action est irréversible.');">
+          {% csrf_token %}
+          <button class="btn btn-ghost" type="submit">Supprimer</button>
+        </form>
         <a class="btn btn-ghost" href="{% url 'invoices' %}?societe={{ company.id }}">Retour</a>
       </div>
     </details>
@@ -105,11 +108,21 @@
     </form>
     <a class="btn btn-ghost" href="{% url 'payment_create' %}?societe={{ company.id }}&facture={{ invoice.id }}">Paiement partiel</a>
     <a class="btn btn-ghost" href="{% url 'credit_note_create' %}?societe={{ company.id }}&facture={{ invoice.id }}">Avoir</a>
+    <form method="post" action="{% url 'invoice_delete' invoice.id %}?societe={{ company.id }}"
+          onsubmit="return confirm('Supprimer définitivement la facture {{ invoice.number|escapejs }} ? Ses écritures comptables et ses paiements seront aussi supprimés. Cette action est irréversible.');">
+      {% csrf_token %}
+      <button class="btn btn-danger" type="submit">Supprimer</button>
+    </form>
   </div>
   {% else %}
   <p class="sub">Facture soldée — vous pouvez encore créer un avoir : les écritures suivent.</p>
   <div class="invoice-actions">
     <a class="btn btn-ghost" href="{% url 'credit_note_create' %}?societe={{ company.id }}&facture={{ invoice.id }}">Créer un avoir</a>
+    <form method="post" action="{% url 'invoice_delete' invoice.id %}?societe={{ company.id }}"
+          onsubmit="return confirm('Supprimer définitivement la facture {{ invoice.number|escapejs }} ? Ses écritures comptables et ses paiements seront aussi supprimés. Cette action est irréversible.');">
+      {% csrf_token %}
+      <button class="btn btn-danger" type="submit">Supprimer</button>
+    </form>
   </div>
   {% endif %}
   <p class="invoice-sub-link">
@@ -139,10 +152,9 @@
       <h2 style="margin:0 0 4px;font-size:18px">Lignes de facture</h2>
       <p class="sub" style="margin:0 0 12px">Chaque ligne est reliée à son produit catalogue ou reste libre.</p>
     </div>
-    {% if invoice.status == "draft" %}
     <a class="btn btn-ghost btn-sm" href="{% url 'invoice_edit' invoice.id %}?societe={{ company.id }}">Modifier les lignes</a>
-    {% else %}
-    <span class="micro">Facture émise — correction par avoir uniquement.</span>
+    {% if invoice.status != "draft" %}
+    <span class="micro">La modification recalcule la vente et les encaissements liés.</span>
     {% endif %}
   </div>
   {% if lines %}

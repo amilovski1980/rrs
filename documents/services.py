@@ -76,28 +76,52 @@ def post_sale(invoice, on_date=None):
 
 
 def sync_sale(invoice):
-    """Recalcule les écritures après modification, y compris si la facture est payée."""
+    """Recalcule la vente et les encaissements après modification d'une facture.
+
+    Les écritures de vente et de règlement sont supprimées puis recréées à
+    l'identique (mêmes dates, mêmes montants encaissés), y compris pour une
+    facture partiellement ou totalement payée.
+    """
     if invoice.status == "draft":
         return None
     company = invoice.company
-    JournalEntry.objects.filter(company=company, reference=invoice.number).delete()
+    number = invoice.number
+    sale_entry = JournalEntry.objects.filter(
+        company=company, reference=number
+    ).first()
+    sale_date = sale_entry.date if sale_entry else (
+        invoice.created_at.date() if invoice.created_at else timezone.localdate()
+    )
+    JournalEntry.objects.filter(company=company, reference=number).delete()
     JournalEntry.objects.filter(
-        company=company, reference=f"{invoice.number}-REG"[:50]
+        company=company, reference__startswith=f"{number}-"
     ).delete()
-    posted = post_sale(invoice)
-    if invoice.status == "paid":
-        ttc = invoice.amount_ttc
-        _entry(
+    for payment in invoice.payments.all():
+        entry = payment.journal_entry
+        if entry is not None:
+            payment.journal_entry = None
+            payment.save(update_fields=["journal_entry"])
+            entry.delete()
+    posted = post_sale(invoice, sale_date)
+    for payment in invoice.payments.all():
+        reference = (payment.reference or f"{number}-P{payment.id.hex[:6]}")[:50]
+        if reference == number:
+            reference = f"{number}-P{payment.id.hex[:6]}"[:50]
+        entry = _entry(
             company,
             "BQ",
-            f"Encaissement {invoice.number} — {invoice.client_name}",
-            f"{invoice.number}-REG"[:50],
+            f"Encaissement {number} — {invoice.client_name}",
+            reference,
             [
-                (_account(company, "512"), ttc, Decimal("0.00")),
-                (_account(company, "411"), Decimal("0.00"), ttc),
+                (_account(company, "512"), payment.amount, Decimal("0.00")),
+                (_account(company, "411"), Decimal("0.00"), payment.amount),
             ],
-            timezone.localdate(),
+            payment.paid_at,
         )
+        if entry is not None:
+            payment.journal_entry = entry
+            payment.save(update_fields=["journal_entry"])
+    invoice.refresh_payment_status()
     return posted
 
 
@@ -204,6 +228,30 @@ def delete_payment(payment):
     if invoice.status == "paid" and invoice.amount_paid < invoice.amount_ttc:
         invoice.status = "issued"
         invoice.save(update_fields=["status"])
+
+
+@transaction.atomic
+def delete_invoice(invoice):
+    """Supprime une facture et toutes ses écritures comptables liées.
+
+    Un avoir lié bloque la suppression (document comptable protégé) : seul un
+    avoir brouillon peut être supprimé avant la facture.
+    """
+    if invoice.credit_notes.exists():
+        raise ValueError("Un avoir est lié à cette facture.")
+    company = invoice.company
+    number = invoice.number
+    for payment in invoice.payments.all():
+        entry = payment.journal_entry
+        if entry is not None:
+            payment.journal_entry = None
+            payment.save(update_fields=["journal_entry"])
+            entry.delete()
+    JournalEntry.objects.filter(company=company, reference=number).delete()
+    JournalEntry.objects.filter(
+        company=company, reference__startswith=f"{number}-"
+    ).delete()
+    invoice.delete()
 
 
 def convert_quote_to_invoice(quote):

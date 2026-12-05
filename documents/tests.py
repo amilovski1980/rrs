@@ -123,20 +123,142 @@ class InvoiceFlowTests(TestCase):
         self.assertEqual(self.client.get("/factures/").status_code, 200)
         self.assertContains(self.client.get("/factures/"), "Client Modifié")
 
-    def test_issued_invoice_is_immutable(self):
+    def _line_payload(self, line, price="150.00"):
+        return {
+            "client": "",
+            "client_name": "Client Modifié",
+            "client_siren": "",
+            "client_tva_intra": "",
+            "project": "",
+            "lines-TOTAL_FORMS": "1",
+            "lines-INITIAL_FORMS": "1",
+            "lines-MIN_NUM_FORMS": "0",
+            "lines-MAX_NUM_FORMS": "1000",
+            "lines-0-id": str(line.id),
+            "lines-0-description": "Prestation modifiée",
+            "lines-0-quantity": "1",
+            "lines-0-unit_price": price,
+            "lines-0-vat_rate": "20.00",
+        }
+
+    def test_issued_invoice_can_be_edited_and_deleted(self):
+        line = InvoiceLine.objects.create(
+            invoice=self.invoice,
+            description="Prestation",
+            quantity=Decimal("1"),
+            unit_price=Decimal("100.00"),
+            vat_rate=Decimal("20.00"),
+        )
         issue_invoice(self.invoice)
         self.invoice.refresh_from_db()
         self.assertNotEqual(self.invoice.status, "draft")
+        number = self.invoice.number
+
         detail = self.client.get(f"/factures/{self.invoice.id}/")
         self.assertEqual(detail.status_code, 200)
-        self.assertNotContains(detail, f"/factures/{self.invoice.id}/modifier/")
-        self.assertNotContains(detail, "Modifier les lignes")
+        self.assertContains(detail, f"/factures/{self.invoice.id}/modifier/")
+        self.assertContains(detail, "Modifier les lignes")
+        self.assertContains(detail, f"/factures/{self.invoice.id}/supprimer/")
+
         edit = self.client.get(f"/factures/{self.invoice.id}/modifier/")
-        self.assertEqual(edit.status_code, 302)
-        self.assertEqual(
-            self.client.post(f"/factures/{self.invoice.id}/modifier/", {}).status_code,
-            302,
+        self.assertEqual(edit.status_code, 200)
+        update = self.client.post(
+            f"/factures/{self.invoice.id}/modifier/", self._line_payload(line)
         )
+        self.assertEqual(update.status_code, 302)
+        self.invoice.refresh_from_db()
+        self.assertEqual(self.invoice.client_name, "Client Modifié")
+        self.assertEqual(self.invoice.amount_ht, Decimal("150.00"))
+        self.assertEqual(self.invoice.amount_ttc, Decimal("180.00"))
+        sale = JournalEntry.objects.get(company=self.company, reference=number)
+        self.assertEqual(
+            sum(item.debit for item in sale.lines.all()), Decimal("180.00")
+        )
+
+        delete = self.client.post(f"/factures/{self.invoice.id}/supprimer/")
+        self.assertEqual(delete.status_code, 302)
+        self.assertFalse(Invoice.objects.filter(pk=self.invoice.id).exists())
+        self.assertFalse(
+            JournalEntry.objects.filter(company=self.company, reference=number).exists()
+        )
+
+    def test_editing_paid_invoice_recomputes_entries_and_status(self):
+        line = InvoiceLine.objects.create(
+            invoice=self.invoice,
+            description="Prestation",
+            quantity=Decimal("1"),
+            unit_price=Decimal("100.00"),
+            vat_rate=Decimal("20.00"),
+        )
+        issue_invoice(self.invoice)
+        pay_invoice(self.invoice)
+        self.invoice.refresh_from_db()
+        self.assertEqual(self.invoice.status, "paid")
+        payment = self.invoice.payments.get()
+
+        update = self.client.post(
+            f"/factures/{self.invoice.id}/modifier/", self._line_payload(line)
+        )
+        self.assertEqual(update.status_code, 302)
+        self.invoice.refresh_from_db()
+        self.assertEqual(self.invoice.amount_ttc, Decimal("180.00"))
+        self.assertEqual(self.invoice.amount_paid, Decimal("120.00"))
+        self.assertEqual(self.invoice.amount_remaining, Decimal("60.00"))
+        self.assertEqual(self.invoice.status, "issued")
+        payment.refresh_from_db()
+        self.assertIsNotNone(payment.journal_entry_id)
+        self.assertEqual(payment.amount, Decimal("120.00"))
+        sale = JournalEntry.objects.get(
+            company=self.company, reference=self.invoice.number
+        )
+        self.assertEqual(sum(item.debit for item in sale.lines.all()), Decimal("180.00"))
+        self.assertEqual(
+            sum(item.debit for item in payment.journal_entry.lines.all()),
+            Decimal("120.00"),
+        )
+
+    def test_delete_paid_invoice_removes_payments_and_entries(self):
+        InvoiceLine.objects.create(
+            invoice=self.invoice,
+            description="Prestation",
+            quantity=Decimal("1"),
+            unit_price=Decimal("100.00"),
+            vat_rate=Decimal("20.00"),
+        )
+        issue_invoice(self.invoice)
+        pay_invoice(self.invoice)
+        self.invoice.refresh_from_db()
+        number = self.invoice.number
+        payment_id = self.invoice.payments.get().id
+
+        delete = self.client.post(f"/factures/{self.invoice.id}/supprimer/")
+        self.assertEqual(delete.status_code, 302)
+        self.assertFalse(Invoice.objects.filter(pk=self.invoice.id).exists())
+        self.assertFalse(Payment.objects.filter(pk=payment_id).exists())
+        self.assertFalse(
+            JournalEntry.objects.filter(
+                company=self.company, reference__startswith=f"{number}-"
+            ).exists()
+        )
+        self.assertFalse(
+            JournalEntry.objects.filter(company=self.company, reference=number).exists()
+        )
+
+    def test_delete_invoice_with_credit_note_is_blocked(self):
+        CreditNote.objects.create(
+            company=self.company,
+            number="BR-avo-delete",
+            invoice=self.invoice,
+            amount_ht=Decimal("20.00"),
+            vat_rate=Decimal("20.00"),
+            status="draft",
+        )
+        response = self.client.post(
+            f"/factures/{self.invoice.id}/supprimer/", follow=True
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(Invoice.objects.filter(pk=self.invoice.id).exists())
+        self.assertContains(response, "avoir")
 
     def test_issue_view_refuses_an_invoice_without_lines(self):
         response = self.client.post(f"/factures/{self.invoice.id}/emettre/")
