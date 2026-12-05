@@ -693,6 +693,9 @@ form[method="get"] .btn {
   padding: 0 !important;
   box-shadow: none !important;
   flex: 0 0 auto;
+  position: static !important;
+  float: none !important;
+  margin: 0 !important;
   mix-blend-mode: multiply;
 }
 .sheet-graphite .sheet-logo,
