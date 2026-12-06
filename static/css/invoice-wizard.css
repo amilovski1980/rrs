@@ -560,3 +560,66 @@ html[data-theme="dark"] .qw-add {
 html.keyboard-open .qw-footer { display: none !important; }
 html.keyboard-open .qw-left { padding-bottom: 28px; }
 
+
+/* PC : toutes les colonnes de la facture visibles dans le panneau de gauche. */
+@media (min-width: 768px) {
+  .qw-left {
+    width: 55%;
+    padding-left: clamp(20px, 3vw, 48px);
+    padding-right: clamp(20px, 3vw, 48px);
+  }
+  .qw-steps { max-width: 720px; }
+  .qw-lines-scroll { overflow-x: hidden; }
+  .qw .invoice-lines-table.qw-lines {
+    table-layout: fixed;
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+  .qw .invoice-lines-table.qw-lines th,
+  .qw .invoice-lines-table.qw-lines td {
+    padding: 8px 5px;
+  }
+  .qw .invoice-lines-table.qw-lines th {
+    font-size: 9px;
+    letter-spacing: .03em;
+  }
+  .qw .invoice-lines-table.qw-lines .line-product {
+    width: 16%;
+    min-width: 0 !important;
+  }
+  .qw .invoice-lines-table.qw-lines .line-description {
+    width: 27%;
+    min-width: 0 !important;
+  }
+  .qw .invoice-lines-table.qw-lines .line-qty { width: 10%; }
+  .qw .invoice-lines-table.qw-lines .line-price { width: 15%; }
+  .qw .invoice-lines-table.qw-lines .line-vat { width: 10%; }
+  .qw .invoice-lines-table.qw-lines .line-total {
+    width: 12%;
+    padding-top: 17px;
+    font-size: 12px;
+  }
+  .qw .invoice-lines-table.qw-lines .line-remove {
+    width: 10%;
+    padding-top: 10px;
+  }
+  .qw .invoice-lines-table.qw-lines .line-product select,
+  .qw .invoice-lines-table.qw-lines .line-description input,
+  .qw .invoice-lines-table.qw-lines .line-description textarea,
+  .qw .invoice-lines-table.qw-lines .line-qty input,
+  .qw .invoice-lines-table.qw-lines .line-price input,
+  .qw .invoice-lines-table.qw-lines .line-vat input {
+    min-width: 0;
+    padding: 7px 4px !important;
+    font-size: 12px !important;
+  }
+  .qw .invoice-lines-table.qw-lines input[type="number"] {
+    appearance: textfield;
+    -moz-appearance: textfield;
+  }
+  .qw .invoice-lines-table.qw-lines input[type="number"]::-webkit-outer-spin-button,
+  .qw .invoice-lines-table.qw-lines input[type="number"]::-webkit-inner-spin-button {
+    margin: 0;
+    -webkit-appearance: none;
+  }
+}

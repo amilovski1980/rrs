@@ -2,7 +2,7 @@
 {% load static %}
 {% block title %}Nouvelle facture — assistant{% endblock %}
 {% block extra_head %}
-<link rel="stylesheet" href="{% static 'css/invoice-wizard.css' %}?v=2026.12.18">
+<link rel="stylesheet" href="{% static 'css/invoice-wizard.css' %}?v=2026.12.21">
 {% endblock %}
 {% block content %}
 <div class="qw" data-qw data-start-step="{{ start_step|default:1 }}">
@@ -88,13 +88,13 @@
               <table class="invoice-lines-table qw-lines">
                 <thead>
                   <tr>
-                    <th>Produit</th>
-                    <th>Désignation</th>
-                    <th>Qté</th>
-                    <th>PU HT</th>
-                    <th>TVA %</th>
-                    <th>Total</th>
-                    <th></th>
+                    <th class="line-product">Produit</th>
+                    <th class="line-description">Désignation</th>
+                    <th class="line-qty">Qté</th>
+                    <th class="line-price">PU HT</th>
+                    <th class="line-vat">TVA %</th>
+                    <th class="line-total">Total</th>
+                    <th class="line-remove"></th>
                   </tr>
                 </thead>
                 <tbody data-line-rows>
