@@ -561,7 +561,8 @@ def _card(
     pdf.set_text_color(*MUTED)
     pdf.set_font("DejaVu", size=7.4)
     yy = y + 18
-    for line in (lines or [])[:5]:
+    max_lines = max(0, int((height - 18) // 4))
+    for line in (lines or [])[: min(5, max_lines)]:
         pdf.set_xy(x + 5, yy)
         pdf.cell(width - 10, 4, line)
         yy += 4
@@ -802,13 +803,13 @@ def _header_imperial(pdf, company, kind, document):
     client_name, _siren, _address = _client_fields(document)
     pdf.set_draw_color(*accent)
     pdf.set_line_width(0.35)
-    pdf.line(104.5, 90, 104.5, 118)
+    pdf.line(104.5, 90, 104.5, 128)
     _card(
         pdf,
         16,
         90,
         82,
-        28,
+        38,
         KIND_CLIENT_LABELS.get(kind, "FACTURÉ À"),
         client_name,
         _client_lines(pdf, document, 70),
@@ -818,7 +819,7 @@ def _header_imperial(pdf, company, kind, document):
         name_color=pdf.ink,
     )
     _meta_block(pdf, document, kind, 114, 91, 80, MUTED, pdf.ink, pdf.line_color)
-    pdf.set_y(124)
+    pdf.set_y(130)
 
 
 def _header_bordeaux(pdf, company, kind, document):
