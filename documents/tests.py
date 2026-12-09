@@ -322,6 +322,19 @@ class InvoiceFlowTests(TestCase):
         self.assertContains(response, "BUY CARS")
         self.assertContains(response, "FR32821139425")
 
+    def test_automatic_invoice_layout_matches_pdf_model(self):
+        self.company.invoice_theme = "indigo"
+        self.company.invoice_layout = ""
+        self.company.save(update_fields=["invoice_theme", "invoice_layout"])
+        response = self.client.get(f"/factures/{self.invoice.id}/")
+        self.assertContains(response, "sheet-indigo layout-sapphire")
+        self.assertEqual(self.company.effective_invoice_layout, "sapphire")
+
+        self.company.invoice_layout = "royal"
+        self.company.save(update_fields=["invoice_layout"])
+        response = self.client.get(f"/factures/{self.invoice.id}/")
+        self.assertContains(response, "layout-royal")
+
     def test_legacy_invoice_resolves_client_fiche_by_name(self):
         Client.objects.create(
             company=self.company,

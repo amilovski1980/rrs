@@ -936,6 +936,7 @@ def company_settings(request):
                 "ok": True,
                 "theme": company.invoice_theme,
                 "layout": company.invoice_layout,
+                "effective_layout": company.effective_invoice_layout,
             })
         nxt = request.POST.get("next") or ""
         if not nxt.startswith("/") or nxt.startswith("//"):
@@ -963,6 +964,7 @@ def company_settings(request):
                 "ok": True,
                 "theme": company.invoice_theme,
                 "layout": company.invoice_layout,
+                "effective_layout": company.effective_invoice_layout,
             })
         nxt = request.POST.get("next") or ""
         if not nxt.startswith("/") or nxt.startswith("//"):

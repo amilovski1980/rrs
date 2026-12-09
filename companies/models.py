@@ -75,6 +75,20 @@ INVOICE_LAYOUT_THEMES = {
     "sapphire": "indigo",
 }
 
+# Mise en page appliquée quand le modèle est « Automatique » : elle doit
+# rester identique à celle du générateur PDF (PALETTES dans documents/pdf.py).
+INVOICE_DEFAULT_LAYOUTS = {
+    "azur": "royal",
+    "carmin": "bordeaux",
+    "encre": "imperial",
+    "sauge": "emerald",
+    "graphite": "royal",
+    "indigo": "sapphire",
+    "terra": "bordeaux",
+    "vert": "emerald",
+    "monochrome": "minimal",
+}
+
 
 class Company(models.Model):
     """Une société geree par un artisan. 1 tenant = 1 clientele = cette table."""
@@ -170,6 +184,14 @@ class Company(models.Model):
 
     def __str__(self):
         return f"{self.denomination} ({self.siren})"
+
+    @property
+    def effective_invoice_layout(self) -> str:
+        """Modèle explicite, ou mise en page automatique de la couleur choisie."""
+        layout = (self.invoice_layout or "").strip()
+        if layout in INVOICE_LAYOUT_CODES:
+            return layout
+        return INVOICE_DEFAULT_LAYOUTS.get(self.invoice_theme, "")
 
     @property
     def tva_intra_number(self) -> str:

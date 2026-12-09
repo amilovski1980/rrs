@@ -40,7 +40,8 @@
         }
       });
       sheet.classList.add("sheet-" + data.theme);
-      if (data.layout) sheet.classList.add("layout-" + data.layout);
+      var layout = data.effective_layout || data.layout || "";
+      if (layout) sheet.classList.add("layout-" + layout);
     });
 
     document.querySelectorAll("form.model-pick").forEach(function (form) {
