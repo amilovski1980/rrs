@@ -179,7 +179,7 @@
           <span class="badge">Ligne libre</span>
           {% endif %}
         </td>
-        <td>{{ line.description }}</td>
+        <td>{{ line.description|linebreaksbr }}</td>
         <td class="num">{{ line.quantity }}</td>
         <td class="num">{{ line.unit_price|floatformat:2 }} €</td>
         <td class="num">{{ line.vat_rate|floatformat:2 }} %</td>

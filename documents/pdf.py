@@ -191,22 +191,34 @@ def _tva_number(company) -> str:
 
 
 def _wrap(pdf: FPDF, text: str, width: float, limit: int = 8) -> list[str]:
-    words = (text or "").replace("\n", " ").split()
-    if not words:
-        return [""]
+    """Découpe un texte en respectant les retours à la ligne saisis."""
+    raw = str(text or "")
     lines: list[str] = []
-    current = ""
-    for word in words:
-        trial = word if not current else f"{current} {word}"
-        if pdf.get_string_width(trial) <= width:
-            current = trial
+    for paragraph in raw.splitlines():
+        words = paragraph.split()
+        if not words:
+            lines.append("")
+            if len(lines) >= limit:
+                break
             continue
+        current = ""
+        for word in words:
+            trial = word if not current else f"{current} {word}"
+            if pdf.get_string_width(trial) <= width:
+                current = trial
+                continue
+            if current:
+                lines.append(current)
+                if len(lines) >= limit:
+                    break
+            current = word
+        if len(lines) >= limit:
+            break
         if current:
             lines.append(current)
-        current = word
-    if current:
-        lines.append(current)
-    return lines[:limit]
+        if len(lines) >= limit:
+            break
+    return (lines or [""])[:limit]
 
 
 def _columns(width: float):

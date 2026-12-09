@@ -31,6 +31,7 @@ from .models import (
 )
 from .recurrence import generate_recurrence_invoice, run_due_recurrences
 from .formatting import split_address_lines
+from .pdf import _wrap
 from .pdf_import import PdfImportError, extract_pdf_text, import_invoice_pdf, parse_invoice_text
 from .services import (
     convert_quote_to_invoice,
@@ -56,6 +57,20 @@ def _company(owner, siren="812345679", name="Atelier Test"):
 
 
 class AddressFormattingTests(TestCase):
+    def test_pdf_wrap_preserves_explicit_newlines(self):
+        class DummyPdf:
+            def get_string_width(self, text):
+                return len(text) * 2
+
+        self.assertEqual(
+            _wrap(DummyPdf(), "Première ligne\nDeuxième ligne", 200, 8),
+            ["Première ligne", "Deuxième ligne"],
+        )
+        self.assertEqual(
+            _wrap(DummyPdf(), "Première\n\nDeuxième", 200, 8),
+            ["Première", "", "Deuxième"],
+        )
+
     def test_street_and_postal_city_are_split(self):
         self.assertEqual(
             split_address_lines("4 RUE DU PALAIS - 78490 MONTFORT-L'AMAURY"),

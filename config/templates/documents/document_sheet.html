@@ -54,7 +54,7 @@ amount_ht, vat_rate, vat_amount, amount_ttc, lines (iterable optionnel), client_
       {% if lines %}
         {% for line in lines %}
         <tr>
-          <td>{{ line.description }}</td>
+          <td>{{ line.description|linebreaksbr }}</td>
           <td class="num">{{ line.quantity }}</td>
           <td class="num">{{ line.unit_price|floatformat:2 }} €</td>
           <td class="num">{{ line.vat_rate|floatformat:2 }} %</td>
