@@ -14,6 +14,7 @@
   var previewUrl = form ? form.getAttribute("data-preview-url") : "";
   var previewTimer = null;
   var previewController = null;
+  var previewObjectUrl = null;
   var current = 1;
   var startStep = parseInt(root.getAttribute("data-start-step") || "1", 10);
   if (isNaN(startStep) || startStep < 1) startStep = 1;
@@ -188,6 +189,13 @@
     if (!previewTarget) return;
     var width = previewTarget.clientWidth;
     if (!width) return;
+    var image = previewTarget.querySelector("img.qw-a4-image");
+    if (image) {
+      previewTarget.style.height = Math.round((width * 1123) / 794) + "px";
+      image.style.width = "100%";
+      image.style.height = "auto";
+      return;
+    }
     var sheet = previewTarget.querySelector(".sheet");
     if (!sheet) return;
     var scale = width / 794;
@@ -204,14 +212,26 @@
       method: "POST",
       body: new FormData(form),
       credentials: "same-origin",
-      headers: { "X-Requested-With": "XMLHttpRequest" }
+      headers: {
+        "X-Requested-With": "XMLHttpRequest",
+        "X-Preview-Format": "png"
+      }
     };
     if (previewController) options.signal = previewController.signal;
     fetch(previewUrl, options)
-      .then(function (response) { return response.json(); })
-      .then(function (payload) {
-        if (!payload || !payload.html) return;
-        previewTarget.innerHTML = payload.html;
+      .then(function (response) {
+        if (!response.ok) throw new Error("preview");
+        return response.blob();
+      })
+      .then(function (blob) {
+        if (previewObjectUrl) URL.revokeObjectURL(previewObjectUrl);
+        previewObjectUrl = URL.createObjectURL(blob);
+        previewTarget.innerHTML =
+          '<img class="qw-a4-image" alt="Aperçu de la facture" src="' +
+          previewObjectUrl +
+          '">';
+        var image = previewTarget.querySelector("img.qw-a4-image");
+        if (image) image.onload = fitRealPreview;
         fitRealPreview();
       })
       .catch(function (error) {

@@ -2,7 +2,7 @@
 {% load static %}
 {% block title %}Nouvelle facture — assistant{% endblock %}
 {% block extra_head %}
-<link rel="stylesheet" href="{% static 'css/invoice-wizard.css' %}?v=2026.12.21">
+<link rel="stylesheet" href="{% static 'css/invoice-wizard.css' %}?v=2026.12.22">
 {% endblock %}
 {% block content %}
 <div class="qw" data-qw data-start-step="{{ start_step|default:1 }}">
@@ -178,5 +178,5 @@
 {% endblock %}
 {% block scripts %}
 <script src="{% static 'js/invoice-lines.js' %}?v=2026.11.16.7" defer></script>
-<script src="{% static 'js/invoice-wizard.js' %}?v=2026.12.7" defer></script>
+<script src="{% static 'js/invoice-wizard.js' %}?v=2026.12.8" defer></script>
 {% endblock %}

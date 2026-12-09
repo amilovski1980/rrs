@@ -322,6 +322,34 @@ class InvoiceFlowTests(TestCase):
         self.assertContains(response, "BUY CARS")
         self.assertContains(response, "FR32821139425")
 
+    def test_wizard_png_preview_uses_pdf_renderer(self):
+        response = self.client.post(
+            f"/factures/apercu/?societe={self.company.id}",
+            {
+                "client": "",
+                "client_name": "Client Démo",
+                "client_siren": "",
+                "client_tva_intra": "",
+                "client_address": "4 RUE DU PALAIS - 78490 MONTFORT-L'AMAURY",
+                "project": "",
+                "due_date": "",
+                "reverse_charge": "",
+                "vat_exemption_reason": "",
+                "lines-TOTAL_FORMS": "1",
+                "lines-INITIAL_FORMS": "0",
+                "lines-MIN_NUM_FORMS": "0",
+                "lines-MAX_NUM_FORMS": "1000",
+                "lines-0-description": "Prestation",
+                "lines-0-quantity": "1",
+                "lines-0-unit_price": "100.00",
+                "lines-0-vat_rate": "20.00",
+            },
+            HTTP_X_PREVIEW_FORMAT="png",
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Content-Type"], "image/png")
+        self.assertTrue(response.content.startswith(b"\x89PNG"))
+
     def test_automatic_invoice_layout_matches_pdf_model(self):
         self.company.invoice_theme = "indigo"
         self.company.invoice_layout = ""

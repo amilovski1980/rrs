@@ -255,6 +255,12 @@ html[data-theme="dark"] .qw textarea::placeholder { color: #9ca3af !important; }
   transform-origin: top left;
   box-sizing: border-box;
 }
+.qw-a4-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0;
+}
 .qw-a4-loading { padding: 28px; color: #9ca3af; font-size: 12px; }
 .qw-a4-top { display: flex; justify-content: space-between; gap: 16px; padding-bottom: 20px; border-bottom: 1px solid #ececef; }
 .qw-a4-top b { display: block; font-size: 13px; }

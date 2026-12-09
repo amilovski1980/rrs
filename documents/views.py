@@ -63,6 +63,7 @@ from .models import (
 from .pdf import (
     first_page_png,
     render_credit_note_pdf,
+    render_document_pdf,
     render_invoice_pdf,
     render_quote_pdf,
     render_sample_invoice_png,
@@ -356,6 +357,74 @@ def _attach_or_autocreate_client(invoice, company, request):
     )
 
 
+def _form_preview_png(
+    company,
+    preview,
+    preview_lines,
+    ht_total,
+    vat_total,
+    vat_rate,
+    number,
+    client_name,
+    client_siren,
+    client_address,
+    client_tva_intra,
+):
+    """Rend l'aperçu du wizard avec le même générateur que le PDF téléchargé."""
+    from types import SimpleNamespace
+
+    now = timezone.now()
+    fake_lines = []
+    for row in preview_lines:
+        fake_lines.append(
+            SimpleNamespace(
+                description=row["description"],
+                product=None,
+                quantity=Decimal(str(row["quantity"])),
+                unit_price=Decimal(str(row["unit_price"])),
+                vat_rate=Decimal(str(row["vat_rate"])),
+                amount_ht=row["amount_ht"],
+                amount_ttc=row["amount_ttc"],
+            )
+        )
+    amount_ht = ht_total.quantize(Decimal("0.01"))
+    amount_vat = vat_total.quantize(Decimal("0.01"))
+    amount_ttc = (ht_total + vat_total).quantize(Decimal("0.01"))
+    client = getattr(preview, "resolved_client", None)
+    due = getattr(preview, "due_date", None) or (
+        now.date() + timedelta(days=getattr(company, "payment_terms_days", 30) or 30)
+    )
+    fake = SimpleNamespace(
+        pk="00000000-0000-0000-0000-000000000000",
+        number=number,
+        created_at=now,
+        due_date=due,
+        effective_due_date=due,
+        amount_ht=amount_ht,
+        vat_rate=vat_rate,
+        vat_amount=amount_vat,
+        amount_ttc=amount_ttc,
+        amount_paid=Decimal("0.00"),
+        amount_remaining=amount_ttc,
+        reverse_charge=bool(getattr(preview, "reverse_charge", False)),
+        vat_exemption_reason=getattr(preview, "vat_exemption_reason", "") or "",
+        client=client,
+        resolved_client=client,
+        client_name=client_name or "Client à préciser",
+        client_siren=client_siren,
+        client_address=client_address,
+        client_tva_intra=client_tva_intra,
+        display_client_siren=client_siren,
+        display_client_address=client_address,
+        display_client_tva_intra=client_tva_intra,
+        lines=fake_lines,
+    )
+    return first_page_png(
+        render_document_pdf(fake, company, kind="invoice"),
+        zoom=2.0,
+    )
+
+
 @login_required
 def invoice_preview_form(request):
     """Aperçu du document au fil du wizard de facture : rien n'est enregistré.
@@ -437,6 +506,26 @@ def invoice_preview_form(request):
 
     client_address = (preview.display_client_address or "").strip()
     client_tva_intra = (preview.display_client_tva_intra or "").strip()
+
+    if request.headers.get("X-Preview-Format") == "png":
+        try:
+            png = _form_preview_png(
+                company,
+                preview,
+                preview_lines,
+                ht_total,
+                vat_total,
+                vat_rate_main,
+                number,
+                client_name,
+                client_siren,
+                client_address,
+                client_tva_intra,
+            )
+        except Exception:
+            logger.exception("Aperçu PNG du wizard impossible")
+            return HttpResponse(status=500)
+        return HttpResponse(png, content_type="image/png")
 
     try:
         html = render_to_string(
