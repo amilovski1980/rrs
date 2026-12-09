@@ -19,7 +19,10 @@
     <details class="page-actions">
       <summary class="btn btn-ghost actions-summary">Plus</summary>
       <div class="actions-list">
-        <a class="btn btn-ghost" href="{% url 'invoice_pdf' invoice.id %}?societe={{ company.id }}">Télécharger le PDF</a>
+        <a class="btn btn-ghost" href="{% url 'invoice_pdf' invoice.id %}?societe={{ company.id }}&view=1" target="_blank" rel="noopener">Voir le PDF</a>
+        <button class="btn btn-ghost" type="button" data-save-pdf
+                data-pdf-url="{% url 'invoice_pdf' invoice.id %}?societe={{ company.id }}"
+                data-pdf-name="facture-{{ invoice.number }}.pdf">Télécharger le PDF</button>
         <a class="btn btn-ghost" href="{% url 'invoice_einvoicing' invoice.id %}?societe={{ company.id }}">Facture électronique (Factur-X)</a>
         <form method="post" action="{% url 'invoice_email' invoice.id %}?societe={{ company.id }}">
           {% csrf_token %}
@@ -54,6 +57,12 @@
 </p>
 {% endif %}
 
+<div class="sheet-pdf-actions">
+  <a class="btn btn-ghost btn-sm" href="{% url 'invoice_pdf' invoice.id %}?societe={{ company.id }}&view=1" target="_blank" rel="noopener">Voir le PDF</a>
+  <button class="btn btn-primary btn-sm" type="button" data-save-pdf
+          data-pdf-url="{% url 'invoice_pdf' invoice.id %}?societe={{ company.id }}"
+          data-pdf-name="facture-{{ invoice.number }}.pdf">Télécharger</button>
+</div>
 <section class="sheet-stage">{% include "documents/invoice_sheet.html" %}</section>
 
 <div class="card invoice-status-card">

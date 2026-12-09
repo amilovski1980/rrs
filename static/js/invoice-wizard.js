@@ -20,6 +20,12 @@
   if (isNaN(startStep) || startStep < 1) startStep = 1;
   var total = panels.length;
   var DRAFT_KEY = root.getAttribute("data-draft-key") || "rrs-invoice-wizard-draft";
+  var AMINIA_MODE = false;
+  try {
+    AMINIA_MODE = new URLSearchParams(window.location.search).get("aminia") === "1";
+  } catch (error) {
+    AMINIA_MODE = false;
+  }
 
   function money(value) {
     var number = Number(value) || 0;
@@ -208,16 +214,36 @@
     if (!previewTarget || !previewUrl || !form) return;
     if (previewController) previewController.abort();
     previewController = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var isQuote = previewUrl.indexOf("/devis/") !== -1;
     var options = {
       method: "POST",
       body: new FormData(form),
       credentials: "same-origin",
       headers: {
-        "X-Requested-With": "XMLHttpRequest",
-        "X-Preview-Format": "png"
+        "X-Requested-With": "XMLHttpRequest"
       }
     };
+    if (!isQuote) options.headers["X-Preview-Format"] = "png";
     if (previewController) options.signal = previewController.signal;
+    if (isQuote) {
+      fetch(previewUrl, options)
+        .then(function (response) {
+          return response.ok ? response.json() : null;
+        })
+        .then(function (data) {
+          if (data && data.html) {
+            previewTarget.innerHTML = data.html;
+            fitRealPreview();
+          }
+        })
+        .catch(function (error) {
+          if (error && error.name === "AbortError") return;
+          if (!previewTarget.querySelector(".sheet")) {
+            previewTarget.innerHTML = "<div class='qw-a4-loading'>Aperçu indisponible. Le PDF final reste inchangé.</div>";
+          }
+        });
+      return;
+    }
     fetch(previewUrl, options)
       .then(function (response) {
         if (!response.ok) throw new Error("preview");
@@ -404,7 +430,7 @@
 
   form.addEventListener("submit", function () { autosave(); });
 
-  restoreDraft();
+  if (!AMINIA_MODE) restoreDraft();
   show(startStep);
   paintPreview();
 })();

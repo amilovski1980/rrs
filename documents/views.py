@@ -104,7 +104,10 @@ def _pdf_response(request, number, payload):
         raise PermissionDenied(UPGRADE_MESSAGE)
     filename = get_valid_filename(f"{number or 'document'}.pdf") or "document.pdf"
     response = HttpResponse(payload, content_type="application/pdf")
-    response["Content-Disposition"] = f'attachment; filename="{filename}"'
+    inline = request.GET.get("view") == "1"
+    disposition = "inline" if inline else "attachment"
+    response["Content-Disposition"] = f'{disposition}; filename="{filename}"'
+    response["X-Content-Type-Options"] = "nosniff"
     return response
 
 

@@ -24,6 +24,8 @@ class GreetingRuleTests(TestCase):
     def test_first_call_says_bonjour_and_sets_stamp(self):
         response = self._session()
         self.assertIn("Bonjour", response["greeting"])
+        self.assertIn("facture", response["greeting"].lower())
+        self.assertIn("devis", response["greeting"].lower())
         stamp = GreetingStamp.objects.get(user=self.user)
         self.assertTrue(timezone.now() - stamp.last_greeted_at < timedelta(minutes=5))
 

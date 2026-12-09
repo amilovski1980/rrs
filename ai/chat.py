@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from .assistant import TOOLS, execute_tool
+from .assistant import TOOLS, WIZARD_TOOL_NAMES, execute_tool
 from .models import Conversation, Message
 from .providers import text_provider
 from .qwen import QwenClient
@@ -106,6 +106,7 @@ def run_chat_turn(user, company, conversation: Conversation, text: str, client: 
     tools = [
         tool for tool in _openai_tools()
         if tool_allowed(user, tool["function"]["name"])
+        and tool["function"]["name"] not in WIZARD_TOOL_NAMES
     ] or None
     session_company = company
 

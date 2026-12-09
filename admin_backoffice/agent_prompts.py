@@ -46,7 +46,23 @@ LIMITED_CODES = {"micro", "starter", "essentiel", "decouverte"}
 STANDARD_CODES = {"reel", "standard"}
 FULL_CODES = {"pro", "illimite", "unlimited", "integral", "premium"}
 
-INVOICE_TOOLS = frozenset({"draft_invoice", "draft_client"})
+INVOICE_TOOLS = frozenset({
+    "draft_invoice",
+    "draft_client",
+    "open_invoice_wizard",
+    "search_clients",
+    "set_invoice_wizard_client",
+    "set_invoice_wizard_dates",
+    "add_invoice_wizard_line",
+    "remove_invoice_wizard_line",
+    "set_invoice_wizard_step",
+    "open_quote_wizard",
+    "set_quote_wizard_client",
+    "set_quote_wizard_dates",
+    "add_quote_wizard_line",
+    "remove_quote_wizard_line",
+    "set_quote_wizard_step",
+})
 
 TIER_LABELS = {
     "limited": "Limité — ne révèle pas les forfaits supérieurs",

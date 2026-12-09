@@ -920,6 +920,23 @@ body.cockpit-logo-xlarge .content::before {
   }
 }
 
+/* Choix explicite entre voir le PDF et le télécharger (iPhone inclus). */
+.sheet-pdf-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+}
+@media (max-width: 640px) {
+  .sheet-pdf-actions {
+    justify-content: stretch;
+  }
+  .sheet-pdf-actions .btn {
+    flex: 1 1 0;
+  }
+}
+
 /* Mobile : contours plus discrets et fond plus profond, proche du rendu PC. */
 @media (max-width: 767px) {
   html[data-theme="dark"] {

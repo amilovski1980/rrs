@@ -168,6 +168,217 @@ class ClientDraftTests(TestCase):
 
 
 
+class InvoiceWizardToolTests(TestCase):
+    """Aminia pilote le wizard de facture : client, date, lignes, validation."""
+
+    def setUp(self):
+        User = get_user_model()
+        self.user = User.objects.create_user("wizard@example.com")
+        self.company = Company.objects.create(
+            owner=self.user,
+            siren="912345678",
+            denomination="Atelier Wizard",
+            forme="SARL",
+            regime="reel_simple",
+            tva="reel",
+            exercice_debut=date(2026, 1, 1),
+        )
+        generate_portal(self.company)
+        self.session = {}
+
+    def test_open_resets_wizard_state(self):
+        execute_tool(
+            self.user, self.company, "open_invoice_wizard", {}, session=self.session
+        )
+        result = execute_tool(
+            self.user, self.company, "open_invoice_wizard", {}, session=self.session
+        )
+        self.assertTrue(result["ok"])
+        self.assertEqual(result["wizard"]["action"], "open")
+        self.assertIn("/factures/nouvelle-wizard/", result["url"])
+        self.assertIn("aminia=1", result["url"])
+        self.assertEqual(result["lines"], [])
+        self.assertEqual(self.session["aminia_invoice_wizard"]["company_id"], str(self.company.id))
+
+    def test_client_is_searched_then_created_once(self):
+        from documents.models import Client
+
+        Client.objects.create(
+            company=self.company, name="Client Existant", siren="123456782"
+        )
+        found = execute_tool(
+            self.user, self.company, "search_clients", {"query": "existant"}, session=self.session
+        )
+        self.assertEqual(found["count"], 1)
+        self.assertEqual(found["results"][0]["name"], "Client Existant")
+
+        created = execute_tool(
+            self.user,
+            self.company,
+            "set_invoice_wizard_client",
+            {"name": "Nouveau Client", "siren": "987654321"},
+            session=self.session,
+        )
+        self.assertTrue(created["ok"])
+        self.assertTrue(created["created"])
+        self.assertEqual(created["client"]["name"], "Nouveau Client")
+        self.assertEqual(Client.objects.filter(company=self.company).count(), 2)
+
+        again = execute_tool(
+            self.user,
+            self.company,
+            "set_invoice_wizard_client",
+            {"name": "Nouveau Client"},
+            session=self.session,
+        )
+        self.assertFalse(again["created"])
+        self.assertEqual(Client.objects.filter(company=self.company).count(), 2)
+
+    def test_dates_and_line_totals(self):
+        from datetime import timedelta
+
+        from django.utils import timezone
+
+        execute_tool(
+            self.user,
+            self.company,
+            "set_invoice_wizard_client",
+            {"name": "Client Date"},
+            session=self.session,
+        )
+        dates = execute_tool(
+            self.user,
+            self.company,
+            "set_invoice_wizard_dates",
+            {"days": 30},
+            session=self.session,
+        )
+        self.assertTrue(dates["ok"])
+        self.assertEqual(
+            dates["due_date"], (timezone.localdate() + timedelta(days=30)).isoformat()
+        )
+
+        first = execute_tool(
+            self.user,
+            self.company,
+            "add_invoice_wizard_line",
+            {"description": "Pose", "quantity": "2", "unit_price": "100", "vat_rate": "20"},
+            session=self.session,
+        )
+        self.assertEqual(first["totals"], {"ht": "200.00", "vat": "40.00", "ttc": "240.00"})
+
+        second = execute_tool(
+            self.user,
+            self.company,
+            "add_invoice_wizard_line",
+            {"description": "Fourniture", "quantity": "1", "unit_price": "50", "vat_rate": "10"},
+            session=self.session,
+        )
+        self.assertEqual(second["totals"], {"ht": "250.00", "vat": "45.00", "ttc": "295.00"})
+
+        updated = execute_tool(
+            self.user,
+            self.company,
+            "add_invoice_wizard_line",
+            {"line_index": 2, "quantity": "2"},
+            session=self.session,
+        )
+        self.assertEqual(updated["totals"], {"ht": "300.00", "vat": "50.00", "ttc": "350.00"})
+
+        removed = execute_tool(
+            self.user,
+            self.company,
+            "remove_invoice_wizard_line",
+            {"line_index": 1},
+            session=self.session,
+        )
+        self.assertEqual(removed["totals"], {"ht": "100.00", "vat": "10.00", "ttc": "110.00"})
+
+    def test_step_validation_requires_all_fields(self):
+        missing_client = execute_tool(
+            self.user, self.company, "set_invoice_wizard_step", {"step": 2}, session=self.session
+        )
+        self.assertIn("error", missing_client)
+
+        execute_tool(
+            self.user,
+            self.company,
+            "set_invoice_wizard_client",
+            {"name": "Client Étape"},
+            session=self.session,
+        )
+        missing_date = execute_tool(
+            self.user, self.company, "set_invoice_wizard_step", {"step": 3}, session=self.session
+        )
+        self.assertIn("error", missing_date)
+
+        execute_tool(
+            self.user,
+            self.company,
+            "set_invoice_wizard_dates",
+            {"preset": "30"},
+            session=self.session,
+        )
+        missing_line = execute_tool(
+            self.user, self.company, "set_invoice_wizard_step", {"step": 4}, session=self.session
+        )
+        self.assertIn("error", missing_line)
+
+        execute_tool(
+            self.user,
+            self.company,
+            "add_invoice_wizard_line",
+            {"description": "Prestation", "unit_price": "100", "vat_rate": "20"},
+            session=self.session,
+        )
+        ready = execute_tool(
+            self.user, self.company, "set_invoice_wizard_step", {"step": 5}, session=self.session
+        )
+        self.assertTrue(ready["ok"])
+        self.assertEqual(ready["wizard"]["action"], "step")
+        self.assertEqual(ready["wizard"]["step"], 5)
+        self.assertEqual(ready["totals"]["ttc"], "120.00")
+
+    def test_quote_wizard_flow(self):
+        opened = execute_tool(
+            self.user, self.company, "open_quote_wizard", {}, session=self.session
+        )
+        self.assertTrue(opened["ok"])
+        self.assertEqual(opened["wizard"]["kind"], "quote")
+        self.assertIn("/devis/nouveau/", opened["url"])
+
+        execute_tool(
+            self.user,
+            self.company,
+            "set_quote_wizard_client",
+            {"name": "Client Devis"},
+            session=self.session,
+        )
+        dates = execute_tool(
+            self.user,
+            self.company,
+            "set_quote_wizard_dates",
+            {"days": 30},
+            session=self.session,
+        )
+        self.assertEqual(dates["kind"], "quote")
+        line = execute_tool(
+            self.user,
+            self.company,
+            "add_quote_wizard_line",
+            {"description": "Étude", "unit_price": "500", "vat_rate": "20"},
+            session=self.session,
+        )
+        self.assertEqual(line["totals"]["ttc"], "600.00")
+
+        ready = execute_tool(
+            self.user, self.company, "set_quote_wizard_step", {"step": 4}, session=self.session
+        )
+        self.assertTrue(ready["ok"])
+        self.assertEqual(ready["wizard"]["step"], 4)
+        self.assertEqual(ready["wizard"]["kind"], "quote")
+
+
 class ChatAminiaTests(TestCase):
     def setUp(self):
         User = get_user_model()
@@ -439,7 +650,9 @@ class PlanPromptRuntimeTests(TestCase):
         payload = response.json()
         self.assertIn("l'ensemble des fonctions du produit", payload["instructions"])
         names = [tool["name"] for tool in payload["tools"]]
-        self.assertIn("draft_invoice", names)
+        self.assertIn("open_invoice_wizard", names)
+        self.assertIn("open_quote_wizard", names)
+        self.assertNotIn("draft_invoice", names)
 
 
 SAMPLE_CARD = {

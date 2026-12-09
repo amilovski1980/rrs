@@ -166,27 +166,32 @@
     }
 
     function armSilence() {
+      if (farewellTimer) return;
       clearSilence();
       if (!ws || ws.readyState !== 1 || muted) return;
       if (Date.now() < agentSpeakingUntil) return;
       if (pendingOps > 0) return;
       silenceTimer = window.setTimeout(function () {
         silenceTimer = null;
-        setStatus("Je vous laisse, à bientôt.");
-        hangup();
-        setMinimized(false);
-        if (panel) panel.hidden = true;
-        if (sheet) sheet.hidden = true;
-        if (liveTimer) {
-          window.clearInterval(liveTimer);
-          liveTimer = null;
-        }
-        document.body.classList.remove("agent-open");
-        if (openBtn) openBtn.setAttribute("aria-expanded", "false");
-        if (window.AminiaShell && window.AminiaShell.active) {
-          window.AminiaShell.exit();
-        }
-      }, 5000);
+        setStatus("Vous êtes toujours là ?");
+        farewellTimer = window.setTimeout(function () {
+          farewellTimer = null;
+          setStatus("Je vous laisse, à bientôt.");
+          hangup();
+          setMinimized(false);
+          if (panel) panel.hidden = true;
+          if (sheet) sheet.hidden = true;
+          if (liveTimer) {
+            window.clearInterval(liveTimer);
+            liveTimer = null;
+          }
+          document.body.classList.remove("agent-open");
+          if (openBtn) openBtn.setAttribute("aria-expanded", "false");
+          if (window.AminiaShell && window.AminiaShell.active) {
+            window.AminiaShell.exit();
+          }
+        }, 5000);
+      }, 4000);
     }
 
     var hangupTimer = null;
@@ -552,6 +557,283 @@
       setStatus("Aminia saisit la facture…");
     }
 
+    /* ---- Pilotage de l'assistant facture (wizard) ---- */
+    var wizardQueue = Promise.resolve();
+
+    function currentWizardDoc() {
+      var doc = activeDocument();
+      if (!doc) return null;
+      try {
+        return doc.querySelector("[data-qw]") ? doc : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function sameWizardUrl(doc, target) {
+      try {
+        var loc = doc.defaultView.location;
+        return loc.pathname === target.pathname && loc.search === target.search;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function waitForWizard(target, done) {
+      var started = Date.now();
+      function poll() {
+        var doc = activeDocument();
+        if (doc && doc.querySelector("[data-qw]") && sameWizardUrl(doc, target)) {
+          done(doc);
+          return;
+        }
+        if (Date.now() - started > 15000) {
+          done(null);
+          return;
+        }
+        window.setTimeout(poll, 120);
+      }
+      poll();
+    }
+
+    function openWizard(url, force) {
+      if (!url) return Promise.resolve(null);
+      var target;
+      try {
+        target = new URL(themePath(url), window.location.href);
+      } catch (e) {
+        return Promise.resolve(null);
+      }
+      if (force) {
+        target.searchParams.set("fresh", String(Date.now()));
+      } else {
+        var existing = currentWizardDoc();
+        if (existing) return Promise.resolve(existing);
+      }
+      try {
+        window.localStorage.removeItem("rrs-invoice-wizard-draft");
+        window.localStorage.removeItem("rrs-quote-wizard-draft");
+      } catch (e) { /* stockage indisponible */ }
+      var relative = target.pathname + target.search + target.hash;
+      return new Promise(function (resolve) {
+        if (window.AminiaShell) {
+          if (window.AminiaShell.active) window.AminiaShell.navigate(relative);
+          else window.AminiaShell.enter(relative);
+          try { window.AminiaShell.setLock(false); } catch (e) { /* ignore */ }
+        } else {
+          window.location.href = target.href;
+          resolve(null);
+          return;
+        }
+        waitForWizard(target, resolve);
+      });
+    }
+
+    function ensureWizard(url) {
+      var existing = currentWizardDoc();
+      if (existing) return Promise.resolve(existing);
+      var fallback = "/factures/nouvelle-wizard/?societe=" +
+        encodeURIComponent(sessionCompanyId || "") + "&aminia=1";
+      return openWizard(url || fallback, true);
+    }
+
+    function setElementValue(field, value) {
+      if (!field) return false;
+      field.value = value == null ? "" : String(value);
+      var win = field.ownerDocument.defaultView;
+      try {
+        field.dispatchEvent(new win.Event("input", { bubbles: true }));
+        field.dispatchEvent(new win.Event("change", { bubbles: true }));
+      } catch (e) { /* événement indisponible */ }
+      return true;
+    }
+
+    function wizardField(doc, selector, value) {
+      return setElementValue(doc.querySelector(selector), value);
+    }
+
+    function wizardLineRows(doc) {
+      return Array.prototype.slice.call(doc.querySelectorAll("[data-line-form]"));
+    }
+
+    function wizardLineField(row, suffix) {
+      return row.querySelector('[name$="-' + suffix + '"]');
+    }
+
+    function wizardUsableRows(doc) {
+      return wizardLineRows(doc).filter(function (row) {
+        return !row.hidden && !row.classList.contains("is-deleted");
+      });
+    }
+
+    function wizardLineRow(doc, index) {
+      var rows = wizardLineRows(doc);
+      if (index) {
+        var row = rows[Number(index) - 1] || null;
+        if (row && row.hidden) {
+          var add = doc.querySelector("[data-add-line]");
+          var guard = 0;
+          while (row.hidden && add && guard < 10) {
+            add.click();
+            guard += 1;
+          }
+          row.hidden = false;
+        }
+        return row;
+      }
+      var visible = wizardUsableRows(doc);
+      for (var i = 0; i < visible.length; i++) {
+        var description = wizardLineField(visible[i], "description");
+        if (description && !String(description.value || "").trim()) {
+          return visible[i];
+        }
+      }
+      var add = doc.querySelector("[data-add-line]");
+      if (add) add.click();
+      visible = wizardUsableRows(doc);
+      for (var j = 0; j < visible.length; j++) {
+        var empty = wizardLineField(visible[j], "description");
+        if (empty && !String(empty.value || "").trim()) {
+          return visible[j];
+        }
+      }
+      rows = wizardLineRows(doc);
+      return rows[rows.length - 1] || null;
+    }
+
+    function applyWizardClient(doc, data) {
+      var card = data.client || data;
+      if (!card) return false;
+      var select = doc.querySelector("#id_client");
+      if (select && card.id) {
+        var option = select.querySelector(
+          'option[value="' + String(card.id).replace(/"/g, '\\"') + '"]'
+        );
+        if (option) {
+          select.value = card.id;
+          var win = doc.defaultView;
+          try {
+            select.dispatchEvent(new win.Event("change", { bubbles: true }));
+          } catch (e) { /* ignore */ }
+        }
+      }
+      wizardField(doc, "#id_client_name", card.name || "");
+      wizardField(doc, "#id_client_siren", card.siren || "");
+      wizardField(doc, "#id_client_tva_intra", card.tva_intra || "");
+      wizardField(doc, "#id_client_address", card.address || "");
+      return true;
+    }
+
+    function applyWizardLine(doc, data) {
+      var line = data.line || data;
+      if (!line) return false;
+      var row = wizardLineRow(doc, data.line_index);
+      if (!row) return false;
+      var product = row.querySelector("[data-product-select]");
+      if (product && line.product_id) {
+        var option = product.querySelector(
+          'option[value="' + String(line.product_id).replace(/"/g, '\\"') + '"]'
+        );
+        if (option) {
+          product.value = line.product_id;
+          var win = doc.defaultView;
+          try {
+            product.dispatchEvent(new win.Event("change", { bubbles: true }));
+          } catch (e) { /* ignore */ }
+        }
+      }
+      setElementValue(wizardLineField(row, "description"), line.description || "");
+      setElementValue(wizardLineField(row, "quantity"), line.quantity || "1");
+      setElementValue(wizardLineField(row, "unit_price"), line.unit_price || "0");
+      setElementValue(wizardLineField(row, "vat_rate"), line.vat_rate || "0");
+      return true;
+    }
+
+    function applyWizardRemoveLine(doc, data) {
+      var rows = wizardLineRows(doc);
+      var row = rows[Number(data.line_index) - 1] || null;
+      if (!row) return false;
+      var remove = row.querySelector("[data-remove-line]");
+      if (remove) {
+        remove.click();
+        return true;
+      }
+      var del = row.querySelector('input[name$="-DELETE"]');
+      if (del) {
+        del.checked = true;
+        var win = doc.defaultView;
+        try {
+          del.dispatchEvent(new win.Event("change", { bubbles: true }));
+        } catch (e) { /* ignore */ }
+        return true;
+      }
+      return false;
+    }
+
+    function wizardCurrentStep(doc) {
+      var panel = doc.querySelector("[data-qw-panel]:not([hidden])");
+      return panel ? Number(panel.getAttribute("data-qw-panel")) : 1;
+    }
+
+    function applyWizardStep(doc, data) {
+      var target = Number(data.step) || 1;
+      var guard = 0;
+      while (wizardCurrentStep(doc) < target && guard < 10) {
+        var next = doc.querySelector("[data-qw-next]");
+        if (!next || next.hidden || next.disabled) return false;
+        next.click();
+        guard += 1;
+      }
+      while (wizardCurrentStep(doc) > target && guard < 20) {
+        var back = doc.querySelector("[data-qw-back]");
+        if (!back || back.hidden) return false;
+        back.click();
+        guard += 1;
+      }
+      return wizardCurrentStep(doc) === target;
+    }
+
+    function applyWizardActionNow(action) {
+      if (!action) return Promise.resolve(true);
+      var kind = action.action || "";
+      var url = action.url || "";
+      if (kind === "open") {
+        return openWizard(url, true).then(function (doc) {
+          return !!doc;
+        });
+      }
+      return ensureWizard(url).then(function (doc) {
+        if (!doc) return false;
+        if (kind === "client") return applyWizardClient(doc, action);
+        if (kind === "dates") {
+          var dateField = doc.querySelector("#id_due_date") ||
+            doc.querySelector("#id_valid_until");
+          return setElementValue(dateField, action.due_date || "");
+        }
+        if (kind === "line") return applyWizardLine(doc, action);
+        if (kind === "remove_line") return applyWizardRemoveLine(doc, action);
+        if (kind === "step") return applyWizardStep(doc, action);
+        return true;
+      });
+    }
+
+    function queueWizard(action) {
+      wizardQueue = wizardQueue.then(function () {
+        return applyWizardActionNow(action);
+      }, function () {
+        return applyWizardActionNow(action);
+      }).catch(function () {
+        return false;
+      });
+      return wizardQueue;
+    }
+
+    window.AminiaWizardPilot = {
+      open: function (url) { return openWizard(url, true); },
+      apply: applyWizardActionNow,
+      queue: queueWizard,
+    };
+
     window.AminiaSaisie = {
       play: function (values) {
         armLive(values || {
@@ -760,6 +1042,19 @@
       propose_entry: "Préparation de l'écriture…",
       draft_client: "Préparation du client…",
       draft_invoice: "Préparation de la facture…",
+      open_invoice_wizard: "Ouverture de l'assistant facture…",
+      search_clients: "Recherche du client…",
+      set_invoice_wizard_client: "Remplissage du client…",
+      set_invoice_wizard_dates: "Remplissage de l'échéance…",
+      add_invoice_wizard_line: "Ajout de la prestation…",
+      remove_invoice_wizard_line: "Suppression de la ligne…",
+      set_invoice_wizard_step: "Vérification de la facture…",
+      open_quote_wizard: "Ouverture de l'assistant devis…",
+      set_quote_wizard_client: "Remplissage du client…",
+      set_quote_wizard_dates: "Remplissage de la validité…",
+      add_quote_wizard_line: "Ajout de la prestation…",
+      remove_quote_wizard_line: "Suppression de la ligne…",
+      set_quote_wizard_step: "Vérification du devis…",
       search_french_companies: "Recherche officielle (annuaire INSEE)…",
       choose_company_result: "Sélection de la fiche…",
     };
@@ -772,6 +1067,36 @@
         text = typeof output.error === "string" ? output.error : (output.message || "Échec de l'opération.");
       } else if (name === "draft_invoice" && output.invoice && output.invoice.number) {
         text = "Facture " + output.invoice.number + " créée (brouillon).";
+      } else if (name === "open_invoice_wizard") {
+        text = "Assistant facture ouvert.";
+      } else if (name === "open_quote_wizard") {
+        text = "Assistant devis ouvert.";
+      } else if (name === "search_clients") {
+        text = output.count
+          ? output.count + " fiche(s) client trouvée(s)."
+          : "Aucun client existant — création possible.";
+      } else if (name === "set_invoice_wizard_client" || name === "set_quote_wizard_client") {
+        var client = output.client || {};
+        text = "Client : " + (client.name || "") +
+          (output.created ? " — fiche créée." : " — fiche existante.");
+      } else if (name === "set_invoice_wizard_dates") {
+        text = "Échéance : " + (output.due_date_label || output.due_date || "");
+      } else if (name === "set_quote_wizard_dates") {
+        text = "Validité : " + (output.due_date_label || output.due_date || "");
+      } else if (
+        name === "add_invoice_wizard_line" ||
+        name === "remove_invoice_wizard_line" ||
+        name === "add_quote_wizard_line" ||
+        name === "remove_quote_wizard_line"
+      ) {
+        var totals = output.totals || {};
+        text = "Total TTC : " + (totals.ttc || "—") + " €.";
+      } else if (name === "set_invoice_wizard_step") {
+        var step = (output.wizard && output.wizard.step) || "";
+        text = Number(step) === 5 ? "Récapitulatif prêt à valider." : "Étape " + step + " affichée.";
+      } else if (name === "set_quote_wizard_step") {
+        var quoteStep = (output.wizard && output.wizard.step) || "";
+        text = Number(quoteStep) === 4 ? "Récapitulatif du devis prêt." : "Étape " + quoteStep + " affichée.";
       } else if (name === "propose_entry" || (output.entry && output.entry.label)) {
         text = "Écriture proposée — à valider au grand livre.";
       } else if (name === "draft_client") {
@@ -780,6 +1105,10 @@
         text = "Société : " + output.company.denomination + ".";
       } else {
         text = "Vérification terminée.";
+      }
+      if (output && output.ui === "echec") {
+        kind = "error";
+        text = output.message || "L'écran n'a pas pu être rempli.";
       }
       agentLog(text, kind);
     }
@@ -797,10 +1126,19 @@
         if (output.company && output.company.denomination) {
           setStatus("Société : " + output.company.denomination);
         }
-        pendingOps = Math.max(0, pendingOps - 1);
-        logToolOutcome(name, output);
-        respond(output);
-        if (pendingOps === 0) armSilence();
+        var applied = output.wizard ? queueWizard(output.wizard) : Promise.resolve(true);
+        applied.then(function (uiOk) {
+          if (output.wizard) {
+            output.ui = uiOk ? "ok" : "echec";
+            if (!uiOk && !output.error) {
+              output.message = "L'écran n'a pas pu être rempli. Vérifiez l'assistant puis réessayez.";
+            }
+          }
+          pendingOps = Math.max(0, pendingOps - 1);
+          logToolOutcome(name, output);
+          respond(output);
+          if (pendingOps === 0) armSilence();
+        });
       }).catch(function () {
         pendingOps = Math.max(0, pendingOps - 1);
         agentLog("Échec de l'opération — réseau indisponible.", "error");
@@ -874,7 +1212,12 @@
         argBuffers[callId] = (argBuffers[callId] || "") + (event.delta || "");
         if ((callNames[callId] || event.name) === "draft_invoice") showLiveInvoice(argBuffers[callId]);
       } else if (type === "response.function_call_arguments.done") {
-        setStatus(event.name === "draft_invoice" ? "Aminia saisit la facture…" : "Je consulte la comptabilité…");
+        var toolName = event.name || "";
+        if (toolName === "draft_invoice" || toolName.indexOf("wizard") !== -1) {
+          setStatus("Aminia remplit la facture…");
+        } else {
+          setStatus("Je consulte la comptabilité…");
+        }
         handleTool(event);
       } else if (type === "response.done") {
         if (pendingOps === 0) {
@@ -902,8 +1245,8 @@
           tools: session.tools || []
         }
       }));
-      var who = session.company_name ? " de " + session.company_name : "";
-      var greeting = session.greeting || "Bonjour, que puis-je faire pour vous ?";
+      var greeting = session.greeting ||
+        "Bonjour, sur quel module puis-je vous assister : facture, devis, recherche d'entreprise, ou autre ?";
       ws.send(JSON.stringify({
         type: "conversation.item.create",
         item: {
@@ -911,7 +1254,8 @@
           role: "user",
           content: [{
             type: "input_text",
-            text: "L'utilisateur vient d'ouvrir Aminia. Dis d'abord exactement : « " + greeting + " » puis dis en une phrase que tu gères la comptabilité" + who + "."
+            text: "L'utilisateur vient d'ouvrir Aminia. Dis d'abord exactement : « " +
+              greeting + " » puis attends sa réponse sans poser d'autre question."
           }]
         }
       }));
@@ -1046,7 +1390,8 @@
             type: "conversation_initiation_client_data",
             conversation_config_override: {
               agent: {
-                first_message: session.greeting || "Bonjour, que puis-je faire pour vous ?"
+                first_message: session.greeting ||
+                  "Bonjour, sur quel module puis-je vous assister : facture, devis, recherche d'entreprise, ou autre ?"
               }
             },
             custom_llm_extra_body: {

@@ -24,7 +24,7 @@
   <link rel="apple-touch-icon" href="{% static 'img/logo-192.png' %}">
   {% include "partials/ios_splash_links.html" %}
   {% endif %}
-  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=2026.12.12">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=2026.12.13.1">
   <link rel="stylesheet" href="{% static 'css/mobile-wizard.css' %}?v=2026.12.2">
   <link rel="stylesheet" href="{% static 'css/invoice-preview.css' %}?v=2026.11.16.3">
   <link rel="stylesheet" href="{% static 'css/mobile-company-menu.css' %}?v=2026.11.28.5">
@@ -34,7 +34,7 @@
   <link rel="stylesheet" href="{% static 'css/liquid-glass.css' %}?v=2026.11.28.1">
   {% if not request.dark_ui %}<link rel="stylesheet" href="{% static 'css/light-app.css' %}?v=2026.11.28.1">{% endif %}
   {% block extra_head %}{% endblock %}
-  <link rel="stylesheet" href="{% static 'css/design-system.css' %}?v=2026.12.72">
+  <link rel="stylesheet" href="{% static 'css/design-system.css' %}?v=2026.12.73">
 </head>
 <body class="{% block body_class %}{% endblock %}">
 {% block body_open %}{% endblock %}
@@ -423,14 +423,14 @@
 
   {% include "partials/agent.html" %}
 </div>
-  <script src="{% static 'js/app.js' %}?v=2026.12.7" defer></script>
+  <script src="{% static 'js/app.js' %}?v=2026.12.07.1" defer></script>
 <script src="{% static 'js/sheet-mobile.js' %}?v=2026.12.1" defer></script>
-<script src="{% static 'js/share-pdf.js' %}?v=2026.12.1" defer></script>
+<script src="{% static 'js/share-pdf.js' %}?v=2026.12.3" defer></script>
 <script src="{% static 'js/mobile-keyboard.js' %}?v=2026.12.2" defer></script>
 <script src="{% static 'js/deadline-strip.js' %}?v=2026.12.1" defer></script>
   <script src="{% static 'js/mobile-tables.js' %}?v=2026.11.16.4" defer></script>
   <script src="{% static 'js/mobile-actions.js' %}?v=2026.11.19.1" defer></script>
-  <script src="{% static 'js/grok-voice.js' %}?v=2026.12.2" defer></script>
+  <script src="{% static 'js/grok-voice.js' %}?v=2026.12.12" defer></script>
   <script src="{% static 'js/mobile-wizard.js' %}?v=2026.12.1" defer></script>
   <script src="{% static 'js/mobile-company-menu.js' %}?v=2026.11.16.3" defer></script>
   <script>

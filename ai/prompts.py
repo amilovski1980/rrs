@@ -6,7 +6,7 @@ def _client_context(user, company, *, channel: str) -> str:
     """Contexte d'un client : la société qu'il gère et ses outils comptables."""
     from .assistant import instructions_for
 
-    situational = instructions_for(user, company)
+    situational = instructions_for(user, company, channel=channel)
     if channel == "chat":
         situational = (
             situational.replace("assistante comptable vocale", "assistante comptable")

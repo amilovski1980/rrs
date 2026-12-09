@@ -81,10 +81,23 @@ def _greeting_for(user) -> str:
         elapsed = timezone.now() - stamp.last_greeted_at
         just_created = elapsed.total_seconds() >= 24 * 3600
     if just_created:
-        text = "Bonjour, que puis-je faire pour vous ?"
+        text = "Bonjour, sur quel module puis-je vous assister : {} ?".format(_voice_modules(user))
         stamp.save(update_fields=["last_greeted_at"])
         return text
-    return "Oui, je suis là. Que puis-je faire pour vous ?"
+    return "Oui, je suis là. {} ?".format(_voice_modules(user).capitalize())
+
+
+def _voice_modules(user) -> str:
+    """Modules proposés à l'ouverture, selon le forfait actif."""
+    from billing.access import feature_on
+
+    modules = []
+    if feature_on(user, "invoices"):
+        modules.append("facture")
+    if feature_on(user, "quotes"):
+        modules.append("devis")
+    modules.extend(["recherche d'entreprise", "autre"])
+    return ", ".join(modules[:-1]) + ", ou " + modules[-1]
 
 
 @require_POST
@@ -99,7 +112,11 @@ def voice_session(request):
 
     context = {
         "instructions": agent_instructions(request.user, company, channel="voice"),
-        "tools": [tool for tool in TOOLS if tool_allowed(request.user, tool["name"])],
+        "tools": [
+            tool
+            for tool in TOOLS
+            if tool_allowed(request.user, tool["name"]) and tool["name"] != "draft_invoice"
+        ],
         "company_id": str(company.id) if company else None,
         "company_name": company.denomination if company else "",
         "greeting": _greeting_for(request.user),

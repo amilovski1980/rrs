@@ -308,6 +308,13 @@ class InvoiceFlowTests(TestCase):
         self.assertTrue(response.content.startswith(b"%PDF"))
         self.assertIn(b"attachment", response["Content-Disposition"].encode())
 
+    def test_pdf_view_is_inline_but_download_is_attachment(self):
+        viewed = self.client.get(f"/factures/{self.invoice.id}/pdf/?view=1")
+        self.assertEqual(viewed.status_code, 200)
+        self.assertTrue(viewed["Content-Disposition"].startswith("inline"))
+        downloaded = self.client.get(f"/factures/{self.invoice.id}/pdf/")
+        self.assertTrue(downloaded["Content-Disposition"].startswith("attachment"))
+
     def test_invoice_pdf_splits_address_and_shows_client_vat(self):
         self.invoice.client_address = (
             "4 RUE DU PALAIS - 78490 MONTFORT-L'AMAURY"

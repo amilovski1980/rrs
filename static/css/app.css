@@ -3854,7 +3854,7 @@ label.ticket-camera-btn.btn-primary:hover {
 .voice-shell-frame {
   position: fixed;
   inset: 0;
-  z-index: 80;
+  z-index: 120;
   width: 100%;
   height: 100%;
   border: 0;
