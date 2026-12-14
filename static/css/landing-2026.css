@@ -648,3 +648,45 @@ footer { border-top: 1px solid var(--line); padding: 64px 0 34px; font-size: 15p
   .hero-search input { width: 100%; text-align: center; }
   .hero-search .btn { width: 100%; justify-content: center; }
 }
+
+/* ---------- Variante sombre : /dark/ ---------- */
+html:has(body.theme-dark) { background: #070708; }
+body.theme-dark {
+  --ink: #f4f0f2;
+  --paper: #070708;
+  --sable: #100d11;
+  --mist: #1a161c;
+  --line: #2b252e;
+  --mute: #a79fa9;
+  --rouge-p: #ff4d6a;
+  --rouge-l: #2a1118;
+  color-scheme: dark;
+}
+body.theme-dark header { background: rgba(7, 7, 8, .9); }
+body.theme-dark .brand .ent { color: #ff8fa2; }
+body.theme-dark .btn-o,
+body.theme-dark .btn-ghost { background: #141016; }
+body.theme-dark .btn-r:hover,
+body.theme-dark .btn-green:hover { background: #ff6580; }
+body.theme-dark .btn-w { color: #0b0a0c; }
+body.theme-dark .hero-search form { background: #100d11; box-shadow: 0 18px 40px -24px rgba(0, 0, 0, .9); }
+body.theme-dark .hero-search input::placeholder { color: #736a74; }
+body.theme-dark .cockpit { background: #0d0b0e; box-shadow: 0 40px 90px -30px rgba(0, 0, 0, .85); }
+body.theme-dark .switch button[aria-pressed="true"] { background: #241e27; }
+body.theme-dark .ck-co { background: #19141c; }
+body.theme-dark .tag,
+body.theme-dark .s-new { color: #ff8fa2; }
+body.theme-dark .s-new { background: #2a1118; }
+body.theme-dark .pain-card,
+body.theme-dark .step,
+body.theme-dark .plan { background: #0d0b0e; }
+body.theme-dark .feat.big { background: #100d11; }
+body.theme-dark .stack div { background: #151117; }
+body.theme-dark .story-visual { border: 1px solid var(--line); }
+body.theme-dark .chat { background: #0d0b0e; }
+body.theme-dark .msg.me { background: #f4f0f2; color: #0b0a0c; }
+body.theme-dark .msg.ai { background: #1c171e; }
+body.theme-dark .quote-card { background: #151117; }
+body.theme-dark .plan.is-hot { box-shadow: 0 30px 70px -30px rgba(255, 77, 106, .45); }
+body.theme-dark .menu.open { background: #0b0a0c; }
+body.theme-dark .final-card { border: 1px solid #3a1a24; }

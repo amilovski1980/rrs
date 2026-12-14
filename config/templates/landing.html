@@ -1,27 +1,37 @@
 {% load static %}<!DOCTYPE html>
-<html lang="fr">
+<html lang="fr"{% if request.dark_alias %} data-theme="dark"{% endif %}>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% if seo_title %}{{ seo_title }}{% else %}Road Runner Solutions — Facturation multi-sociétés{% endif %}</title>
   <meta name="description" content="{% if seo_description %}{{ seo_description }}{% else %}Toutes vos sociétés dans un seul cockpit. Factures, devis et TVA par structure. Dites-le à Aminia, le devis part de la bonne société.{% endif %}">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="{% if request.dark_alias %}#070708{% else %}#ffffff{% endif %}">
+  {% if request.dark_alias %}
+  <link rel="icon" type="image/png" href="{% static 'img/dark/favicon-48.png' %}">
+  <link rel="apple-touch-icon" href="{% static 'img/dark/mark-192.png' %}">
+  {% else %}
   <link rel="icon" type="image/png" href="{% static 'img/logo-48.png' %}">
   <link rel="apple-touch-icon" href="{% static 'img/logo-192.png' %}">
+  {% endif %}
   <link rel="manifest" href="{% url 'pwa_manifest' %}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'css/landing-2026.css' %}?v=2026.12.14.1">
+  <link rel="stylesheet" href="{% static 'css/landing-2026.css' %}?v=2026.12.14.2">
 </head>
-<body>
+<body class="{% if request.dark_alias %}theme-dark{% endif %}">
 <div class="bar" aria-hidden="true"></div>
 <header>
   <div class="wrap">
     <div class="nav">
       <a class="brand" href="{% url 'landing' %}" aria-label="Road Runner Solutions, accueil">
+        {% if request.dark_alias %}
+        <img class="mark" src="{% static 'img/dark/mark.png' %}" alt="" width="38" height="38">
+        <img class="wm" src="{% static 'img/dark/wordmark.png' %}" alt="Road Runner" width="138" height="30">
+        {% else %}
         <img class="mark" src="{% static 'img/mark-light.png' %}" alt="" width="38" height="38">
         <img class="wm" src="{% static 'img/wordmark-light.png' %}" alt="Road Runner" width="138" height="30">
+        {% endif %}
         <span class="ent">Solutions</span>
       </a>
       <nav class="menu" id="menu" aria-label="Navigation principale">
@@ -309,7 +319,11 @@
   <div class="wrap">
     <div class="foot">
       <div>
+        {% if request.dark_alias %}
+        <img class="wm" src="{% static 'img/dark/wordmark.png' %}" alt="Road Runner" width="156" height="34">
+        {% else %}
         <img class="wm" src="{% static 'img/wordmark-light.png' %}" alt="Road Runner" width="156" height="34">
+        {% endif %}
         <p>Facturation et comptabilité pour les entrepreneurs qui gèrent plusieurs sociétés. Un cockpit, chaque structure à sa place.</p>
       </div>
       <div>
