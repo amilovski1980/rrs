@@ -206,13 +206,14 @@ def _seo_context() -> dict:
 
 
 def landing(request):
-    """Vitrine officielle — version sombre unique (la version claire est archivée)."""
+    """Vitrine officielle : nouvelle page claire à la racine, legacy sombre sous /dark."""
     from billing.public_pricing import pricing_context
     from core.public_theme import with_dark_voice
 
     context = with_dark_voice(pricing_context())
     context.update(_site_appearance_context())
-    return render(request, "dark/landing.html", context)
+    template = "dark/landing.html" if getattr(request, "dark_alias", False) else "landing.html"
+    return render(request, template, context)
 
 
 def comment_ca_marche(request):

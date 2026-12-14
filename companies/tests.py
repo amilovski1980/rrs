@@ -223,15 +223,15 @@ class LandingPageTests(TestCase):
         self.assertNotContains(response, "utility-in")
         self.assertContains(response, 'class="nav"')
 
-    def test_home_stays_in_dark_funnel_and_exposes_theme_toggle(self):
+    def test_home_uses_the_light_public_landing(self):
         response = self.client.get("/")
         body = response.content.decode()
-        self.assertContains(response, "data-theme-toggle")
-        self.assertContains(response, "css/dark.css")
-        self.assertIn('href="/dark/compte/"', body)
-        self.assertNotIn('href="/compte/"', body)
+        self.assertContains(response, "css/landing-2026.css")
+        self.assertNotContains(response, "css/dark.css")
+        self.assertIn('href="/compte/"', body)
         self.assertIn("img/mark-light.png", body)
         self.assertIn("img/wordmark-light.png", body)
+        self.assertIn("Toutes vos sociétés", body)
 
     def test_light_theme_is_token_inversion(self):
         from django.contrib.staticfiles import finders
@@ -280,12 +280,19 @@ class LogoBrandTests(TestCase):
         self.assertNotIn("img/logo.svg", body)
 
     def test_landing_uses_png_logo(self):
-        """La vitrine officielle est la version sombre ; l'ancienne page claire
-        est archivée et redirige vers l'accueil sombre."""
-        dark = self.client.get("/")
+        """La vitrine claire utilise les PNG produit ; /dark garde le logo sombre."""
+        home = self.client.get("/")
+        self.assertEqual(home.status_code, 200)
+        body = home.content.decode()
+        self.assertIn("img/mark-light.png", body)
+        self.assertIn("img/wordmark-light.png", body)
+        self.assertNotIn("logo.svg", body)
+        dark = self.client.get("/dark/")
         self.assertEqual(dark.status_code, 200)
-        body = dark.content.decode()
-        self.assertTrue("img/dark/" in body and ".png" in body, msg="PNG sombre attendu sur la vitrine")
+        self.assertTrue(
+            "img/dark/" in dark.content.decode() and ".png" in dark.content.decode(),
+            msg="PNG sombre attendu sur l'alias /dark/",
+        )
         legacy = self.client.get("/clair/")
         self.assertIn(legacy.status_code, (301, 302))
         self.assertEqual(legacy["Location"], "/")
@@ -299,7 +306,11 @@ class LogoBrandTests(TestCase):
 
     def test_login_uses_png_logo(self):
         self.client.logout()
-        self._assert_png_logo(self.client.get("/compte/"))
+        response = self.client.get("/compte/")
+        self.assertEqual(response.status_code, 200)
+        body = response.content.decode()
+        self.assertTrue("img/dark/" in body and ".png" in body, msg="logo PNG attendu sur la connexion")
+        self.assertNotIn("logo.svg", body)
 
     def test_static_logo_png_is_served(self):
         from django.contrib.staticfiles.finders import find

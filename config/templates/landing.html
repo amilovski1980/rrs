@@ -1,270 +1,351 @@
-{% extends "base_public.html" %}
-{% load static %}
-{% block title %}Pilotez la comptabilité de votre société{% endblock %}
-{% block content %}
-<header class="hero">
-  <div class="container hero-grid">
-    <div>
-      <span class="pill"><span class="dot"></span> Factur-X natif · facturation électronique</span>
-      <h1>La comptabilité de vos sociétés,<br><span class="accent">enfin sans friction.</span></h1>
-      <p class="lead">
-        Recherchez votre société par son nom, son SIREN ou son SIRET. Road Runner Solutions
-        récupère la fiche officielle et ouvre un cockpit à votre nom — grand livre, balance,
-        TVA et factures, sans écriture fictive.
-      </p>
-      <div class="hero-siren" id="recherche">
-        <p class="hero-siren-label">Trouver ma société</p>
-        <form class="siren-box" action="{% url 'company_search' %}" method="get" role="search">
-          <label class="sr-only" for="company-query">Nom, SIREN ou SIRET</label>
-          <input id="company-query" name="q" maxlength="80" placeholder="Nom, SIREN (9 chiffres) ou SIRET (14 chiffres)" aria-label="Nom de société, SIREN ou SIRET" autocomplete="organization" autofocus>
-          <button class="btn btn-primary" type="submit">Rechercher</button>
-        </form>
-        <p class="siren-help">Annuaire public des entreprises. Rien n'est enregistré tant que vous n'avez pas confirmé la fiche.</p>
-        <p class="hero-links">
-          <a href="{% url 'demo_login' %}">Essayer la démo</a>
-          <span aria-hidden="true">·</span>
-          <a href="{% url 'magic_link_request' %}">J'ai déjà un compte</a>
-        </p>
+{% load static %}<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if seo_title %}{{ seo_title }}{% else %}Road Runner Solutions — Facturation multi-sociétés{% endif %}</title>
+  <meta name="description" content="{% if seo_description %}{{ seo_description }}{% else %}Toutes vos sociétés dans un seul cockpit. Factures, devis et TVA par structure. Dites-le à Aminia, le devis part de la bonne société.{% endif %}">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" type="image/png" href="{% static 'img/logo-48.png' %}">
+  <link rel="apple-touch-icon" href="{% static 'img/logo-192.png' %}">
+  <link rel="manifest" href="{% url 'pwa_manifest' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/landing-2026.css' %}?v=2026.12.14.1">
+</head>
+<body>
+<div class="bar" aria-hidden="true"></div>
+<header>
+  <div class="wrap">
+    <div class="nav">
+      <a class="brand" href="{% url 'landing' %}" aria-label="Road Runner Solutions, accueil">
+        <img class="mark" src="{% static 'img/mark-light.png' %}" alt="" width="38" height="38">
+        <img class="wm" src="{% static 'img/wordmark-light.png' %}" alt="Road Runner" width="138" height="30">
+        <span class="ent">Solutions</span>
+      </a>
+      <nav class="menu" id="menu" aria-label="Navigation principale">
+        <a href="#multi">Multi-sociétés</a>
+        <a href="#aminia">Aminia</a>
+        <a href="#produit">Produit</a>
+        <a href="#histoire">Notre histoire</a>
+        <a href="#pricing">Forfaits</a>
+      </nav>
+      <div class="nav-cta">
+        {% if request.user.is_authenticated %}
+          <a class="btn btn-r" href="{% url 'cockpit' %}">Mon cockpit</a>
+        {% else %}
+          <a class="login" href="{% url 'magic_link_request' %}">Connexion</a>
+          <a class="btn btn-r" href="#pricing">Essai gratuit</a>
+        {% endif %}
+        <button class="burger" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
       </div>
-      <p class="micro">{{ pricing_trial_line }}</p>
-    </div>
-
-    <div class="demo-wrap">
-      <div class="demo-toolbar">
-        <span class="demo-toolbar-title">Interface personnalisée</span>
-        <label class="demo-select">
-          <span>Activité</span>
-          <select data-activity-select aria-label="Choisir une activité">
-            <option value="btp">BTP / gros œuvre</option>
-            <option value="plomberie">Plomberie</option>
-            <option value="electricite">Électricité</option>
-            <option value="menuiserie" selected>Menuiserie</option>
-            <option value="coiffure">Coiffure</option>
-            <option value="restauration">Restauration</option>
-          </select>
-        </label>
-      </div>
-      <div class="mock" aria-label="Aperçu du cockpit">
-        <div class="float-card fc-1">
-          <span class="fc-icon">{% include "partials/icon.html" with name="receipt" %}</span>
-          <span>TVA à déclarer<small data-demo-float-tva>2 145 € · CA12 janvier</small></span>
-        </div>
-        <div class="float-card fc-2">
-          <span class="fc-icon" style="background:var(--green-soft);color:var(--green)">{% include "partials/icon.html" with name="check" %}</span>
-          <span>Écriture validée<small data-demo-float-expense>Achat outillage · 1 240 €</small></span>
-        </div>
-        <div class="mock-inner">
-          <div class="mock-top">
-            <span class="mock-brand">{% include "partials/icon.html" with name="grid" %} app.roadrunner-solutions.fr</span>
-            <span class="badge badge-blue">Exercice 2026</span>
-          </div>
-          <div class="mock-body">
-            <div class="row">
-              <strong style="font-size:14px" data-demo-company>Menuiserie Dupont — SARL</strong>
-              <span class="badge badge-green" data-demo-regime>Réel simplifié</span>
-            </div>
-            <div class="kpi-grid">
-              <div class="kpi"><div class="l">CA facturé</div><div class="v"><span data-demo-kpi="ca">48 250 €</span></div><div class="d up" data-demo-delta="ca">+12,4 %</div></div>
-              <div class="kpi"><div class="l">À encaisser</div><div class="v"><span data-demo-kpi="encaisse">7 320 €</span></div><div class="d" data-demo-meta="encaisse">3 factures</div></div>
-              <div class="kpi"><div class="l">TVA</div><div class="v"><span data-demo-kpi="tva">2 145 €</span></div><div class="d down" data-demo-meta="tva">CA12 · janv.</div></div>
-            </div>
-            <div style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px">Avancement de l'exercice</div>
-            <div class="bar"><span data-demo-bar style="width:64%"></span></div>
-            <div class="mock-list">
-              <div class="mock-item"><span data-demo-item>Facture FAC-2026-00042 · Cadres</span><span class="badge badge-blue">Émise</span></div>
-              <div class="mock-item"><span data-demo-item>Écriture · Achat outillage</span><span class="badge badge-green">Validée</span></div>
-              <div class="mock-item"><span data-demo-item>Extrait RNE · KBIS</span><span class="badge badge-amber">À jour</span></div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <p class="demo-note" data-activity-note aria-live="polite">Plan comptable menuiserie : achats 601, outillage 6063, entretien 615. TVA CA12.</p>
     </div>
   </div>
 </header>
 
-<div class="quick">
-  <div class="container">
-    <div class="quick-grid">
-      <a class="quick-card" href="#recherche">
-        <span class="q-icon">{% include "partials/icon.html" with name="building" %}</span>
-        <span>
-          <b>Trouver ma société</b>
-          <span class="q-text">Nom, SIREN ou SIRET : la fiche officielle, puis votre cockpit.</span>
-        </span>
-        <span class="q-arrow">{% include "partials/icon.html" with name="arrow" %}</span>
-      </a>
-      <a class="quick-card pink" href="{% url 'magic_link_request' %}">
-        <span class="q-icon">{% include "partials/icon.html" with name="grid" %}</span>
-        <span>
-          <b>J'ai déjà un compte</b>
-          <span class="q-text">Retrouvez votre cockpit avec l'adresse email utilisée à l'inscription.</span>
-        </span>
-        <span class="q-arrow">{% include "partials/icon.html" with name="arrow" %}</span>
-      </a>
-      <a class="quick-card green" href="{% url 'landing' %}#features">
-        <span class="q-icon">{% include "partials/icon.html" with name="receipt" %}</span>
-        <span>
-          <b>Suivre ma TVA</b>
-          <span class="q-text">CA12, CA3 et échéances : les bons comptes, au bon moment.</span>
-        </span>
-        <span class="q-arrow">{% include "partials/icon.html" with name="arrow" %}</span>
-      </a>
-    </div>
-  </div>
-</div>
+<main>
+  <!-- HÉROS -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="reveal">
+        <span class="eyebrow">Facturation multi-sociétés · prête pour 2026</span>
+        <h1>
+          {% if home_title %}{{ home_title }}{% else %}Toutes vos sociétés.<br><span class="hl">Un seul cockpit.</span>{% endif %}
+        </h1>
+        <p class="lead">
+          {% if home_subtitle %}{{ home_subtitle }}{% else %}Vous dirigez plusieurs structures ? Fini de jongler entre les logiciels, les comptes et les mots de passe. Factures, devis, encaissements et TVA de chaque société, au même endroit. Et pour faire un devis, il suffit de le demander à Aminia.{% endif %}
+        </p>
 
-<section class="voice" id="aminia">
-  <div class="container voice-grid">
-    <div class="voice-copy">
-      <div class="eyebrow">Aminia · agent vocal · aperçu</div>
-      <h2>La comptabilité<br><span>qui se parle.</span></h2>
-      <p class="voice-lead">
-        Aminia comprend votre voix, connaît votre activité et vous guide pas à pas.
-        Vous parlez naturellement, elle prépare. Vous validez, elle enregistre.
-      </p>
-      <ul class="voice-points">
-        <li><span class="vp-ico">{% include "partials/icon.html" with name="mic" %}</span> Une phrase suffit, sans menu ni jargon.</li>
-        <li><span class="vp-ico">{% include "partials/icon.html" with name="check" %}</span> Chaque proposition est expliquée et vérifiée.</li>
-        <li><span class="vp-ico">{% include "partials/icon.html" with name="shield" %}</span> Rien n'est enregistré sans votre validation.</li>
-      </ul>
-      <div class="voice-cta">
-        <a class="btn btn-accent btn-lg" href="#recherche">Trouver ma société</a>
-        <button class="btn btn-ghost btn-lg" type="button" data-voice-replay>Rejouer la démo</button>
-      </div>
-      <p class="voice-note">Démo animée — dans l'application, Aminia vous écoute et répond à la voix. <a href="{% static 'presentation-aminia.html' %}">Voir la présentation Aminia</a></p>
-    </div>
-
-    <div class="voice-stage" data-voice-demo aria-label="Démonstration vocale d'Aminia">
-      <div class="voice-orb-wrap">
-        <div class="voice-orb" aria-hidden="true">
-          <span class="voice-ring r1"></span>
-          <span class="voice-ring r2"></span>
-          <span class="voice-ring r3"></span>
-          <span class="voice-core">
-            <span class="voice-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
-          </span>
+        <div class="hero-search" id="recherche">
+          <form action="{% url 'company_search' %}" method="get" role="search">
+            <label class="sr-only" for="company-query">Nom, SIREN ou SIRET</label>
+            <input id="company-query" name="q" maxlength="80" placeholder="Nom, SIREN (9 chiffres) ou SIRET (14 chiffres)" aria-label="Nom de société, SIREN ou SIRET" autocomplete="organization">
+            <button class="btn btn-r" type="submit">Rechercher</button>
+          </form>
+          <p class="hero-help">Annuaire public des entreprises. Rien n'est enregistré tant que vous n'avez pas confirmé la fiche.</p>
         </div>
-        <div class="voice-status" data-voice-status role="status" aria-live="polite">Démo en pause</div>
-      </div>
-      <div class="voice-controls">
-        <button class="voice-play" type="button" data-voice-toggle aria-label="Lancer la démo">
-          <span data-voice-icon="play">{% include "partials/icon.html" with name="play" %}</span>
-          <span data-voice-icon="pause" hidden>{% include "partials/icon.html" with name="pause" %}</span>
-        </button>
-      </div>
-    </div>
-  </div>
-</section>
 
-<div class="trust">
-  <div class="container">
-    Conçu pour les bâtisseurs
-    <div class="trust-row">
-      <span>BTP</span><span>Plomberie</span><span>Électricité</span><span>Menuiserie</span><span>Coiffure</span><span>Restauration</span>
-    </div>
-  </div>
-</div>
+        <div class="hero-ctas">
+          <a class="btn btn-r" href="#pricing">Essayer 14 jours <span class="arr">→</span></a>
+          <a class="btn btn-o" href="#aminia">Voir Aminia en action</a>
+        </div>
+        <div class="fine">
+          <span>Prêt en 2 minutes</span>
+          <span>Chaque société cloisonnée</span>
+          <span>Factur-X natif</span>
+        </div>
+        <p class="hero-trial">{{ pricing_trial_line }}</p>
+      </div>
 
-<section id="features">
-  <div class="container">
-    <div class="sec-head">
-      <div class="eyebrow">Fonctionnalités</div>
-      <h2>Un cockpit, trois métiers de la comptabilité</h2>
-      <p>Saisir, contrôler, déclarer. Road Runner Solutions s'adapte à votre activité et à votre régime fiscal.</p>
-    </div>
-    <div class="features">
-      <div class="feature">
-        <div class="f-icon">{% include "partials/icon.html" with name="bolt" %}</div>
-        <h3>Portail généré en 30 secondes</h3>
-        <p>Un nom, un SIREN ou un SIRET suffit. La fiche officielle pré-remplit votre société, votre régime active le plan comptable, les journaux et les obligations de votre métier.</p>
-      </div>
-      <div class="feature">
-        <div class="f-icon">{% include "partials/icon.html" with name="chart" %}</div>
-        <h3>Écritures toujours équilibrées</h3>
-        <p>Saisie guidée, débit et crédit contrôlés, grand livre et balance en temps réel. Les montants sont exacts au centime, sans calcul flottant.</p>
-      </div>
-      <div class="feature">
-        <div class="f-icon">{% include "partials/icon.html" with name="receipt" %}</div>
-        <h3>Factur-X natif, prêt pour 2026</h3>
-        <p>Numérotation séquentielle sans trou, mentions obligatoires, TVA ou franchise en base. XML CII et PDF Factur-X, dépôt sur plateforme agréée, Chorus Pro ou PPF.</p>
-      </div>
-      <div class="feature">
-        <div class="f-icon">{% include "partials/icon.html" with name="folder" %}</div>
-        <h3>Documents centralisés</h3>
-        <p>KBIS, extraits, justificatifs et factures rangés par activité. Accès cloisonné, partage sécurisé, journal d'audit.</p>
-      </div>
-      <div class="feature">
-        <div class="f-icon">{% include "partials/icon.html" with name="mic" %}</div>
-        <h3>Agent vocal Aminia <span class="badge badge-blue">Disponible</span></h3>
-        <p>Aminia vous écoute, propose le bon compte et prépare l'écriture. Vous validez, elle ne décide jamais seule.</p>
-      </div>
-      <div class="feature">
-        <div class="f-icon">{% include "partials/icon.html" with name="shield" %}</div>
-        <h3>Sécurité multi-tenant</h3>
-        <p>Chaque activité est un espace étanche. Connexion par email et mot de passe, et journal complet des actions sensibles.</p>
+      <div class="cockpit reveal" aria-label="Aperçu du cockpit multi-sociétés">
+        <div class="ck-top">
+          <span class="lbl">Vos sociétés</span>
+          <div class="switch" role="group" aria-label="Changer de société">
+            <button type="button" aria-pressed="true" data-co="0"><i style="background:#FF4D6A"></i>Atelier Nord</button>
+            <button type="button" aria-pressed="false" data-co="1"><i style="background:#FF9A1A"></i>Kora Conseil</button>
+            <button type="button" aria-pressed="false" data-co="2"><i style="background:#7A3CFF"></i>Baya Food</button>
+          </div>
+        </div>
+        <div class="ck-co">
+          <div><b id="co-name">Atelier Nord</b><small id="co-meta">SAS · TVA au réel normal</small></div>
+          <span class="tag" id="co-tag">Exercice 2026</span>
+        </div>
+        <div class="kpis">
+          <div class="kpi"><small>CA facturé</small><b id="k1">48 250 €</b></div>
+          <div class="kpi"><small>À encaisser</small><b id="k2">7 320 €</b></div>
+          <div class="kpi"><small>TVA à reverser</small><b id="k3">2 145 €</b></div>
+        </div>
+        <div class="docs" id="docs"></div>
+        <div class="consol"><span>Toutes sociétés confondues · CA 2026</span><b>131 880 €</b></div>
       </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<section id="pricing" class="pricing-section" aria-labelledby="pricing-title">
-  <div class="container">
-    <div class="sec-head">
-      <div class="eyebrow">Forfaits</div>
-      <h2 id="pricing-title">Un prix simple, par bâtisseur</h2>
-      <p>Essai gratuit, sans carte bancaire. Vous commencez par rechercher votre société : le forfait se confirme ensuite dans le cockpit.</p>
+  <!-- PROBLÈME -->
+  <section class="pain" id="multi">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="eyebrow">Le quotidien du multi-entrepreneur</span>
+        <h2>Plusieurs sociétés, c'est plusieurs fois les mêmes galères.</h2>
+        <p class="lead">Une holding, une société d'exploitation, une activité à côté : chaque structure a sa numérotation, sa TVA, ses clients. Et c'est vous qui faites le lien.</p>
+      </div>
+      <div class="pain-grid">
+        <div class="pain-card reveal">
+          <div class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17 3l4 4-4 4"/><path d="M3 7h18"/><path d="M7 21l-4-4 4-4"/><path d="M21 17H3"/></svg></div>
+          <h3>Switcher sans arrêt</h3>
+          <p>Un logiciel par société, des onglets partout, des déconnexions. Vous perdez le fil avant même d'avoir commencé.</p>
+        </div>
+        <div class="pain-card reveal">
+          <div class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M9 15l6-6M9 9l6 6" opacity=".9"/></svg></div>
+          <h3>Le devis dans la mauvaise structure</h3>
+          <p>Mauvais SIRET, mauvaise numérotation, mauvaise TVA. Il faut tout annuler, faire un avoir, recommencer.</p>
+        </div>
+        <div class="pain-card reveal">
+          <div class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></div>
+          <h3>Aucune vue d'ensemble</h3>
+          <p>Combien vous doit-on, toutes sociétés confondues ? Pour le savoir, il faut un tableur et une soirée.</p>
+        </div>
+      </div>
+      <p class="pain-out reveal">Road Runner Solutions réunit tout ça dans un seul espace, <span class="hl">sans jamais mélanger les comptes.</span></p>
     </div>
-    <div class="pricing">
-      {% for card in pricing_cards %}
-      <article class="plan{% if card.recommended %} hot{% endif %}" data-plan="{{ card.code }}">
-        {% if card.recommended %}<span class="tag-top">Le plus choisi</span>{% endif %}
-        <h3>{{ card.name }}</h3>
-        <div class="price">{{ card.price_label }}<small> HT / mois</small></div>
-        {% if card.description %}<p class="desc">{{ card.description }}</p>{% endif %}
-        <ul class="plan-limits">
-          {% for line in card.limits %}
-          <li>{{ line }}</li>
-          {% endfor %}
+  </section>
+
+  <!-- HISTOIRE -->
+  <section id="histoire">
+    <div class="wrap story-grid">
+      <div class="story-visual reveal">
+        <img src="{% static 'img/dark/mark.png' %}" alt="" width="46%">
+        <div class="q">« On a construit l'outil qu'on cherchait pour nos propres sociétés. »</div>
+      </div>
+      <div class="story reveal">
+        <span class="eyebrow">Né d'un vrai besoin</span>
+        <h2>On l'a créé parce qu'on en avait besoin.</h2>
+        <p class="lead">Road Runner Solutions est parti d'un problème très personnel. En gérant nous-mêmes plusieurs sociétés, on passait plus de temps à changer d'outil qu'à travailler. Chaque devis demandait de vérifier la bonne structure, chaque fin de mois de recouper trois tableaux.</p>
+        <p class="lead">Aucun logiciel ne pensait vraiment au multi-sociétés. Alors on l'a construit : un seul cockpit, une société par espace, et une assistante qui sait laquelle utiliser. Plus besoin de se prendre la tête.</p>
+        <div class="sig"><span class="dot" aria-hidden="true"></span><span><b>L'équipe Road Runner</b><br>Entrepreneurs multi-sociétés, avant d'être éditeurs</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AMINIA -->
+  <section class="aminia" id="aminia">
+    <div class="wrap am-grid">
+      <div class="reveal">
+        <span class="eyebrow">Aminia, votre assistante</span>
+        <h2>Vous lui parlez.<br>Le devis part de la bonne société.</h2>
+        <p class="lead">Dites à Aminia ce que vous voulez facturer, à qui et pour quelle activité. Elle identifie la bonne structure, reprend le client, les prix et la TVA, et vous présente un brouillon. Rien ne part sans votre oui.</p>
+        <ul class="am-steps">
+          <li><span class="k">1</span><div><b>Vous parlez</b><span>À l'écrit ou à la voix, avec vos mots.</span></div></li>
+          <li><span class="k">2</span><div><b>Elle choisit la structure</b><span>Activité, client, historique : elle sait quelle société facture quoi.</span></div></li>
+          <li><span class="k">3</span><div><b>Vous validez</b><span>Numérotation, mentions et TVA de la bonne société. Prêt à envoyer.</span></div></li>
         </ul>
-        {% if card.features %}
-        <p class="plan-kicker">Inclus</p>
-        <ul class="plan-features">
-          {% for line in card.features %}
-          <li><span class="check" aria-hidden="true">✓</span> {{ line }}</li>
-          {% endfor %}
+        <p class="lead" style="font-size:14px;margin-top:24px;color:rgba(255,255,255,.55)">Aperçu : dans l'application, Aminia vous écoute et répond à la voix. Rien n'est enregistré sans votre validation.</p>
+      </div>
+      <div class="chat reveal" aria-label="Démonstration d'un échange avec Aminia">
+        <div class="chat-h">
+          <span class="orb" aria-hidden="true"></span>
+          <div><b>Aminia</b><small>● En ligne</small></div>
+          <span class="mic">🎙 Voix</span>
+        </div>
+        <div class="msgs" id="msgs" aria-live="polite"></div>
+        <button class="replay" id="replay" type="button">↻ Rejouer la démo</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FONCTIONS -->
+  <section id="produit">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="eyebrow">Produit</span>
+        <h2>Tout pour facturer et piloter, société par société.</h2>
+        <p class="lead">Pas un deuxième métier. Un espace clair, calé sur le régime de chaque structure.</p>
+      </div>
+      <div class="feat-grid">
+        <div class="feat big reveal">
+          <div>
+            <span class="num">01 · VUE CONSOLIDÉE</span>
+            <h3>Toutes vos sociétés d'un coup d'œil</h3>
+            <p>Chiffre d'affaires, encaissements en attente et TVA, par société et au global. Un clic pour passer de l'une à l'autre, sans vous reconnecter.</p>
+          </div>
+          <div class="stack" aria-hidden="true">
+            <div>Atelier Nord <span>48 250 €</span></div>
+            <div>Kora Conseil <span>61 900 €</span></div>
+            <div>Baya Food <span>21 730 €</span></div>
+            <div class="tot">Total groupe <span>131 880 €</span></div>
+          </div>
+        </div>
+        <div class="feat reveal">
+          <span class="num">02 · CLOISONNEMENT</span>
+          <h3>Chaque société dans son coin</h3>
+          <p>Un espace étanche par structure : numérotation, clients, plan comptable et pièces séparés. Aucun mélange possible.</p>
+        </div>
+        <div class="feat reveal">
+          <span class="num">03 · DEVIS → FACTURE</span>
+          <h3>Devis, factures, avoirs</h3>
+          <p>Neuf modèles de facture, catalogue, projets, paiements. Le devis accepté devient facture en un clic.</p>
+        </div>
+        <div class="feat reveal">
+          <span class="num">04 · 2026</span>
+          <h3>Factur-X natif</h3>
+          <p>Numérotation sans trou, mentions obligatoires, XML CII et PDF Factur-X, dépôt via plateforme agréée, Chorus Pro ou PPF.</p>
+        </div>
+        <div class="feat reveal">
+          <span class="num">05 · AU CENTIME</span>
+          <h3>Des comptes justes</h3>
+          <p>Débit et crédit contrôlés, grand livre et balance à jour, TVA calculée selon le régime de chaque société.</p>
+        </div>
+        <div class="feat reveal">
+          <span class="num">06 · OUVERTURE</span>
+          <h3>Une société ajoutée en une recherche</h3>
+          <p>Nom, SIREN ou SIRET : la fiche officielle préremplit tout. Ajoutez une nouvelle structure en deux minutes.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ÉTAPES -->
+  <section class="how" id="comment">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="eyebrow">Comment ça marche</span>
+        <h2>Opérationnel avant votre prochain café.</h2>
+      </div>
+      <div class="steps">
+        <div class="step reveal"><h3>Ajoutez vos sociétés</h3><p>Recherchez chaque structure par nom ou SIREN. La fiche officielle et le régime fiscal se chargent tout seuls.</p></div>
+        <div class="step reveal"><h3>Parlez à Aminia</h3><p>« Devis de 3 200 € pour Mme Diallo, côté conseil. » Elle prépare le brouillon dans la bonne société.</p></div>
+        <div class="step reveal"><h3>Validez et suivez</h3><p>Vous relisez, vous envoyez. Les encaissements et la TVA se mettent à jour, société par société et au global.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FORFAITS -->
+  <section id="pricing" aria-labelledby="pricing-title">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="eyebrow">Forfaits</span>
+        <h2 id="pricing-title">Une offre pour une société. Ou pour toutes.</h2>
+        <p class="lead">14 jours d'essai sur chaque forfait. Toutes les fonctions sont incluses, seul le nombre de sociétés change vraiment.</p>
+      </div>
+      <div class="pricing">
+        {% for card in pricing_cards %}
+        <article class="plan{% if card.recommended %} is-hot{% endif %}" data-plan="{{ card.code }}">
+          {% if card.recommended %}<span class="plan-tag">Le bon palier</span>{% endif %}
+          <h3>{{ card.name }}</h3>
+          <p class="price">{{ card.price_label }}<small> HT / mois</small></p>
+          {% if card.description %}<p class="desc">{{ card.description }}</p>{% endif %}
+          <ul class="plan-limits">
+            {% for line in card.limits %}
+            <li>{{ line }}</li>
+            {% endfor %}
+          </ul>
+          {% if card.features %}
+          <p class="plan-kicker">Inclus</p>
+          <ul class="plan-features">
+            {% for line in card.features %}
+            <li><span class="check" aria-hidden="true">✓</span> {{ line }}</li>
+            {% endfor %}
+          </ul>
+          {% endif %}
+          {% if card.trial_days %}
+          <p class="plan-trial">Essai {{ card.trial_days }} jour{{ card.trial_days|pluralize }}</p>
+          {% endif %}
+          <a class="btn {% if card.recommended %}btn-green{% else %}btn-ghost{% endif %}" href="{{ card.cta_href }}">{{ card.cta }}</a>
+        </article>
+        {% empty %}
+        <p>Les forfaits seront affichés ici dès qu'ils seront publiés.</p>
+        {% endfor %}
+      </div>
+      <p class="pricing-note">{{ pricing_tax_note }}</p>
+
+      <div class="trust" id="securite">
+        <div class="reveal"><b>Données en UE</b><span>Hébergement en France, RGPD.</span></div>
+        <div class="reveal"><b>Sociétés cloisonnées</b><span>Aucun mélange entre structures.</span></div>
+        <div class="reveal"><b>Aucune revente</b><span>Vos chiffres restent les vôtres.</span></div>
+        <div class="reveal"><b>Vous gardez la main</b><span>Aminia propose, vous validez.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- APPEL FINAL -->
+  <section class="final">
+    <div class="wrap">
+      <div class="final-card reveal">
+        <div>
+          <h2>Arrêtez de switcher.<br>Commencez à piloter.</h2>
+          <p>Ajoutez vos sociétés, parlez à Aminia, envoyez votre premier devis aujourd'hui.</p>
+        </div>
+        <div class="acts">
+          <a class="btn btn-w" href="#recherche">Trouver mes sociétés <span class="arr">→</span></a>
+          <a class="btn btn-g" href="{% url 'demo_login' %}">Voir la démo</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <img class="wm" src="{% static 'img/wordmark-light.png' %}" alt="Road Runner" width="156" height="34">
+        <p>Facturation et comptabilité pour les entrepreneurs qui gèrent plusieurs sociétés. Un cockpit, chaque structure à sa place.</p>
+      </div>
+      <div>
+        <h4>Produit</h4>
+        <ul>
+          <li><a href="#multi">Multi-sociétés</a></li>
+          <li><a href="#aminia">Aminia</a></li>
+          <li><a href="#produit">Fonctions</a></li>
+          <li><a href="#pricing">Forfaits</a></li>
         </ul>
-        {% endif %}
-        {% if card.trial_days %}
-        <p class="plan-trial">Essai {{ card.trial_days }} jour{{ card.trial_days|pluralize }}</p>
-        {% endif %}
-        <a class="btn btn-lg {% if card.recommended %}btn-primary{% else %}btn-ghost{% endif %}" href="{{ card.cta_href }}">{{ card.cta }}</a>
-      </article>
-      {% empty %}
-      <p>Les forfaits seront affichés ici dès qu'ils seront publiés.</p>
-      {% endfor %}
+      </div>
+      <div>
+        <h4>Compte</h4>
+        <ul>
+          <li><a href="{% url 'magic_link_request' %}">Connexion</a></li>
+          <li><a href="{% url 'demo_login' %}">Voir la démo</a></li>
+          <li><a href="mailto:admin@road-runner-solutions.com">Contact</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Légal</h4>
+        <ul>
+          <li><a href="{% url 'legal_notice' %}">Mentions légales</a></li>
+          <li><a href="{% url 'terms_of_sale' %}">CGV</a></li>
+          <li><a href="{% url 'terms_of_use' %}">CGU</a></li>
+          <li><a href="{% url 'privacy_policy' %}">Confidentialité</a></li>
+        </ul>
+      </div>
     </div>
-    <p class="pricing-note">{{ pricing_tax_note }}</p>
-  </div>
-</section>
-
-<section id="securite">
-  <div class="container">
-    <div class="cta-band">
-      <h2>Vos données restent vos données</h2>
-      <p>Données hébergées en UE, cloisonnement strict par activité, aucune revente — diffusion du site par Vercel. Aminia prépare, vous validez.</p>
-      <a class="btn btn-primary btn-lg" href="#recherche">Trouver ma société</a>
+    <div class="legal">
+      <span>© {% now "Y" %} Road Runner One SAS</span>
+      <span>Données en UE · Hébergement en France · RGPD · Données cloisonnées</span>
     </div>
   </div>
-</section>
+</footer>
 
-<section class="legal-home-links" aria-label="Informations légales">
-  <div class="container">
-    <span>Informations légales</span>
-    <a href="{% url 'terms_of_sale' %}">CGV</a>
-    <a href="{% url 'terms_of_use' %}">CGU</a>
-    <a href="{% url 'legal_notice' %}">Mentions légales</a>
-    <a href="{% url 'privacy_policy' %}">Confidentialité</a>
-  </div>
-</section>
-{% endblock %}
+<script src="{% static 'js/landing-2026.js' %}?v=2026.12.14.1" defer></script>
+</body>
+</html>

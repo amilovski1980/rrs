@@ -15,8 +15,8 @@ class DarkApplicationTests(TestCase):
 
     def test_authenticated_cockpit_uses_the_dark_layout(self):
         home = self.client.get("/")
-        self.assertContains(home, "dark.css")
-        self.assertContains(home, 'data-theme="dark"')
+        self.assertContains(home, "landing-2026.css")
+        self.assertNotContains(home, "dark.css")
         self.assertNotContains(home, "app.css")
         self.assertNotContains(home, "dark-app.css")
 

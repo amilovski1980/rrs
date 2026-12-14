@@ -41,6 +41,7 @@ class DarkMountMiddleware:
     def __call__(self, request):
         rest = _strip(request.path_info or "/")
         request.dark_ui = True
+        request.dark_alias = rest is not None
         if rest is None:
             return self.get_response(request)
         request.path_info = rest

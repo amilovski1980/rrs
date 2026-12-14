@@ -27,7 +27,6 @@ class DarkRoutingTests(TestCase):
         self.assertEqual(response.status_code, 200)
         body = response.content.decode()
         self.assertIn("dark.css", body)
-        self.assertIn("Outfit", body)
         self.assertIn("img/dark/mark.png", body)
         self.assertIn("img/dark/wordmark.png", body)
         self.assertIn("img/dark/favicon-48.png", body)
@@ -61,17 +60,15 @@ class DarkRoutingTests(TestCase):
         self.assertNotIn("img/logo", body)
         self.assertEqual(Plan.objects.count(), 0)
 
-    def test_home_is_the_official_dark_design(self):
+    def test_home_is_the_light_public_landing(self):
         response = self.client.get("/")
         self.assertEqual(response.status_code, 200)
         body = response.content.decode()
-        self.assertIn("dark.css", body)
-        self.assertIn("La compta de votre startup", body)
-        self.assertIn("tenue nette", body)
-        self.assertIn("data-theme-toggle", body)
-        self.assertIn("img/dark/", body)
-        self.assertNotIn("app.css", body)
-        self.assertNotIn("img/logo", body)
+        self.assertIn("landing-2026.css", body)
+        self.assertIn("Toutes vos sociétés", body)
+        self.assertIn("Un seul cockpit", body)
+        self.assertIn("mark-light.png", body)
+        self.assertNotIn("dark.css", body)
 
     def test_published_blurb_is_kept_on_dark(self):
         Plan.objects.create(

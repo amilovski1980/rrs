@@ -12,8 +12,6 @@ from pathlib import Path
 from django.http import HttpResponse
 from django.views.decorators.cache import cache_control
 
-from core.public_theme import is_dark
-
 SW_SOURCE = r"""
 /* Road Runner Solutions — service worker minimal.
    SCOPE: / — ne rien élargir sans relecture (sécurité). */
@@ -138,7 +136,7 @@ def serve_manifest(request):
     """Manifeste PWA dynamique : le thème de la page d'installation suit
     l'utilisateur. Installé depuis /dark, l'app s'ouvre /dark/cockpit/.
     """
-    dark = is_dark(request)
+    dark = bool(getattr(request, "dark_alias", False))
     theme = MANIFEST_THEMES[bool(dark)]
     data = _static_manifest()
     data["start_url"] = theme["start_url"]

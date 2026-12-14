@@ -426,7 +426,7 @@ class HomepagePricingTests(TestCase):
         response = self.client.get("/")
         self.assertContains(response, 'id="recherche"')
         self.assertContains(response, 'name="q"')
-        self.assertContains(response, 'action="/dark/recherche/"')
+        self.assertContains(response, 'action="/recherche/"')
         self.assertContains(response, "SIRET")
         section = _pricing_section(response)
         self.assertEqual(section.count('href="#recherche"'), 3)
@@ -551,7 +551,7 @@ class HomepagePricingTests(TestCase):
         self.assertNotIn("49 €", section)
         self.assertNotIn('href="#recherche"', section)
         self.assertContains(response, 'id="recherche"')
-        self.assertContains(response, 'action="/dark/recherche/"')
+        self.assertContains(response, 'action="/recherche/"')
 
     def test_database_error_falls_back_to_the_catalog(self):
         with mock.patch(

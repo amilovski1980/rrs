@@ -51,9 +51,9 @@ class SignupFlowTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'name="q"')
         self.assertContains(response, 'action="/recherche/"')
-        self.assertContains(response, "Essayer la démo")
+        self.assertContains(response, "Voir la démo")
         self.assertContains(response, "/compte/demo/")
-        self.assertContains(response, "Inscription")
+        self.assertContains(response, "Essai gratuit")
         self.assertContains(response, "Connexion")
         self.assertNotContains(response, "data-siren-search")
 
